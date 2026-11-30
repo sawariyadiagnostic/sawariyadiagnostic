@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { MessageSquare, Search, TestTube } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -44,12 +44,12 @@ export function TestCatalog() {
   const tests = publishedTests;
   const { isSelected, toggleTest } = useRequisition();
 
-  const openTest = (test: MedicalTest, updateHash = true) => {
+  const openTest = useCallback((test: MedicalTest, updateHash = true) => {
     setSelectedTest(test);
     if (updateHash && window.location.hash !== `#/test/${test.id}`) {
       window.history.pushState({ catalogDetail: true }, '', `#/test/${test.id}`);
     }
-  };
+  }, []);
 
   const closeTest = () => {
     setSelectedTest(null);
@@ -58,6 +58,7 @@ export function TestCatalog() {
   };
 
   const [targetPanel, setTargetPanel] = useState<{ id: string; timestamp: number } | null>(null);
+  const clearTargetPanel = useCallback(() => setTargetPanel(null), []);
   const testsTrackRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -319,7 +320,7 @@ export function TestCatalog() {
             searchQuery={searchQuery}
             selectedCategory={activePill.panelCategory}
             targetPanel={targetPanel}
-            onClearTargetPanel={() => setTargetPanel(null)}
+            onClearTargetPanel={clearTargetPanel}
             matchingTestsCount={filteredTests.length}
             onSwitchToTests={() => setActiveCatalogTab('tests')}
           />

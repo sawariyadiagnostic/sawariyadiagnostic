@@ -400,4 +400,14 @@ describe('deployment asset contract', () => {
     expect(catalogSource).toContain('setTargetPanel');
     expect(catalogSource).toContain('targetPanel={targetPanel}');
   });
+
+  it('memoizes TestCard and stabilizes catalog callbacks against keystroke re-renders', () => {
+    const testCardSource = readFileSync(resolve(process.cwd(), 'src/components/ui/TestCard.tsx'), 'utf8');
+    const catalogSource = readFileSync(resolve(process.cwd(), 'src/components/TestCatalog.tsx'), 'utf8');
+    const requisitionSource = readFileSync(resolve(process.cwd(), 'src/components/requisition/RequisitionContext.tsx'), 'utf8');
+
+    expect(testCardSource).toContain('memo(function TestCard');
+    expect(catalogSource).toContain('const openTest = useCallback(');
+    expect(requisitionSource).toContain('const toggleTest = useCallback(');
+  });
 });

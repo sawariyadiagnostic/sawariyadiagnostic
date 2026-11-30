@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Check, ClipboardList, Home, Layers, Clock } from 'lucide-react';
 import { Button } from './button';
 import type { MedicalTest } from '@/data/publishedCatalog';
@@ -71,7 +71,7 @@ function getVacutainerDot(category = '', name = ''): { colorClass: string; label
   return { colorClass: 'vacutainer-dot-serum', label: 'Gold Serum' };
 }
 
-export function TestCard({ test, isSelected, onToggleRequest, onViewDetails, className }: TestCardProps) {
+export const TestCard = memo(function TestCard({ test, isSelected, onToggleRequest, onViewDetails, className }: TestCardProps) {
   const [showDetail, setShowDetail] = useState(false);
 
   const handleCardClick = () => {
@@ -244,4 +244,4 @@ export function TestCard({ test, isSelected, onToggleRequest, onViewDetails, cla
       />
     </>
   );
-}
+});

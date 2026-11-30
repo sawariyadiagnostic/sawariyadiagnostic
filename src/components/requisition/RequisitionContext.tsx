@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useMemo, useReducer, useState, type ReactNode } from 'react';
 import { medicalTests, type MedicalTest } from '../../data/publishedCatalog';
 
 const publishedTestIds = new Set(medicalTests.map((test) => test.id));
@@ -25,6 +25,8 @@ const RequisitionContext = createContext<RequisitionValue | null>(null);
 export function RequisitionProvider({ children }: { children: ReactNode }) {
   const [selectedIds, dispatch] = useReducer(requisitionReducer, [] as string[]);
   const [isOpen, setOpen] = useState(false);
+  const toggleTest = useCallback((testId: string) => dispatch({ type: 'toggle', testId }), []);
+  const clearRequest = useCallback(() => dispatch({ type: 'clear' }), []);
   const value = useMemo(() => {
     const selected = new Set(selectedIds);
     return {
@@ -33,12 +35,12 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
         return item ? [item] : [];
       }),
       isSelected: (testId: string) => selected.has(testId),
-      toggleTest: (testId: string) => dispatch({ type: 'toggle', testId }),
-      clearRequest: () => dispatch({ type: 'clear' }),
+      toggleTest,
+      clearRequest,
       isOpen,
       setOpen,
     };
-  }, [isOpen, selectedIds]);
+  }, [isOpen, selectedIds, toggleTest, clearRequest]);
 
   return <RequisitionContext.Provider value={value}>{children}</RequisitionContext.Provider>;
 }
