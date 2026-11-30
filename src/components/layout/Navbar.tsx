@@ -23,38 +23,42 @@ export function Navbar({
   return (
     <header className="fixed top-0 left-0 right-0 w-full z-[110] transition-surface duration-300 pt-[env(safe-area-inset-top,0px)]">
       {/* Top Clinical Trust & Operational Status Strip */}
-      <div className="bg-[#0A1128] text-slate-200 text-[11px] sm:text-xs py-1.5 px-3 sm:px-4 border-b border-[#0A6C82]/30">
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="inline-flex items-center gap-1.5 text-white font-bold shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse" />
-              <span>Home Collection: 07:00 AM–07:00 PM</span>
+      <div className="bg-[#0A1128] text-slate-200 text-[11px] sm:text-xs py-1 px-3 sm:px-4 border-b border-[#0A6C82]/30">
+        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
+            <span className="inline-flex items-center gap-1.5 text-white font-bold min-w-0 truncate">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse shrink-0" />
+              <span className="truncate">
+                <span className="hidden sm:inline">Home Collection: </span>
+                <span className="hidden min-[360px]:max-sm:inline">Home: </span>
+                <span>07:00 AM–07:00 PM</span>
+              </span>
             </span>
-            <span className="text-white/30 hidden md:inline">|</span>
+            <span className="text-white/30 hidden md:inline shrink-0">|</span>
             <span className="text-slate-300 font-medium hidden md:inline truncate">
               Opp. R.S. Sangwan Hospital, Loharu Rd • Lab open 24*7
             </span>
           </div>
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 min-[380px]:gap-3 shrink-0 text-[10.5px] sm:text-xs">
             <a 
               href={telHref(siteConfig.contact.phone)} 
-              className="flex items-center gap-1 text-[#FFC300] font-bold hover:underline transition-colors"
+              className="flex items-center gap-1 text-[#FFC300] font-bold hover:underline transition-colors py-0.5"
               aria-label={`Call lab at ${siteConfig.contact.phone}`}
             >
-              <Phone className="w-3 h-3 text-[#FFC300]" />
+              <Phone className="w-3 h-3 text-[#FFC300] shrink-0" />
               <span className="hidden sm:inline">{siteConfig.contact.phone}</span>
-              <span className="sm:hidden text-[10.5px]">Call</span>
+              <span className="sm:hidden">Call</span>
             </a>
-            <span className="text-white/30">|</span>
+            <span className="text-white/30 shrink-0">|</span>
             <a 
               href={whatsappHref(siteConfig.contact.whatsapp)}
               target="_blank" 
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-[#2DD4BF] font-bold hover:underline transition-colors"
+              className="flex items-center gap-1 text-[#2DD4BF] font-bold hover:underline transition-colors py-0.5"
               aria-label="Chat on WhatsApp"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] inline-block" />
-              <span className="text-[10.5px] sm:text-xs">WhatsApp</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] inline-block shrink-0" />
+              <span>WhatsApp</span>
             </a>
           </div>
         </div>
@@ -66,16 +70,16 @@ export function Navbar({
           ? 'bg-white/92 backdrop-blur-[24px] saturate-[190%] border-b border-white/60 shadow-[0_4px_32px_rgba(0,0,0,0.06)]' 
           : 'bg-white/92 backdrop-blur-2xl border-b border-white/40 shadow-2xs'
       }`}>
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4">
+        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
           
           {/* Official Typography Logo */}
           <button
             type="button"
             aria-label="Back to top"
-            className="ui-control-button cursor-pointer group flex-shrink-0 flex items-center select-none apple-pressable active:scale-[0.98]"
+            className="ui-control-button cursor-pointer group min-w-0 flex-shrink flex items-center select-none apple-pressable active:scale-[0.98] text-left"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
           >
-            <Logo variant="horizontal" size="sm" showTagline={true} />
+            <Logo variant="horizontal" size="sm" showTagline={true} taglineClassName="hidden min-[420px]:block" />
           </button>
 
           {/* Desktop Navigation Links */}

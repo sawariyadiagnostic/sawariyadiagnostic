@@ -221,14 +221,16 @@ export function TestCatalog() {
           <button
             type="button"
             onClick={() => { setActiveCatalogTab('panels'); }}
-            className={`flex-1 py-2.5 px-3 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1.5 ${
+            className={`flex-1 py-2.5 px-2 min-[400px]:px-3 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 ${
               activeCatalogTab === 'panels'
                 ? 'bg-white text-[#102A43] shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-black/[0.04]'
                 : 'text-slate-600 hover:text-slate-900 font-bold'
             }`}
           >
-            <span>📦 Complete Health Panels</span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold transition-colors ${
+            <span className="truncate">
+              📦 <span className="hidden min-[400px]:inline">Complete </span>Health Panels
+            </span>
+            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold transition-colors shrink-0 ${
               matchingPanelsCount > 0 ? 'bg-blue-100 text-[#155E9A]' : 'bg-slate-100 text-slate-400'
             }`}>
               {matchingPanelsCount}
@@ -237,14 +239,16 @@ export function TestCatalog() {
           <button
             type="button"
             onClick={() => { setActiveCatalogTab('tests'); }}
-            className={`flex-1 py-2.5 px-3 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1.5 ${
+            className={`flex-1 py-2.5 px-2 min-[400px]:px-3 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 ${
               activeCatalogTab === 'tests'
                 ? 'bg-white text-[#102A43] shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-black/[0.04]'
                 : 'text-slate-600 hover:text-slate-900 font-bold'
             }`}
           >
-            <span>🔬 Individual Tests</span>
-            <span className={`text-[10.5px] px-1.5 py-0.5 rounded-full font-extrabold transition-colors ${
+            <span className="truncate">
+              🔬 <span className="hidden min-[400px]:inline">Individual </span>Tests
+            </span>
+            <span className={`text-[10.5px] px-1.5 py-0.5 rounded-full font-extrabold transition-colors shrink-0 ${
               filteredTests.length > 0 ? 'bg-blue-100 text-[#155E9A]' : 'bg-slate-100 text-slate-400'
             }`}>
               {filteredTests.length}

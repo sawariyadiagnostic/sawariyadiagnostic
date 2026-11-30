@@ -114,6 +114,14 @@
       Roboto,
       sans-serif;
     letter-spacing: -0.02em;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    overflow-wrap: break-word;
+    text-wrap: pretty;
   }
 
   ::selection {

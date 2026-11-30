@@ -7,6 +7,7 @@ interface LogoProps {
   className?: string;
   inverted?: boolean;
   showTagline?: boolean;
+  taglineClassName?: string;
 }
 
 /**
@@ -22,6 +23,7 @@ export function Logo({
   className = '',
   inverted = false,
   showTagline = true,
+  taglineClassName = '',
 }: LogoProps) {
   // Brand colors
   const brandColor = inverted ? 'text-[#E54848]' : 'text-[#A61E1E]';
@@ -152,7 +154,7 @@ export function Logo({
           <span className={`font-sans tracking-tight ${brandColor} ${cfg.brand}`}>SAWARIYA</span>
           <span className={`mt-0.5 font-sans uppercase ${diagColor} ${cfg.diag}`}>DIAGNOSTIC LAB</span>
           {showTagline && (
-            <span className={`mt-1.5 font-semibold tracking-wide whitespace-nowrap ${taglineColor} ${cfg.tagline}`}>
+            <span className={`mt-1.5 font-semibold tracking-wide truncate max-w-full ${taglineColor} ${cfg.tagline} ${taglineClassName}`}>
               Detect <span className="opacity-40">|</span> Diagnose <span className="opacity-40">|</span> Deliver
             </span>
           )}

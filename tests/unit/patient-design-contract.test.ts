@@ -12,6 +12,12 @@ const tailwind = read("tailwind.config.ts");
 const metricDisplay = read("src/components/ui/MetricDisplay.tsx");
 const patternCard = read("src/components/ui/PatternInterruptCard.tsx");
 const squircleConcentric = read("src/components/ui/SquircleConcentric.tsx");
+const navbar = read("src/components/layout/Navbar.tsx");
+const hero = read("src/components/Hero.tsx");
+const testCatalog = read("src/components/TestCatalog.tsx");
+const logo = read("src/components/ui/Logo.tsx");
+const layoutCss = read("src/styles/layout.css");
+const baseCss = read("src/styles/base.css");
 
 const declarations = tokens.match(/:root\s*\{([^}]*)\}/s)?.[1] ?? "";
 const values = new Map(
@@ -130,5 +136,30 @@ describe("patient-facing shared control contract", () => {
     expect(tokens).toContain("--target-size-min: 44px");
     expect(styles).toContain("min-block-size: var(--target-size-min");
     expect(styles).toContain("min-inline-size: var(--target-size-min");
+  });
+
+  // Pillar 5: Dynamic Typography Scaling & Zero-Overflow Responsive Contract
+  it("enforces dynamic typography scaling and protects mobile viewports from text overflow collisions", () => {
+    // Top bar in Navbar must have min-w-0 and truncate on status to protect small screens & big fonts
+    expect(navbar).toContain("min-w-0 truncate");
+    expect(navbar).toContain('taglineClassName="hidden min-[420px]:block"');
+    expect(navbar).toContain("min-[360px]:max-sm:inline");
+    expect(navbar).not.toContain("xs:gap-3");
+
+    // Hero and TestCatalog must use configured responsive breakpoints instead of undefined xs:
+    expect(hero).toContain("min-[380px]:inline");
+    expect(hero).not.toContain("xs:inline");
+    expect(hero).not.toContain("xs:hidden");
+    expect(testCatalog).not.toContain("xs:px-3");
+
+    // Logo must support taglineClassName and protect horizontal wordmark with truncate
+    expect(logo).toContain("taglineClassName?: string");
+    expect(logo).toContain("truncate max-w-full");
+    expect(logo).not.toContain("whitespace-nowrap ${taglineColor}");
+
+    // CSS layer text wrapping safety
+    expect(layoutCss).toContain(".safe-text-wrap");
+    expect(layoutCss).toContain(".safe-text-truncate");
+    expect(baseCss).toContain("overflow-wrap: break-word");
   });
 });

@@ -154,4 +154,17 @@
       0 12px 30px -10px hsl(var(--accent-teal) / 0.16),
       0 4px 12px -4px rgba(15, 23, 42, 0.04);
   }
+
+  /* Long-term Dynamic Typography & Dynamic Scalability Utilities */
+  .safe-text-wrap {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .safe-text-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
 }
