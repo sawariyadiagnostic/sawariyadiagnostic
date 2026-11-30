@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { MessageSquare, Search, TestTube } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
@@ -39,6 +39,7 @@ const MASTER_PILLS: MasterPill[] = [
 export function TestCatalog() {
   const [activeCatalogTab, setActiveCatalogTab] = useState<'panels' | 'tests'>('panels');
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [selectedPillId, setSelectedPillId] = useState('all');
   const [selectedTest, setSelectedTest] = useState<MedicalTest | null>(null);
   const tests = publishedTests;
@@ -127,12 +128,12 @@ export function TestCatalog() {
   );
 
   const activeEffectiveTestQuery = useMemo(() => {
-    if (searchQuery.trim()) return searchQuery.trim();
+    if (deferredSearchQuery.trim()) return deferredSearchQuery.trim();
     if (selectedPillId !== 'all') {
       return activePill.query;
     }
     return '';
-  }, [searchQuery, selectedPillId, activePill.query]);
+  }, [deferredSearchQuery, selectedPillId, activePill.query]);
 
   const searchEngine = useMemo(() => createSearchEngine(buildSearchIndex(tests)), [tests]);
   const filteredTests = useMemo(
@@ -142,8 +143,8 @@ export function TestCatalog() {
 
   const matchingPanels = useMemo(() => {
     let panels = clinicalPanels;
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase().trim();
+    if (deferredSearchQuery.trim()) {
+      const q = deferredSearchQuery.toLowerCase().trim();
       panels = panels.filter((panel) =>
         panel.name.toLowerCase().includes(q) ||
         panel.hindiName.toLowerCase().includes(q) ||
@@ -165,13 +166,13 @@ export function TestCatalog() {
       });
     }
     return panels;
-  }, [searchQuery, selectedPillId, activePill.panelCategory]);
+  }, [deferredSearchQuery, selectedPillId, activePill.panelCategory]);
 
   const matchingPanelsCount = matchingPanels.length;
 
   const { page: currentPage, setPage: setCurrentPage, resetPage, totalPages, start: pageStart, visibleItems: visibleTests } = usePagination(filteredTests, TESTS_PER_PAGE);
 
-  const hasFilter = searchQuery.trim().length > 0 || selectedPillId !== 'all';
+  const hasFilter = deferredSearchQuery.trim().length > 0 || selectedPillId !== 'all';
   const clearFilters = () => {
     setSearchQuery('');
     setSelectedPillId('all');
@@ -192,7 +193,7 @@ export function TestCatalog() {
     if (testsTrackRef.current) {
       testsTrackRef.current.scrollTo({ left: 0, behavior: 'smooth' });
     }
-  }, [currentPage, activeCatalogTab, selectedPillId, searchQuery]);
+  }, [currentPage, activeCatalogTab, selectedPillId, deferredSearchQuery]);
 
   return (
     <section id="tests" className="relative fluid-section bg-[#F8FAFC] overflow-hidden">
@@ -317,7 +318,7 @@ export function TestCatalog() {
         {/* Tab 1: Complete Health Panels */}
         {activeCatalogTab === 'panels' && (
           <ClinicalPanelSection
-            searchQuery={searchQuery}
+            searchQuery={deferredSearchQuery}
             selectedCategory={activePill.panelCategory}
             targetPanel={targetPanel}
             onClearTargetPanel={clearTargetPanel}
@@ -330,7 +331,7 @@ export function TestCatalog() {
         {activeCatalogTab === 'tests' && (
           <>
             {/* Cross-Section Companion Banner (Synchronized Live Search) */}
-            {filteredTests.length > 0 && matchingPanelsCount > 0 && (searchQuery.trim().length > 0 || selectedPillId !== 'all') && (
+            {filteredTests.length > 0 && matchingPanelsCount > 0 && (deferredSearchQuery.trim().length > 0 || selectedPillId !== 'all') && (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 mb-3.5 rounded-[16px] bg-gradient-to-r from-blue-50/90 to-slate-50 border border-blue-200/70 text-xs shadow-2xs">
                 <div className="flex items-center gap-2">
                   <span className="w-6 h-6 rounded-full bg-blue-100 text-[#155E9A] flex items-center justify-center shrink-0 font-bold text-[11px]">
@@ -351,9 +352,9 @@ export function TestCatalog() {
               </div>
             )}
 
-            {searchQuery && (
+            {deferredSearchQuery && (
               <div role="status" aria-live="polite" className="text-xs text-slate-600 mb-4 px-1 font-medium">
-                Found <strong>{filteredTests.length}</strong> tests matching &quot;{searchQuery}&quot;
+                Found <strong>{filteredTests.length}</strong> tests matching &quot;{deferredSearchQuery}&quot;
               </div>
             )}
 
@@ -363,7 +364,7 @@ export function TestCatalog() {
                   <div className="w-10 h-10 rounded-full bg-blue-100 text-[#155E9A] mx-auto flex items-center justify-center font-bold text-base">
                     📦
                   </div>
-                  <h4 className="text-base font-bold text-[#102A43]">No individual tests match &quot;{searchQuery}&quot;</h4>
+                  <h4 className="text-base font-bold text-[#102A43]">No individual tests match &quot;{deferredSearchQuery}&quot;</h4>
                   <p className="text-xs sm:text-sm text-slate-600">
                     However, we have <strong>{matchingPanelsCount}</strong> multi-test health panel{matchingPanelsCount > 1 ? 's' : ''} covering this condition!
                   </p>
@@ -389,7 +390,7 @@ export function TestCatalog() {
                   </div>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
                     <a
-                      href={whatsappHref(`Hello Sawariya Diagnostic, I searched for "${searchQuery}" and would like to confirm test availability and price.`)}
+                      href={whatsappHref(`Hello Sawariya Diagnostic, I searched for "${deferredSearchQuery}" and would like to confirm test availability and price.`)}
                       className="action-button btn-whatsapp squircle-btn apple-pressable min-h-11 px-5 rounded-[16px] font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 text-white shadow-sm hover:shadow active:scale-[0.96]"
                     >
                       <MessageSquare className="w-4 h-4" />

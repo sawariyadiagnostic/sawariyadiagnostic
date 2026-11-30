@@ -408,6 +408,8 @@ describe('deployment asset contract', () => {
 
     expect(testCardSource).toContain('memo(function TestCard');
     expect(catalogSource).toContain('const openTest = useCallback(');
+    expect(catalogSource).toContain('const deferredSearchQuery = useDeferredValue(searchQuery)');
+    expect(catalogSource).toContain('searchQuery={deferredSearchQuery}');
     expect(requisitionSource).toContain('const toggleTest = useCallback(');
   });
 });
