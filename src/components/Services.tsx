@@ -106,9 +106,18 @@ export function Services() {
                 <span className="text-[11px] text-slate-500 font-medium">
                   In-House Testing
                 </span>
-                <span className="flex items-center gap-1 text-[#155E9A] group-hover:text-[#0F4775] font-bold transition-transform group-hover:translate-x-0.5 text-xs">
-                  View Tests <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
-                </span>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    navigateToTests(service.searchQuery);
+                  }}
+                  aria-label={`View tests for ${service.title}`}
+                  className="flex items-center gap-1 text-[#155E9A] group-hover:text-[#0F4775] font-bold transition-transform group-hover:translate-x-0.5 text-xs cursor-pointer px-2.5 -mr-2.5 rounded-[10px] hover:bg-blue-50/70 squircle-btn apple-pressable"
+                >
+                  <span>View Tests</span>
+                  <ArrowRight className="w-3.5 h-3.5 ml-0.5" aria-hidden="true" />
+                </button>
               </div>
             </m.div>
           ))}

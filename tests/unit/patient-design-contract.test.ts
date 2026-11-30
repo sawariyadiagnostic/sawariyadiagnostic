@@ -14,6 +14,7 @@ const patternCard = read("src/components/ui/PatternInterruptCard.tsx");
 const squircleConcentric = read("src/components/ui/SquircleConcentric.tsx");
 const navbar = read("src/components/layout/Navbar.tsx");
 const hero = read("src/components/Hero.tsx");
+const services = read("src/components/Services.tsx");
 const testCatalog = read("src/components/TestCatalog.tsx");
 const logo = read("src/components/ui/Logo.tsx");
 const layoutCss = read("src/styles/layout.css");
@@ -161,5 +162,11 @@ describe("patient-facing shared control contract", () => {
     expect(layoutCss).toContain(".safe-text-wrap");
     expect(layoutCss).toContain(".safe-text-truncate");
     expect(baseCss).toContain("overflow-wrap: break-word");
+  });
+
+  it("ensures Hero quick tags and Services cards provide descriptive keyboard-accessible actions without nested buttons", () => {
+    expect(hero).toContain("aria-label={`Ask about ${tag.label}`}");
+    expect(services).toContain("aria-label={`View tests for ${service.title}`}");
+    expect(services).not.toContain('role="button"');
   });
 });
