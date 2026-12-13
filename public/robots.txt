@@ -13,7 +13,7 @@ Allow: /
 User-agent: *
 Allow: /
 
-Sitemap: https://sawariyadiagnostic.github.io/sawariyadiagnostic/sitemap.xml
+Sitemap: https://sawariyadiagnostics.com/sitemap.xml
 
 User-agent: GPTBot
 Allow: /

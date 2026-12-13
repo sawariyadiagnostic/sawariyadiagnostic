@@ -260,9 +260,9 @@ describe('approved public catalog', () => {
 });
 
 describe('public site configuration', () => {
-  it('builds a test share URL under the GitHub Pages project path', () => {
-    expect(buildTestShareUrl('web-002', 'https://sawariyadiagnostic.github.io/sawariyadiagnostic/'))
-      .toBe('https://sawariyadiagnostic.github.io/sawariyadiagnostic/#/test/web-002');
+  it('builds a test share URL under the root site base path', () => {
+    expect(buildTestShareUrl('web-002', 'https://sawariyadiagnostics.com/'))
+      .toBe('https://sawariyadiagnostics.com/#/test/web-002');
   });
 
   it('accepts the current public configuration', () => {

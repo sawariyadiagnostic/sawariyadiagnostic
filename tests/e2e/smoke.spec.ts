@@ -41,7 +41,7 @@ test('share copies the project base path and valid test hash', async ({ page, co
   const sharedUrl = await page.evaluate(() => (window as Window & { copiedShareUrl?: string }).copiedShareUrl);
   expect(sharedUrl).toBeTruthy();
   const shared = new URL(sharedUrl!);
-  expect(shared.pathname).toBe('/sawariyadiagnostic/');
+  expect(shared.pathname).toBe('/');
   expect(shared.hash).toBe('#/test/web-001');
 });
 

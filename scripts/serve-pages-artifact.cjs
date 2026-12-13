@@ -3,7 +3,7 @@ const http = require('node:http');
 const path = require('node:path');
 
 const root = path.resolve(process.env.PLAYWRIGHT_ARTIFACT_DIR || 'dist-pages');
-const basePath = '/sawariyadiagnostic/';
+const basePath = '/';
 const port = Number(process.env.PORT || 4173);
 const mime = {
   '.css': 'text/css; charset=utf-8',

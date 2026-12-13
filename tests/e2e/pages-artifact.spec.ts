@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-const pagesBase = '/sawariyadiagnostic/';
+const pagesBase = '/';
 
 test('serves the homepage and shared test route beneath the Pages project path', async ({ page }) => {
   const response = await page.goto(`${pagesBase}#/test/web-001`);
@@ -42,7 +42,7 @@ test('returns the dedicated 404 document for unknown static routes', async ({ re
 });
 
 test('serves a crawlable canonical homepage and robots-referenced sitemap', async ({ request }) => {
-  const siteBase = 'https://sawariyadiagnostic.github.io/sawariyadiagnostic/';
+  const siteBase = 'https://sawariyadiagnostics.com/';
   const home = await request.get(pagesBase);
   expect(home.status()).toBe(200);
   const html = await home.text();

@@ -4,7 +4,7 @@ import { approvedGuideManifest } from '../src/data/approvedGuideManifest';
 import { generateOgImage } from './generate-og-image';
 
 
-const BASE_URL = 'https://sawariyadiagnostic.github.io/sawariyadiagnostic';
+const BASE_URL = 'https://sawariyadiagnostics.com';
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 
 interface RouteConfig {

@@ -153,7 +153,7 @@ function runPostBuild() {
     <main>
       <h1>Page not found</h1>
       <p>This page may have moved or the address may be incorrect.</p>
-      <p><a href="https://sawariyadiagnostic.github.io/sawariyadiagnostic/">Home</a><a href="https://sawariyadiagnostic.github.io/sawariyadiagnostic/#tests">Browse individual tests</a></p>
+      <p><a href="https://sawariyadiagnostics.com/">Home</a><a href="https://sawariyadiagnostics.com/#tests">Browse individual tests</a></p>
     </main>
   </body>
 </html>`;

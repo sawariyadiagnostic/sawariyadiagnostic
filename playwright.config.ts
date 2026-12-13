@@ -9,7 +9,7 @@ export default defineConfig({
   retries: process.env.CI ? 2 : 0,
   reporter: 'list',
   use: {
-    baseURL: process.env.PLAYWRIGHT_BASE_URL || (pagesArtifactMode ? 'http://127.0.0.1:4173/sawariyadiagnostic/' : 'http://127.0.0.1:3000'),
+    baseURL: process.env.PLAYWRIGHT_BASE_URL || (pagesArtifactMode ? 'http://127.0.0.1:4173/' : 'http://127.0.0.1:3000'),
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },

@@ -13,8 +13,8 @@
 
 import https from 'node:https';
 
-const HOST = 'sawariyadiagnostic.github.io';
-const SITE_URL = 'https://sawariyadiagnostic.github.io/sawariyadiagnostic/';
+const HOST = 'sawariyadiagnostics.com';
+const SITE_URL = 'https://sawariyadiagnostics.com/';
 const API_KEY = process.argv[2] || process.env.INDEXNOW_KEY;
 
 if (!API_KEY) {

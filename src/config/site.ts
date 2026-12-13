@@ -2,7 +2,7 @@ export const siteConfig = {
   name: 'Sawariya Diagnostic Lab',
   shortName: 'Sawariya Diagnostic',
   tagline: 'Detect • Diagnose • Deliver',
-  publicBasePath: '/sawariyadiagnostic/',
+  publicBasePath: '/',
   legalReviewStatus: 'owner-review-required',
   location: {
     address: 'Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306',

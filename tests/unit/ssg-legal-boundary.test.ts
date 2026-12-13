@@ -44,8 +44,8 @@ describe('approval-gated legal SSG boundary', () => {
     const html = generate404Html();
     expect(html).toContain('<h1>Page not found</h1>');
     expect(html).toContain('name="robots" content="noindex,follow"');
-    expect(html).toContain('href="https://sawariyadiagnostic.github.io/sawariyadiagnostic/"');
-    expect(html).toContain('href="https://sawariyadiagnostic.github.io/sawariyadiagnostic/#tests"');
+    expect(html).toContain('href="https://sawariyadiagnostics.com/"');
+    expect(html).toContain('href="https://sawariyadiagnostics.com/#tests"');
     expect(html).not.toContain('rel="canonical"');
     expect(html).not.toContain('property="og:url"');
     expect(html).not.toContain('application/ld+json');
@@ -67,10 +67,27 @@ describe('approval-gated legal SSG boundary', () => {
     expect(generator).not.toMatch(/review-required|0\.0\.0|Privacy notice|Patient rights and responsibilities/);
   });
 
-  it('resolves canonical URLs below the GitHub Pages repository base path', () => {
-    expect(publicUrl('/guide/example.html')).toBe('https://sawariyadiagnostic.github.io/sawariyadiagnostic/guide/example.html');
-    expect(publicUrl('guide/example-hi.html')).toBe('https://sawariyadiagnostic.github.io/sawariyadiagnostic/guide/example-hi.html');
-    expect(publicUrl('/')).toBe('https://sawariyadiagnostic.github.io/sawariyadiagnostic/');
+  it('resolves canonical URLs below the primary domain root path', () => {
+    expect(publicUrl('/guide/example.html')).toBe('https://sawariyadiagnostics.com/guide/example.html');
+    expect(publicUrl('guide/example-hi.html')).toBe('https://sawariyadiagnostics.com/guide/example-hi.html');
+    expect(publicUrl('/')).toBe('https://sawariyadiagnostics.com/');
+  });
+
+  it('configures Cloudflare Workers static assets safely without exposing server bundles or maps', () => {
+    const wranglerConfig = JSON.parse(readFileSync(resolve(process.cwd(), 'wrangler.jsonc'), 'utf8')) as {
+      name: string;
+      compatibility_date: string;
+      assets?: { directory?: string; not_found_handling?: string };
+    };
+    expect(wranglerConfig.name).toBe('sawariya-diagnostic');
+    expect(wranglerConfig.compatibility_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(wranglerConfig.assets?.directory).toBe('./dist');
+    expect(wranglerConfig.assets?.not_found_handling).toBe('404-page');
+
+    const assetsIgnore = readFileSync(resolve(process.cwd(), 'public/.assetsignore'), 'utf8');
+    expect(assetsIgnore).toContain('server.cjs');
+    expect(assetsIgnore).toContain('server.cjs.map');
+    expect(assetsIgnore).toContain('*.map');
   });
 
   it('generates one correctly named PNG social image', () => {

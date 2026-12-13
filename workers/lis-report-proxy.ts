@@ -14,6 +14,8 @@ export interface Env {
 }
 
 const ALLOWED_ORIGINS = new Set([
+  'https://sawariyadiagnostics.com',
+  'https://www.sawariyadiagnostics.com',
   'https://sawariyadiagnostic.github.io',
   'https://sawariyadiagnostic.in',
   'https://www.sawariyadiagnostic.in',
@@ -44,7 +46,7 @@ export default {
     const origin = request.headers.get('Origin') || '';
     const corsOrigin = ALLOWED_ORIGINS.has(origin)
       ? origin
-      : 'https://sawariyadiagnostic.github.io';
+      : 'https://sawariyadiagnostics.com';
 
     const corsHeaders: Record<string, string> = {
       'Access-Control-Allow-Origin': corsOrigin,
