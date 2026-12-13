@@ -4,13 +4,13 @@ export const approvalSchema = z.union([
   z.object({
     status: z.literal('approved'),
     reviewer: z.string().trim().min(1),
-    reviewedAt: z.string().datetime(),
+    reviewedAt: z.iso.datetime(),
     notes: z.string().trim().max(2_000).optional(),
   }),
   z.object({
     status: z.enum(['pending', 'rejected']),
     reviewer: z.string().trim().min(1).optional(),
-    reviewedAt: z.string().datetime().optional(),
+    reviewedAt: z.iso.datetime().optional(),
     notes: z.string().trim().max(2_000).optional(),
   }),
 ]);
@@ -18,8 +18,8 @@ export const approvalSchema = z.union([
 export const citationSchema = z.object({
   id: z.string().regex(/^CIT-[A-Z0-9-]+$/),
   title: z.string().trim().min(1),
-  url: z.string().url(),
-  accessedAt: z.string().datetime(),
+  url: z.url(),
+  accessedAt: z.iso.datetime(),
 });
 
 export const priceMetadataSchema = z.object({
@@ -46,7 +46,7 @@ export const bilingualGuideSchema = z.object({
   citations: z.array(citationSchema).min(1),
   price: priceMetadataSchema.optional(),
   publication: z.enum(['draft', 'review', 'published', 'withdrawn']),
-  lastReviewedAt: z.string().datetime(),
+  lastReviewedAt: z.iso.datetime(),
 });
 
 export type BilingualGuide = z.infer<typeof bilingualGuideSchema>;
