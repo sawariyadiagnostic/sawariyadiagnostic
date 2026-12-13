@@ -77,10 +77,14 @@ describe('approval-gated legal SSG boundary', () => {
     const wranglerConfig = JSON.parse(readFileSync(resolve(process.cwd(), 'wrangler.jsonc'), 'utf8')) as {
       name: string;
       compatibility_date: string;
+      workers_dev?: boolean;
+      preview_urls?: boolean;
       assets?: { directory?: string; not_found_handling?: string };
     };
     expect(wranglerConfig.name).toBe('sawariya-diagnostic');
     expect(wranglerConfig.compatibility_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(wranglerConfig.workers_dev).toBe(false);
+    expect(wranglerConfig.preview_urls).toBe(false);
     expect(wranglerConfig.assets?.directory).toBe('./dist');
     expect(wranglerConfig.assets?.not_found_handling).toBe('404-page');
 
