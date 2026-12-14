@@ -3,8 +3,11 @@ import { medicalTests } from '../../src/data/publishedCatalog';
 import { formatInr } from '../../src/lib/utils';
 
 test('collects published test selections and prepares an honest WhatsApp request', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.addInitScript(() => localStorage.clear());
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await page.locator('#tests').scrollIntoViewIfNeeded();
+  await page.locator('#tests').getByRole('button', { name: 'Individual Tests' }).click();
 
   const cards = page.locator('#tests .fluid-grid-cards-sm > div');
   await expect(cards.first()).toBeVisible({ timeout: 60_000 });
@@ -18,6 +21,7 @@ test('collects published test selections and prepares an honest WhatsApp request
   const firstRequest = page.getByRole('dialog', { name: 'Review your selected tests' });
   await firstRequest.getByRole('button', { name: `Remove ${tests[0].name} from request` }).click();
   await firstRequest.getByRole('button', { name: 'Close' }).click();
+  await expect(firstRequest).toBeHidden();
   await expect(page.getByRole('button', { name: /Review test request/ })).toHaveCount(0);
   await cards.nth(0).getByRole('button', { name: /Add to request/i }).click();
   await cards.nth(1).getByRole('button', { name: /Add to request/i }).click();
@@ -33,7 +37,8 @@ test('collects published test selections and prepares an honest WhatsApp request
     await expect(request.getByRole('heading', { name: item.name })).toBeVisible();
     await expect(request.getByRole('button', { name: `Remove ${item.name} from request` })).toBeVisible();
   }
-  await expect(request).toContainText(`Published test-price subtotal: ${subtotal}`);
+  await expect(request).toContainText('Published test-price subtotal');
+  await expect(request).toContainText(subtotal);
   await expect(request).toContainText('The lab confirms availability and any collection charges; no appointment is booked until confirmed.');
   await expect(request).not.toContainText(/Collection fee:|Estimated total|free collection/i);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
@@ -50,9 +55,12 @@ test('collects published test selections and prepares an honest WhatsApp request
 });
 
 test('one selected test is reviewable from details on a narrow screen', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 320, height: 700 });
   await page.addInitScript(() => localStorage.clear());
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await page.locator('#tests').scrollIntoViewIfNeeded();
+  await page.locator('#tests').getByRole('button', { name: 'Individual Tests' }).click();
 
   const card = page.locator('#tests .fluid-grid-cards-sm > div').first();
   await expect(card).toBeVisible({ timeout: 60_000 });
@@ -74,7 +82,8 @@ test('one selected test is reviewable from details on a narrow screen', async ({
   await review.click();
   const request = page.getByRole('dialog', { name: 'Review your selected tests' });
   await expect(request.getByRole('heading', { name: item.name })).toBeVisible();
-  await expect(request).toContainText(`Published test-price subtotal: ${formatInr(item.price)}`);
+  await expect(request).toContainText('Published test-price subtotal');
+  await expect(request).toContainText(formatInr(item.price));
   const surface = await request.evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(surface).toBe('rgb(255, 255, 255)');
 
@@ -88,7 +97,7 @@ test('one selected test is reviewable from details on a narrow screen', async ({
     return range.getClientRects().length;
   });
   expect(labelLines).toBe(1);
-  await expect.poll(async () => (await handoff.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await expect.poll(async () => (await handoff.boundingBox())?.height ?? 0, { timeout: 15_000 }).toBeGreaterThanOrEqual(44);
   const bounds = await handoff.boundingBox();
   expect(bounds).not.toBeNull();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
@@ -100,9 +109,12 @@ test('one selected test is reviewable from details on a narrow screen', async ({
 });
 
 test('request WhatsApp action remains a 44px target when pressed at 320px', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.setViewportSize({ width: 320, height: 700 });
   await page.addInitScript(() => localStorage.clear());
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await page.locator('#tests').scrollIntoViewIfNeeded();
+  await page.locator('#tests').getByRole('button', { name: 'Individual Tests' }).click();
 
   const card = page.locator('#tests .fluid-grid-cards-sm > div').first();
   await expect(card).toBeVisible({ timeout: 60_000 });

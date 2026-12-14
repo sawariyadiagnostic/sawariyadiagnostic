@@ -222,6 +222,7 @@ export function TestCatalog() {
         <div className="max-w-md mx-auto mb-6 p-1.5 bg-slate-200/75 backdrop-blur-md rounded-[20px] flex items-center gap-1 border border-slate-300/50 shadow-inner">
           <button
             type="button"
+            aria-label="Complete Health Panels"
             onClick={() => { setActiveCatalogTab('panels'); }}
             className={`flex-1 py-2.5 px-2 min-[400px]:px-3 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 ${
               activeCatalogTab === 'panels'
@@ -240,6 +241,7 @@ export function TestCatalog() {
           </button>
           <button
             type="button"
+            aria-label="Individual Tests"
             onClick={() => { setActiveCatalogTab('tests'); }}
             className={`flex-1 py-2.5 px-2 min-[400px]:px-3 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 ${
               activeCatalogTab === 'tests'
@@ -286,7 +288,7 @@ export function TestCatalog() {
                     type="button"
                     key={pill.id}
                     onClick={() => handlePillClick(pill)}
-                    className={`min-h-9 px-3.5 shrink-0 whitespace-nowrap squircle-btn apple-pressable rounded-[14px] text-xs font-bold transition-all cursor-pointer inline-flex items-center active:scale-[0.96] ${
+                    className={`min-h-11 px-3.5 shrink-0 whitespace-nowrap squircle-btn apple-pressable rounded-[14px] text-xs font-bold transition-all cursor-pointer inline-flex items-center active:scale-[0.96] ${
                       isActive ? 'peacock-pill-active' : 'peacock-pill-inactive'
                     }`}
                   >

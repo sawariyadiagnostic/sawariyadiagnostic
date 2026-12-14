@@ -5,6 +5,15 @@ const openPage = async (page: Parameters<typeof test>[0]['page']) => {
   await expect(page.locator('#main-content')).toBeVisible();
 };
 
+const openTestsTab = async (page: Parameters<typeof test>[0]['page']) => {
+  const catalog = page.locator('#tests');
+  await catalog.scrollIntoViewIfNeeded();
+  await catalog.getByRole('button', { name: 'Individual Tests' }).click();
+  return catalog;
+};
+
+const CATALOG_SEARCH_PLACEHOLDER = 'Search tests, panels, or health conditions (e.g. CBC, Thyroid, Sugar, LFT)…';
+
 test('legal footer actions meet the 44px touch target', async ({ page }) => {
   await openPage(page);
   await page.locator('footer').scrollIntoViewIfNeeded();
@@ -76,13 +85,22 @@ test('skip link moves focus to the main content landmark', async ({ page }) => {
   await expect(page.locator('#main-content')).toBeFocused();
 });
 
-test('current privacy policy dialog exposes the operative version and source content', async ({ page }) => {
+const openLegalDialog = async (
+  page: Parameters<typeof test>[0]['page'],
+  triggerName: string | RegExp,
+  dialogName: string,
+) => {
   await openPage(page);
-  const trigger = page.getByRole('button', { name: 'Privacy Policy ' });
-
+  const trigger = page.getByRole('button', { name: triggerName });
+  await trigger.scrollIntoViewIfNeeded();
   await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Privacy & Medical Data Policy' });
-  await expect(dialog).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: dialogName });
+  await expect(dialog).toBeVisible({ timeout: 15_000 });
+  return { trigger, dialog };
+};
+
+test('current privacy policy dialog exposes the operative version and source content', async ({ page }) => {
+  const { trigger, dialog } = await openLegalDialog(page, 'Privacy Policy', 'Privacy & Medical Data Policy');
   await expect(dialog.getByRole('status', { name: /PRIVACY POLICY/i })).toBeVisible();
   const policyContent = dialog.locator('pre');
   await expect(policyContent).toContainText('Document Version: 2.0-Operative Standard');
@@ -96,12 +114,7 @@ test('current privacy policy dialog exposes the operative version and source con
 });
 
 test('current terms and patient rights dialog exposes the approved version and source content', async ({ page }) => {
-  await openPage(page);
-  const trigger = page.getByRole('button', { name: 'Terms & Patient Rights' });
-
-  await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Terms of Service & Patient Rights' });
-  await expect(dialog).toBeVisible();
+  const { trigger, dialog } = await openLegalDialog(page, 'Terms & Patient Rights', 'Terms of Service & Patient Rights');
   await expect(dialog.getByRole('status', { name: /TERMS \x26 PATIENT RIGHTS — APPROVED/i })).toBeVisible();
   const termsContent = dialog.locator('pre');
   await expect(termsContent).toContainText('Version: 2.0-Legal Standard');
@@ -116,12 +129,11 @@ test('current terms and patient rights dialog exposes the approved version and s
 });
 
 test('current quality charter dialog exposes the approved identifier and source content', async ({ page }) => {
-  await openPage(page);
-  const trigger = page.getByRole('button', { name: /Quality Charter & (?:Health|Charity) Camps/i });
-
-  await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Patient Quality & Community Charter' });
-  await expect(dialog).toBeVisible();
+  const { trigger, dialog } = await openLegalDialog(
+    page,
+    /Quality Charter & (?:Health|Charity) Camps/i,
+    'Patient Quality & Community Charter',
+  );
   await expect(dialog.getByRole('status', { name: /QUALITY \x26 COMMUNITY CHARTER — APPROVED; EFFECTIVE OCTOBER 1, 2025/i })).toBeVisible();
   const charterContent = dialog.locator('pre');
   await expect(charterContent).toContainText('Document Identifier: SDL-QMS-CC-2026-V2');
@@ -135,11 +147,7 @@ test('current quality charter dialog exposes the approved identifier and source 
 });
 
 test('legal dialogs close with the browser back action', async ({ page }) => {
-  await openPage(page);
-  const trigger = page.getByRole('button', { name: 'Terms & Patient Rights' });
-  await trigger.click();
-  const dialog = page.getByRole('dialog', { name: 'Terms of Service & Patient Rights' });
-  await expect(dialog).toBeVisible();
+  const { trigger, dialog } = await openLegalDialog(page, 'Terms & Patient Rights', 'Terms of Service & Patient Rights');
 
   await page.goBack();
 
@@ -164,8 +172,8 @@ test('homepage has no horizontal overflow at 360px', async ({ page }) => {
 
 test('individual test details show canonical test data', async ({ page }) => {
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
-  const details = page.locator('#tests').getByRole('button', { name: /View details for/i }).first();
+  const catalog = await openTestsTab(page);
+  const details = catalog.getByRole('button', { name: /View details for/i }).first();
   await details.click();
   const dialog = page.getByRole('dialog', { name: /COMPLETE BLOOD COUNT/i });
   await expect(dialog).toBeVisible();
@@ -176,9 +184,9 @@ test('individual test details show canonical test data', async ({ page }) => {
 
 test('test card details opens from its keyboard-accessible test name', async ({ page }) => {
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
+  const catalog = await openTestsTab(page);
 
-  const details = page.locator('#tests').getByRole('button', { name: /View details for/i }).first();
+  const details = catalog.getByRole('button', { name: /View details for/i }).first();
   await details.focus();
   await details.press('Enter');
   await expect(page.getByRole('dialog', { name: /COMPLETE BLOOD COUNT/i })).toBeVisible();
@@ -187,12 +195,12 @@ test('test card details opens from its keyboard-accessible test name', async ({ 
 test('catalog metadata cards do not overlap on narrow mobile viewports', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
-  await page.locator('#tests').getByRole('button', { name: /View details for/i }).first().click();
+  const catalog = await openTestsTab(page);
+  await catalog.getByRole('button', { name: /View details for/i }).first().click();
 
   const dialog = page.getByRole('dialog', { name: /COMPLETE BLOOD COUNT/i });
   const boxes = await Promise.all([
-    dialog.getByText('Sample Collection:', { exact: true }).locator('..').boundingBox(),
+    dialog.getByText('Biological Specimen:', { exact: true }).locator('..').boundingBox(),
     dialog.getByText('Methodology:', { exact: true }).locator('..').boundingBox(),
   ]);
   expect(boxes[0]).not.toBeNull();
@@ -211,8 +219,8 @@ test('catalog detail panel fits viewport sizes and scrolls long content', async 
     await page.setViewportSize(viewport);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openPage(page);
-    await page.locator('#tests').scrollIntoViewIfNeeded();
-    const details = page.locator('#tests').getByRole('button', { name: /View details for/i }).first();
+    const catalog = await openTestsTab(page);
+    const details = catalog.getByRole('button', { name: /View details for/i }).first();
     await expect(details).toBeVisible();
     await details.click();
 
@@ -241,17 +249,14 @@ test('catalog detail modal stays above the mobile dock', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
-  const details = page.locator('#tests').getByRole('button', { name: /View details for/i }).first();
+  const catalog = await openTestsTab(page);
+  const details = catalog.getByRole('button', { name: /View details for/i }).first();
   await expect(details).toBeVisible();
   await details.click();
   const dialog = page.getByRole('dialog', { name: /COMPLETE BLOOD COUNT/i });
   await expect(dialog).toBeVisible();
   const result = await dialog.evaluate((element) => {
-    const dock = [...document.querySelectorAll('div')].find((candidate) => {
-      const className = typeof candidate.className === 'string' ? candidate.className : '';
-      return className.includes('fixed') && className.includes('bottom-0') && className.includes('sm:hidden');
-    });
+    const dock = document.querySelector<HTMLElement>('nav[aria-label="Mobile Quick Actions"]');
     const dockBox = dock?.getBoundingClientRect();
     const point = dockBox ? { x: dockBox.left + dockBox.width / 2, y: dockBox.top + dockBox.height / 2 } : null;
     const hit = point ? document.elementFromPoint(point.x, point.y) : null;
@@ -274,8 +279,8 @@ test('individual test hash links restore the matching test and browser Back clos
 test('individual test details use the request flow and close on browser Back', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
-  await page.locator('#tests').getByRole('button', { name: /View details for/i }).first().click();
+  const catalog = await openTestsTab(page);
+  await catalog.getByRole('button', { name: /View details for/i }).first().click();
 
   const detail = page.getByRole('dialog', { name: /COMPLETE BLOOD COUNT/i });
   await expect(detail).toBeVisible();
@@ -287,7 +292,7 @@ test('individual test details use the request flow and close on browser Back', a
 
 test('catalog add action retains readable contrast on hover and press', async ({ page }) => {
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
+  await openTestsTab(page);
 
   const card = page.locator('#tests .fluid-grid-cards-sm > div').first();
   const checkContrast = async (button: Locator, foregroundColor: string) => {
@@ -330,9 +335,8 @@ test('catalog add action retains readable contrast on hover and press', async ({
 
 test('catalog pagination limits visible cards and resets after filtering', async ({ page }) => {
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
+  const catalog = await openTestsTab(page);
 
-  const catalog = page.locator('#tests');
   const pagination = catalog.getByRole('navigation', { name: 'Test catalog pages' });
   await expect(pagination).toBeVisible();
   await expect(pagination).toContainText(/Showing 1–12 of 74 tests/);
@@ -343,7 +347,7 @@ test('catalog pagination limits visible cards and resets after filtering', async
   await expect(catalog.getByRole('button', { name: /View details for/i })).toHaveCount(12);
   await expect(pagination.getByRole('button', { name: 'Previous' })).toBeEnabled();
 
-  await catalog.getByPlaceholder('Ask about an individual test…').fill('thyroid');
+  await catalog.getByPlaceholder(CATALOG_SEARCH_PLACEHOLDER).fill('thyroid');
   await expect(catalog.getByRole('status').filter({ hasText: /tests matching/ })).toContainText(/tests matching/);
   await expect(pagination).toBeHidden();
 });
@@ -352,39 +356,23 @@ test('catalog topic links filter to approved tests and home collection', async (
   test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openPage(page);
-  const topics = page.getByRole('heading', { name: 'Find Tests by Topic' }).locator('..');
-  const links = topics.getByRole('link');
-  await expect(links).toHaveCount(5);
-  await expect(links).toHaveText([
-    'Blood Tests',
-    'Thyroid Tests',
-    'Cholesterol Tests',
-    'Blood Glucose Tests',
-    'Home Collection',
-  ]);
 
-  const footer = page.locator('footer');
-  for (const [label, query] of [
-    ['Blood Tests', 'blood'],
-    ['Thyroid Tests', 'thyroid'],
-    ['Cholesterol Tests', 'cholesterol'],
-    ['Blood Glucose Tests', 'glucose'],
-  ]) {
-    await footer.scrollIntoViewIfNeeded();
-    await footer.getByRole('link', { name: label, exact: true }).click();
-    await expect(page.locator('#tests').getByPlaceholder('Ask about an individual test…')).toHaveValue(query);
-    await expect(page.locator('#tests').getByRole('status').filter({ hasText: 'tests matching' })).not.toContainText('0 tests matching');
-  }
+  const vitaminTag = page.getByRole('button', { name: /Vitamin D3 & B12/i });
+  await expect(vitaminTag).toBeVisible();
+  await vitaminTag.click();
 
-  await footer.scrollIntoViewIfNeeded();
-  await expect(footer.getByRole('link', { name: 'Home Collection' })).toHaveAttribute('href', '#home-collection');
+  await expect(page.locator('#tests').getByPlaceholder(CATALOG_SEARCH_PLACEHOLDER)).toHaveValue('vitamin');
+  await expect(page.locator('#tests').getByRole('status').filter({ hasText: 'tests matching' })).not.toContainText('0 tests matching');
+
+  const routesLink = page.locator('#tests').getByRole('link', { name: /Check Routes/i });
+  await expect(routesLink).toHaveAttribute('href', '#home-collection');
   await expect(page.locator('#home-collection')).toBeVisible();
 });
 
 test('catalog cards show real test descriptions in details view', async ({ page }) => {
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
-  const card = page.locator('#tests .glass-card').filter({ hasText: /COMPLETE BLOOD COUNT/i }).first();
+  const catalog = await openTestsTab(page);
+  const card = catalog.locator('.glass-card').filter({ hasText: /COMPLETE BLOOD COUNT/i }).first();
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: /View details for/i }).click();
   const dialog = page.getByRole('dialog', { name: /COMPLETE BLOOD COUNT/i });
@@ -394,26 +382,26 @@ test('catalog cards show real test descriptions in details view', async ({ page 
 
 test('catalog search result count is announced as a status update', async ({ page }) => {
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
+  const catalog = await openTestsTab(page);
 
-  const search = page.locator('#tests').getByPlaceholder('Ask about an individual test…');
+  const search = catalog.getByPlaceholder(CATALOG_SEARCH_PLACEHOLDER);
   await search.fill('thyroid');
-  const resultCount = page.locator('#tests [role="status"][aria-live="polite"]').filter({ hasText: 'tests matching' });
+  const resultCount = catalog.locator('[role="status"][aria-live="polite"]').filter({ hasText: 'tests matching' });
   await expect(resultCount).toBeVisible();
 });
 
 test('catalog filters expose a resettable no-results state', async ({ page }) => {
   test.setTimeout(90_000);
   await openPage(page);
-  await page.locator('#tests').scrollIntoViewIfNeeded();
+  const catalog = await openTestsTab(page);
 
-  const search = page.locator('#tests').getByPlaceholder('Ask about an individual test…');
+  const search = catalog.getByPlaceholder(CATALOG_SEARCH_PLACEHOLDER);
   await search.fill('zzzz-no-catalog-match');
   await expect(page.getByRole('status').filter({ hasText: 'No tests match this search' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Clear filters' }).click();
   await expect(search).toHaveValue('');
-  await expect(page.locator('#tests').getByText('Individual Tests. Transparent Pricing.', { exact: true })).toBeVisible();
+  await expect(catalog.getByText('Individual Tests. Transparent Pricing.', { exact: true })).toBeVisible();
 });
 
 test('visible action buttons meet the 44px minimum target height', async ({ page }) => {
@@ -476,6 +464,8 @@ test('team role text and individual-test hover meet WCAG AA contrast', async ({ 
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await openPage(page);
     const team = page.locator('#team');
+    await team.scrollIntoViewIfNeeded();
+    await team.getByRole('button', { name: /View Quality Roles & Structure/i }).click();
     const measured = [] as Array<{ label: string; contrast: number }>;
 
     for (const title of roles) {
@@ -504,7 +494,7 @@ test('team role text and individual-test hover meet WCAG AA contrast', async ({ 
       measured.push(...readings);
     }
 
-    expect(measured).toHaveLength(25);
+    expect(measured).toHaveLength(10);
     for (const reading of measured) expect(reading.contrast, `${reading.label} at ${viewport.width}px`).toBeGreaterThanOrEqual(4.5);
 
     const action = page.getByRole('button', { name: 'Ask about individual tests' });

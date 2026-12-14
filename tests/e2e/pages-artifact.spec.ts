@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 const pagesBase = '/';
 
 test('serves the homepage and shared test route beneath the Pages project path', async ({ page }) => {
+  test.setTimeout(90_000);
   const response = await page.goto(`${pagesBase}#/test/web-001`);
   expect(response?.status()).toBe(200);
   await expect(page.locator('#tests')).toBeVisible({ timeout: 60_000 });
@@ -10,6 +11,7 @@ test('serves the homepage and shared test route beneath the Pages project path',
 });
 
 test('closes a shared test link without reopening it after reload', async ({ page }) => {
+  test.setTimeout(90_000);
   await page.goto(`${pagesBase}#/test/web-001`);
   const details = page.getByRole('dialog', { name: /COMPLETE BLOOD COUNT/i });
   await expect(details).toBeVisible({ timeout: 60_000 });

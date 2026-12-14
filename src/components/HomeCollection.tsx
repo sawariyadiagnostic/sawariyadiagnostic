@@ -564,7 +564,7 @@ export function HomeCollection() {
                         block: 'nearest',
                       });
                     }}
-                    className={`min-h-[40px] px-3.5 py-2 rounded-[14px] text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 min-w-max w-auto active:scale-[0.97] inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#102A43] ${
+                    className={`min-h-11 px-3.5 py-2 rounded-[14px] text-xs transition-all cursor-pointer whitespace-nowrap shrink-0 min-w-max w-auto active:scale-[0.97] inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#102A43] ${
                       isActive
                         ? 'bg-teal-400 text-slate-950 font-extrabold shadow-[0_2px_12px_rgba(45,212,191,0.28)] border border-teal-300'
                         : 'bg-white/5 text-slate-300 hover:text-white hover:bg-white/10 hover:border-white/20 border border-white/10 font-semibold'

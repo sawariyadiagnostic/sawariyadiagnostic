@@ -659,7 +659,7 @@ button:active, a[role="button"]:active { transform: scale(.98); }
 .brand-spectrum { background: linear-gradient(135deg, var(--brand-red-deep), var(--brand-brown), var(--brand-blue)); }
 
 /* Shared patient-facing controls, surfaces, and corners. */
-button:not(.ui-calendar-day), a.ui-button, .ui-control-button {
+:where(button:not(.ui-calendar-day), a.ui-button, .ui-control-button) {
   min-inline-size: var(--target-size-min);
   min-block-size: var(--target-size-min);
 }

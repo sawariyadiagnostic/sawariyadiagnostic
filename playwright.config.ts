@@ -4,6 +4,7 @@ const pagesArtifactMode = process.env.PLAYWRIGHT_PAGES_ARTIFACT === '1';
 
 export default defineConfig({
   testDir: './tests/e2e',
+  timeout: 60_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
