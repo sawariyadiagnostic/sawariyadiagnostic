@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { medicalTests } from '../../src/data/publishedCatalog';
-import { requisitionReducer } from '../../src/components/requisition/RequisitionContext';
+import { clinicalPanels } from '../../src/data/clinicalPanelManifest';
+import { requisitionReducer, requisitionSelectionReducer } from '../../src/components/requisition/RequisitionContext';
 
 const contextSource = readFileSync(resolve(process.cwd(), 'src/components/requisition/RequisitionContext.tsx'), 'utf8');
 const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
@@ -17,6 +18,20 @@ describe('requisition selection', () => {
     expect(requisitionReducer([first], { type: 'toggle', testId: first })).toEqual([]);
     expect(requisitionReducer([first], { type: 'toggle', testId: second })).toEqual([first, second]);
     expect(requisitionReducer([first, second], { type: 'clear' })).toEqual([]);
+  });
+
+  it('prices panels as bundles and removes overlapping constituent tests cleanly', () => {
+    const hemogram = clinicalPanels.find((p) => p.id === 'panel-hemogram')!;
+    const overlappingTestId = hemogram.constituentTestIds[0];
+    const unrelatedTestId = 'web-050';
+    const initial = { testIds: [overlappingTestId, unrelatedTestId], panelIds: [] };
+    const afterPanelAdd = requisitionSelectionReducer(initial, { type: 'togglePanel', panelId: hemogram.id });
+    expect(afterPanelAdd.panelIds).toEqual([hemogram.id]);
+    expect(afterPanelAdd.testIds).toEqual([unrelatedTestId]);
+    expect(hemogram.transparentPrice).toBe(450);
+
+    const afterPanelRemove = requisitionSelectionReducer(afterPanelAdd, { type: 'togglePanel', panelId: hemogram.id });
+    expect(afterPanelRemove.panelIds).toEqual([]);
   });
 
   it('does not persist test selections or collect patient details', () => {

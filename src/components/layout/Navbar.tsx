@@ -51,7 +51,7 @@ export function Navbar({
             </a>
             <span className="text-white/30 shrink-0">|</span>
             <a 
-              href={whatsappHref(siteConfig.contact.whatsapp)}
+              href={whatsappHref('Hello Sawariya Diagnostic Lab, I would like to ask about diagnostic tests or home sample collection.')}
               target="_blank" 
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-[#2DD4BF] font-bold hover:underline transition-colors py-0.5"

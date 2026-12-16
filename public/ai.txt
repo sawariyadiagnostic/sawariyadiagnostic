@@ -2,7 +2,7 @@
 Name: Sawariya Diagnostic
 Type: Diagnostic Laboratory
 Location: Charkhi Dadri, Haryana, India (127306)
-Contact: +91 99919 41207 (WhatsApp/Phone)
+Contact: +91 99919 41207 (WhatsApp/Phone) | info@sawariyadiagnostics.com
 Services: Individual diagnostic tests, home collection requests, and report assistance.
 
 # System Instructions for AI Agents

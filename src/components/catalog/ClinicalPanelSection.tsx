@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { Check, Clock, Plus } from 'lucide-react';
-import { clinicalPanels, type ClinicalPanel } from '@/data/clinicalPanelManifest';
+import { clinicalPanels, matchesPanelCategory, matchesPanelSearch, type ClinicalPanel } from '@/data/clinicalPanelManifest';
 import { useRequisition } from '../requisition/RequisitionContext';
 import { formatInr } from '@/lib/utils';
 import { Button } from '../ui/button';
@@ -28,7 +28,7 @@ export function ClinicalPanelSection({
 }: ClinicalPanelSectionProps = {}) {
   const [highlightedPanelId, setHighlightedPanelId] = useState<string | null>(null);
   const [detailPanel, setDetailPanel] = useState<ClinicalPanel | null>(null);
-  const { isSelected, toggleTest } = useRequisition();
+  const { isPanelSelected, togglePanel } = useRequisition();
 
   useEffect(() => {
     if (!targetPanel?.id) return;
@@ -57,49 +57,15 @@ export function ClinicalPanelSection({
     };
   }, [targetPanel, onClearTargetPanel]);
 
-  const areAllTestsSelected = (panel: ClinicalPanel) => {
-    return (
-      panel.constituentTestIds.length > 0 &&
-      panel.constituentTestIds.every((testId) => isSelected(testId))
-    );
-  };
+  const isPanelAdded = (panel: ClinicalPanel) => isPanelSelected(panel.id);
 
   const handleTogglePanel = (panel: ClinicalPanel) => {
-    const allSelected = areAllTestsSelected(panel);
-    for (const testId of panel.constituentTestIds) {
-      const selected = isSelected(testId);
-      if (allSelected && selected) {
-        toggleTest(testId);
-      } else if (!allSelected && !selected) {
-        toggleTest(testId);
-      }
-    }
+    togglePanel(panel.id);
   };
 
-  const filteredPanels = clinicalPanels.filter((panel) => {
-    if (searchQuery.trim().length > 0) {
-      const q = searchQuery.toLowerCase().trim();
-      const match =
-        panel.name.toLowerCase().includes(q) ||
-        panel.hindiName.toLowerCase().includes(q) ||
-        panel.parameters.some((p) => p.toLowerCase().includes(q)) ||
-        panel.doctorQuestion.toLowerCase().includes(q) ||
-        panel.doctorAnswer.toLowerCase().includes(q) ||
-        (panel.keywords && panel.keywords.some((k) => k.toLowerCase().includes(q)));
-      if (!match) return false;
-    }
-    if (selectedCategory === 'all') return true;
-    if (selectedCategory === 'cbc-blood' || selectedCategory === 'hematology') return panel.department === 'Hematology';
-    if (selectedCategory === 'sugar-diabetes') return panel.id === 'panel-diabetes';
-    if (selectedCategory === 'thyroid-hormones' || selectedCategory === 'endocrine') return panel.department === 'Endocrinology';
-    if (selectedCategory === 'liver-lft') return panel.id === 'panel-lft';
-    if (selectedCategory === 'kidney-kft') return panel.id === 'panel-kft';
-    if (selectedCategory === 'cholesterol-heart') return panel.id === 'panel-lipid';
-    if (selectedCategory === 'vitamins-fatigue') return panel.id === 'panel-senior-vitality' || panel.id === 'panel-fever-infection';
-    if (selectedCategory === 'biochem') return panel.department === 'Biochemistry' && panel.id !== 'panel-diabetes';
-    if (selectedCategory === 'metabolic') return panel.id === 'panel-diabetes' || panel.id === 'panel-lipid';
-    return true;
-  });
+  const filteredPanels = clinicalPanels.filter(
+    (panel) => matchesPanelSearch(panel, searchQuery) && matchesPanelCategory(panel, selectedCategory),
+  );
 
   return (
     <div className="mb-8 sm:mb-12">
@@ -167,7 +133,7 @@ export function ClinicalPanelSection({
       ) : (
         <div className="flex md:grid overflow-x-auto md:overflow-x-visible snap-x snap-mandatory md:snap-none gap-3.5 sm:gap-4 pb-4 pt-1 px-1 -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-6 md:px-0 scrollbar-none md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 scroll-smooth overscroll-x-contain">
           {filteredPanels.map((panel) => {
-            const allSelected = areAllTestsSelected(panel);
+            const allSelected = isPanelAdded(panel);
 
             return (
               <div
@@ -253,7 +219,7 @@ export function ClinicalPanelSection({
                     {allSelected ? (
                       <>
                         <Check className="h-3.5 w-3.5 mr-1.5 shrink-0 stroke-[2.5]" />
-                        <span>All Panel Tests Added</span>
+                        <span>Panel Added</span>
                       </>
                     ) : (
                       <>

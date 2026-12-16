@@ -1,7 +1,6 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy } from 'react'
 import { LazyMotion, domAnimation } from 'framer-motion'
 import { siteConfig } from './config/site'
-import { initGlobalAppleSquircles } from './utils/appleSquircleEngine'
 import { Hero } from './components/Hero'
 import { ClinicalTrustSection } from './components/ClinicalTrustSection'
 import { Services } from './components/Services'
@@ -14,6 +13,7 @@ import { WhatsAppButton } from './components/ui/WhatsAppButton'
 import { MobileBottomDock } from './components/layout/MobileBottomDock'
 import { RequisitionProvider } from './components/requisition/RequisitionContext'
 import { RequisitionDrawer } from './components/requisition/RequisitionDrawer'
+import { Toaster } from './components/ui/sonner'
 
 // Lazy load HEAVY / Interactive components only
 // - TestCatalog: Has lots of list data (~9KB gzipped)
@@ -26,11 +26,6 @@ const Contact = lazy(() => import('./components/Contact').then(module => ({ defa
 const Footer = lazy(() => import('./components/Footer').then(module => ({ default: module.Footer })))
 
 export default function App() {
-  useEffect(() => {
-    const cleanup = initGlobalAppleSquircles();
-    return cleanup;
-  }, []);
-
   const pathname = window.location.pathname.replace(siteConfig.publicBasePath, '').replace(/^\/+/, '')
   const guideMatch = pathname.match(/^guide\/([^/]+?)(-hi)?\.html$/)
   const guide = guideMatch ? approvedGuideManifest.find((item) => item.slug === guideMatch[1]) : undefined
@@ -65,6 +60,7 @@ export default function App() {
           <WhatsAppButton />
           <MobileBottomDock />
           <RequisitionDrawer />
+          <Toaster position="bottom-center" />
         </div>
       </RequisitionProvider>
     </LazyMotion>

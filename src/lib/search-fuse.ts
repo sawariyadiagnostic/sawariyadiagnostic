@@ -394,7 +394,7 @@ export const SEMANTIC_SYNONYM_REPLACEMENTS: Record<string, string[]> = {
 };
 
 export function detectBestCatalogTab(query: string): 'panels' | 'tests' {
-  const q = query.toLowerCase().trim();
+  const q = query.slice(0, 120).toLowerCase().trim();
   if (!q) return 'panels';
 
   // Explicit panel words always route to panels
@@ -427,8 +427,10 @@ export function detectBestCatalogTab(query: string): 'panels' | 'tests' {
   return panelMatches ? 'panels' : 'tests';
 }
 
+const defaultSearchEngine = createSearchEngine(buildSearchIndex(medicalTests));
+
 export function searchSemanticCatalog(query: string, limit = 6): SemanticSearchResult[] {
-  const rawQ = query.toLowerCase().trim();
+  const rawQ = query.slice(0, 120).toLowerCase().trim();
   if (!rawQ) return [];
 
   // Expand query with semantic synonyms
@@ -481,9 +483,8 @@ export function searchSemanticCatalog(query: string, limit = 6): SemanticSearchR
     }
   }
 
-  // 2. Search Individual Tests using Fuse engine
-  const defaultIndex = buildSearchIndex(medicalTests);
-  const searchEngine = createSearchEngine(defaultIndex);
+  // 2. Search Individual Tests using cached Fuse engine
+  const searchEngine = defaultSearchEngine;
 
   // Search each expanded term
   for (const term of termsToSearch) {

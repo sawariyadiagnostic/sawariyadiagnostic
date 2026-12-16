@@ -335,7 +335,7 @@ export function Hero() {
                                     </span>
                                   </div>
                                   <p className="text-[10.5px] text-slate-500 truncate mt-0.5">
-                                    {item.hindiName ? `${item.hindiName} • ` : ''}{item.subtitle}
+                                    {item.subtitle}
                                   </p>
                                 </div>
                               </div>

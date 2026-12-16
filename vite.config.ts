@@ -17,6 +17,8 @@ export default defineConfig(({ mode }) => ({
       output: {
          manualChunks: (id) => {
            if (id.includes('framer-motion')) return 'framer-motion';
+           if (id.includes('@calcom')) return 'cal-embed';
+           if (id.includes('fuse.js')) return 'search-fuse';
          },
       },
     },

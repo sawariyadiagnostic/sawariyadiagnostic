@@ -25,23 +25,35 @@ function ensureDirectoryExistence(filePath: string) {
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
 }
 
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function generateHtmlTemplate(config: RouteConfig, baseIndexHtml: string): string {
+  const safeTitle = escapeHtml(config.title);
+  const safeDescription = escapeHtml(config.description);
   let html = baseIndexHtml.replace(/<html lang="[^"]*">/i, `<html lang="${config.language === 'hi' ? 'hi' : 'en'}">`);
-  html = html.replace(/<title>.*?<\/title>/i, `<title>${config.title}</title>`);
-  html = html.replace(/<meta\s+name="description"\s+content=".*?"\s*\/?>/i, `<meta name="description" content="${config.description}" />`);
-  html = html.replace(/<meta\s+property="og:title"\s+content=".*?"\s*\/?>/i, `<meta property="og:title" content="${config.title}" />`);
-  html = html.replace(/<meta\s+property="og:description"\s+content=".*?"\s*\/?>/i, `<meta property="og:description" content="${config.description}" />`);
+  html = html.replace(/<title>.*?<\/title>/i, `<title>${safeTitle}</title>`);
+  html = html.replace(/<meta\s+name="description"\s+content=".*?"\s*\/?>/i, `<meta name="description" content="${safeDescription}" />`);
+  html = html.replace(/<meta\s+property="og:title"\s+content=".*?"\s*\/?>/i, `<meta property="og:title" content="${safeTitle}" />`);
+  html = html.replace(/<meta\s+property="og:description"\s+content=".*?"\s*\/?>/i, `<meta property="og:description" content="${safeDescription}" />`);
   html = html.replace(/<link\s+rel="canonical"[^>]*>\s*/i, '');
   html = html.replace(/<meta\s+property="og:url"[^>]*>\s*/i, '');
   html = html.replace(/<meta\s+name="twitter:title"[^>]*>\s*/i, '');
   html = html.replace(/<meta\s+name="twitter:description"[^>]*>\s*/i, '');
   html = html.replace(/<script\s+type="application\/ld\+json">[\s\S]*?<\/script>\s*/i, '');
 
-  const canonicalUrl = publicUrl(config.path);
+  const canonicalUrl = escapeHtml(publicUrl(config.path));
   const languageLinks = config.alternatePath
-    ? `\n    <link rel="alternate" hreflang="${config.language === 'hi' ? 'hi' : 'en'}" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="${config.language === 'hi' ? 'en' : 'hi'}" href="${publicUrl(config.alternatePath)}" />`
+    ? `\n    <link rel="alternate" hreflang="${config.language === 'hi' ? 'hi' : 'en'}" href="${canonicalUrl}" />\n    <link rel="alternate" hreflang="${config.language === 'hi' ? 'en' : 'hi'}" href="${escapeHtml(publicUrl(config.alternatePath))}" />`
     : '';
-  return html.replace('</head>', `\n    <link rel="canonical" href="${canonicalUrl}" />${languageLinks}\n    <meta property="og:url" content="${canonicalUrl}" />\n    <meta name="twitter:title" content="${config.title}" />\n    <meta name="twitter:description" content="${config.description}" />\n    <script type="application/ld+json">\n      ${JSON.stringify(config.jsonLd, null, 2)}\n    </script>\n  </head>`);
+  const serializedJsonLd = JSON.stringify(config.jsonLd, null, 2).replace(/</g, '\\u003c');
+  return html.replace('</head>', `\n    <link rel="canonical" href="${canonicalUrl}" />${languageLinks}\n    <meta property="og:url" content="${canonicalUrl}" />\n    <meta name="twitter:title" content="${safeTitle}" />\n    <meta name="twitter:description" content="${safeDescription}" />\n    <script type="application/ld+json">\n      ${serializedJsonLd}\n    </script>\n  </head>`);
 }
 
 export function generate404Html(): string {

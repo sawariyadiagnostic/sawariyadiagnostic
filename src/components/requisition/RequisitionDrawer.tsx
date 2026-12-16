@@ -8,8 +8,14 @@ import { formatInr } from '@/lib/utils';
 import { useRequisition } from './RequisitionContext';
 
 export function RequisitionDrawer() {
-  const { selectedTests, clearRequest, toggleTest, isOpen, setOpen } = useRequisition();
-  const subtotal = useMemo(() => selectedTests.reduce((sum, test) => sum + test.price, 0), [selectedTests]);
+  const { selectedTests, selectedPanels, clearRequest, toggleTest, togglePanel, isOpen, setOpen } = useRequisition();
+  const totalCount = selectedPanels.length + selectedTests.length;
+  const subtotal = useMemo(
+    () =>
+      selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
+      selectedTests.reduce((sum, test) => sum + test.price, 0),
+    [selectedPanels, selectedTests],
+  );
 
   const vacutainerRequirements = useMemo(() => {
     let hasEdta = false;
@@ -17,6 +23,16 @@ export function RequisitionDrawer() {
     let hasFluoride = false;
     let hasCitrate = false;
     let hasContainer = false;
+
+    for (const panel of selectedPanels) {
+      if (panel.tubeCategory === 'edta') hasEdta = true;
+      else if (panel.tubeCategory === 'serum') hasSerum = true;
+      else if (panel.tubeCategory === 'fluoride') {
+        hasFluoride = true;
+        if (panel.id === 'panel-diabetes') hasEdta = true;
+      } else if (panel.tubeCategory === 'citrate') hasCitrate = true;
+      else if (panel.tubeCategory === 'container') hasContainer = true;
+    }
 
     for (const test of selectedTests) {
       const combined = `${test.name} ${test.category || ''}`.toLowerCase();
@@ -42,19 +58,31 @@ export function RequisitionDrawer() {
       hasContainer,
       bloodTubesCount,
     };
-  }, [selectedTests]);
+  }, [selectedPanels, selectedTests]);
 
-  const message = selectedTests.length
-    ? `*${siteConfig.name} — TEST REQUEST*\n\n${selectedTests.map((test, index) => `${index + 1}. ${test.name} — ${formatInr(test.price)}`).join('\n')}\n\nPublished test-price subtotal: ${formatInr(subtotal)}\n\nPlease confirm availability, final collection charges, preparation instructions, and the appointment with the lab desk. No appointment is booked until the lab confirms.`
+  const requestLines = [
+    ...selectedPanels.map((panel) => `${panel.name}${panel.shortCode ? ` (${panel.shortCode})` : ''} — ${formatInr(panel.transparentPrice)}`),
+    ...selectedTests.map((test) => `${test.name} — ${formatInr(test.price)}`),
+  ];
+
+  const message = totalCount
+    ? `*${siteConfig.name} — TEST REQUEST*\n\n${requestLines.map((line, index) => `${index + 1}. ${line}`).join('\n')}\n\nPublished test-price subtotal: ${formatInr(subtotal)}\n\nPlease confirm availability, final collection charges, preparation instructions, and the appointment with the lab desk. No appointment is booked until the lab confirms.`
     : '';
   const whatsappUrl = whatsappHref(message);
   const prescriptionWhatsappUrl = whatsappHref("Hello Sawariya Diagnostic, I have a doctor's prescription slip and would like to share a photo to confirm test prices and book home collection.");
 
+  const selectionSummaryText = useMemo(() => {
+    const parts: string[] = [];
+    if (selectedPanels.length > 0) parts.push(`${selectedPanels.length} clinical panel${selectedPanels.length === 1 ? '' : 's'}`);
+    if (selectedTests.length > 0) parts.push(`${selectedTests.length} individual test${selectedTests.length === 1 ? '' : 's'}`);
+    return `${parts.join(' + ')} selected`;
+  }, [selectedPanels.length, selectedTests.length]);
+
   return <>
-    {selectedTests.length > 0 && <div className="fixed right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5rem)] z-[105] sm:bottom-4">
-      <Button type="button" onClick={() => setOpen(true)} aria-label={`Review test request, ${selectedTests.length} selected`} className="action-isolated-primary squircle-btn apple-pressable min-h-12 h-auto px-4 py-2.5 rounded-[18px] shadow-2xl active:scale-[0.96] flex items-center gap-2.5">
+    {totalCount > 0 && <div className="fixed right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] z-[105] sm:bottom-6 sm:right-[88px]">
+      <Button type="button" onClick={() => setOpen(true)} aria-label={`Review test request, ${totalCount} selected`} className="action-isolated-primary squircle-btn apple-pressable min-h-12 h-auto px-4 py-2.5 rounded-[18px] shadow-2xl active:scale-[0.96] flex items-center gap-2.5">
         <ClipboardList className="h-4 w-4" />
-        <span className="font-bold">Review request ({selectedTests.length})</span>
+        <span className="font-bold">Review request ({totalCount})</span>
         <span className="text-xs font-black tabular-nums bg-black/25 px-2 py-0.5 rounded-full">{formatInr(subtotal)}</span>
       </Button>
     </div>}
@@ -65,12 +93,12 @@ export function RequisitionDrawer() {
           <div>
             <div className="mb-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#155E9A]"><ClipboardList className="h-3.5 w-3.5" /> Test request</div>
             <DialogTitle className="text-xl font-black text-[#102A43]">Review your selected tests</DialogTitle>
-            <DialogDescription className="mt-1 text-xs text-slate-500">{selectedTests.length} individual test{selectedTests.length === 1 ? '' : 's'} selected</DialogDescription>
+            <DialogDescription className="mt-1 text-xs text-slate-500">{selectionSummaryText}</DialogDescription>
           </div>
         </header>
 
         <div className="min-h-0 flex-1 overflow-y-auto bg-white p-5 sm:p-6">
-          {selectedTests.length ? <>
+          {totalCount > 0 ? <>
             {/* Vacutainer Tube Physics & Single Puncture Confirmation */}
             {vacutainerRequirements.bloodTubesCount > 0 && (
               <div className="mb-4 rounded-[16px] border border-slate-200/90 bg-slate-50/90 p-3.5 space-y-2 apple-squircle-inner">
@@ -124,6 +152,18 @@ export function RequisitionDrawer() {
             )}
 
             <ul className="space-y-2" aria-label="Selected tests">
+              {selectedPanels.map((panel) => <li key={panel.id} className="flex items-center justify-between gap-3 rounded-[14px] border border-blue-200/80 bg-blue-50/30 p-3 apple-squircle-inner">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h3 className="text-sm font-bold leading-snug text-[#102A43]">{panel.name}</h3>
+                    {panel.shortCode && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100/80 text-[#155E9A]">{panel.shortCode}</span>}
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-0.5">{panel.parameters.length} parameters • {panel.turnaroundEstimate}</p>
+                  <button type="button" onClick={() => togglePanel(panel.id)} aria-label={`Remove ${panel.name} from request`} className="mt-2 min-h-11 px-2.5 py-1 text-xs font-bold text-[#C62828] hover:bg-red-50 rounded-[10px] squircle-btn apple-pressable active:scale-[0.96] cursor-pointer inline-flex items-center">Remove</button>
+                </div>
+                <strong className="shrink-0 text-sm text-[#102A43]">{formatInr(panel.transparentPrice)}</strong>
+              </li>)}
+
               {selectedTests.map((test) => <li key={test.id} className="flex items-center justify-between gap-3 rounded-[14px] border border-slate-200 p-3 apple-squircle-inner">
                 <div className="min-w-0">
                   <h3 className="text-sm font-bold leading-snug text-[#102A43]">{test.name}</h3>
@@ -168,7 +208,7 @@ export function RequisitionDrawer() {
         </div>
 
         <footer className="flex flex-col gap-2 border-t border-slate-200 bg-white p-4 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] sm:flex-row sm:p-5">
-          {selectedTests.length > 0 && <Button type="button" variant="outline" onClick={clearRequest} className="action-button btn-outline squircle-btn apple-pressable min-h-11 rounded-[14px] font-bold"><Trash2 className="mr-2 h-4 w-4" /> Clear tests</Button>}
+          {totalCount > 0 && <Button type="button" variant="outline" onClick={clearRequest} className="action-button btn-outline squircle-btn apple-pressable min-h-11 rounded-[14px] font-bold"><Trash2 className="mr-2 h-4 w-4" /> Clear tests</Button>}
           {whatsappUrl && <Button asChild className="btn-secondary squircle-btn apple-pressable min-h-[48px] w-full px-4 font-bold text-white rounded-[16px] active:scale-[0.96] sm:min-w-0 sm:flex-1 sm:px-5">
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Send test request on WhatsApp"><ClipboardList className="mr-2 h-4 w-4" /> Send test request on WhatsApp</a>
           </Button>}

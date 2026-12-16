@@ -630,3 +630,54 @@ export function getConstituentTestsForPanel(panelId: string, allTests: { id: str
   const constituentSet = new Set(panel.constituentTestIds.map((id) => id.toLowerCase()));
   return allTests.filter((test) => constituentSet.has(test.id.toLowerCase()));
 }
+
+export function matchesPanelSearch(panel: ClinicalPanel, query: string): boolean {
+  const q = query.toLowerCase().trim();
+  if (!q) return true;
+  return (
+    panel.name.toLowerCase().includes(q) ||
+    panel.hindiName.toLowerCase().includes(q) ||
+    panel.parameters.some((p) => p.toLowerCase().includes(q)) ||
+    panel.doctorQuestion.toLowerCase().includes(q) ||
+    panel.doctorAnswer.toLowerCase().includes(q) ||
+    Boolean(panel.keywords && panel.keywords.some((k) => k.toLowerCase().includes(q)))
+  );
+}
+
+export function matchesPanelCategory(panel: ClinicalPanel, category: string): boolean {
+  switch (category) {
+    case 'all':
+      return true;
+    case 'cbc-blood':
+    case 'hematology':
+      return panel.department === 'Hematology';
+    case 'sugar-diabetes':
+      return panel.id === 'panel-diabetes';
+    case 'thyroid-hormones':
+    case 'endocrine':
+      return (
+        panel.id === 'panel-thyroid' ||
+        panel.id === 'panel-pcod' ||
+        panel.id === 'panel-prostate-male' ||
+        panel.id === 'panel-growth-pituitary'
+      );
+    case 'liver-lft':
+      return panel.id === 'panel-lft';
+    case 'kidney-kft':
+      return panel.id === 'panel-kft';
+    case 'cholesterol-heart':
+      return panel.id === 'panel-lipid';
+    case 'vitamins-fatigue':
+      return (
+        panel.id === 'panel-vitamins-bone' ||
+        panel.id === 'panel-arthritis' ||
+        panel.id === 'panel-hemogram'
+      );
+    case 'biochem':
+      return panel.department === 'Biochemistry' && panel.id !== 'panel-diabetes';
+    case 'metabolic':
+      return panel.id === 'panel-diabetes' || panel.id === 'panel-lipid';
+    default:
+      return true;
+  }
+}

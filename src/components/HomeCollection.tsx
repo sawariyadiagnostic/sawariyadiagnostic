@@ -105,6 +105,7 @@ export function HomeCollection() {
   }, [selectedBlock, villageSearch]);
 
   useEffect(() => {
+    if (!showCalendar) return;
     (async function () {
       try {
         const cal = await getCalApi({ namespace: siteConfig.integrations.calNamespace });
@@ -117,7 +118,7 @@ export function HomeCollection() {
         setCalendarError(true);
       }
     })();
-  }, []);
+  }, [showCalendar]);
 
   useEffect(() => {
     if (showCalendar && !useDirectEmbed) {
@@ -289,7 +290,7 @@ export function HomeCollection() {
                           </Button>
                         </div>
                       ) : (
-                        <div className="w-full h-[620px] min-h-[600px] rounded-[16px] overflow-hidden bg-white shadow-inner relative">
+                        <div className="w-full h-[560px] sm:h-[620px] min-h-[520px] rounded-[16px] overflow-hidden bg-white shadow-inner relative z-0 isolate">
                           {useDirectEmbed ? (
                             <iframe
                               src={`https://cal.com/${siteConfig.integrations.calLink}?embed=true`}
@@ -388,7 +389,7 @@ export function HomeCollection() {
                 <div>
                   <strong className="text-white">Plain Drinking Water: Allowed</strong>
                   <p className="text-slate-300 text-[11px] mt-0.5">
-                    1–2 glasses of water are recommended. Well-hydrated veins plump up, making needle insertion smooth and virtually painless.
+                    1–2 glasses of water are recommended. Well-hydrated veins are easier to access, helping make blood collection smoother and more comfortable.
                   </p>
                 </div>
               </div>
@@ -463,7 +464,7 @@ export function HomeCollection() {
                 <div className="text-xs">
                   <span className="font-extrabold text-blue-300">11:00 AM • Central Laboratory Accession</span>
                   <p className="text-slate-300 text-[11px] mt-0.5">
-                    Centrifuged and run on central in-house calibrated analyzers following NABL standard protocols.
+                    Centrifuged and processed on calibrated in-house analyzers under documented standard operating protocols.
                   </p>
                 </div>
               </div>

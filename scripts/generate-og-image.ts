@@ -13,4 +13,7 @@ export function generateOgImage(outputDir = path.resolve(process.cwd(), 'dist'))
   console.log('✅ Generated OG image assets in dist');
 }
 
-if (process.argv[1] && process.argv[1].endsWith('generate-og-image.ts')) generateOgImage();
+if (process.argv[1] && process.argv[1].endsWith('generate-og-image.ts')) {
+  const outputArg = process.argv[2] ? path.resolve(process.cwd(), process.argv[2]) : undefined;
+  generateOgImage(outputArg);
+}

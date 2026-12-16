@@ -26,23 +26,14 @@ export function ClinicalPanelDetailModal({
   isOpen,
   onClose,
 }: ClinicalPanelDetailModalProps) {
-  const { isSelected, toggleTest } = useRequisition();
+  const { isPanelSelected, togglePanel } = useRequisition();
 
   if (!panel) return null;
 
-  const allSelected =
-    panel.constituentTestIds.length > 0 &&
-    panel.constituentTestIds.every((testId) => isSelected(testId));
+  const allSelected = isPanelSelected(panel.id);
 
   const handleTogglePanel = () => {
-    panel.constituentTestIds.forEach((testId) => {
-      const currentlySelected = isSelected(testId);
-      if (allSelected && currentlySelected) {
-        toggleTest(testId);
-      } else if (!allSelected && !currentlySelected) {
-        toggleTest(testId);
-      }
-    });
+    togglePanel(panel.id);
   };
 
   return (

@@ -16,18 +16,27 @@ export interface Env {
 const ALLOWED_ORIGINS = new Set([
   'https://sawariyadiagnostics.com',
   'https://www.sawariyadiagnostics.com',
-  'https://sawariyadiagnostic.github.io',
-  'https://sawariyadiagnostic.in',
-  'https://www.sawariyadiagnostic.in',
+  'https://sawariyadiangostics.in',
+  'https://www.sawariyadiangostics.in',
   'http://localhost:5173',
 ]);
 
 // Lightweight per-isolate rate limiter (Max 5 report lookups per 10 mins per IP)
 const ipAttempts = new Map<string, { count: number; resetAt: number }>();
+const MAX_TRACKED_IPS = 1000;
 
 function checkRateLimit(ip: string): boolean {
   const now = Date.now();
   const windowMs = 10 * 60 * 1000;
+  if (ipAttempts.size >= MAX_TRACKED_IPS) {
+    for (const [key, entry] of ipAttempts.entries()) {
+      if (now > entry.resetAt) ipAttempts.delete(key);
+    }
+    if (ipAttempts.size >= MAX_TRACKED_IPS) {
+      const oldestKey = ipAttempts.keys().next().value;
+      if (oldestKey) ipAttempts.delete(oldestKey);
+    }
+  }
   const record = ipAttempts.get(ip);
 
   if (!record || now > record.resetAt) {
@@ -52,6 +61,7 @@ export default {
       'Access-Control-Allow-Origin': corsOrigin,
       'Access-Control-Allow-Methods': 'POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
+      'Vary': 'Origin',
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'private, no-store, no-cache, must-revalidate',
     };
@@ -78,7 +88,31 @@ export default {
     }
 
     try {
-      const body = (await request.json()) as { mobile?: string; labId?: string };
+      const contentType = request.headers.get('Content-Type') || '';
+      if (!contentType.toLowerCase().includes('application/json')) {
+        return new Response(
+          JSON.stringify({ error: 'Content-Type must be application/json.' }),
+          { status: 415, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const contentLength = Number(request.headers.get('Content-Length') || '0');
+      if (contentLength > 2048) {
+        return new Response(
+          JSON.stringify({ error: 'Request payload too large.' }),
+          { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const rawBody = await request.text();
+      if (rawBody.length > 2048) {
+        return new Response(
+          JSON.stringify({ error: 'Request payload too large.' }),
+          { status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+
+      const body = JSON.parse(rawBody) as { mobile?: string; labId?: string };
       const mobileClean = (body.mobile || '').replace(/\D/g, '').slice(-10);
       const labIdClean = (body.labId || '').trim().toUpperCase();
 
@@ -112,7 +146,18 @@ export default {
           Authorization: `Bearer ${env.LIS_API_SECRET}`,
         },
         body: JSON.stringify({ mobile: mobileClean, labId: labIdClean }),
+        redirect: 'manual',
+        signal: AbortSignal.timeout(10_000),
       });
+
+      if (upstreamRes.status >= 500) {
+        return new Response(
+          JSON.stringify({
+            error: 'LIS upstream service unavailable. Please contact lab reception on WhatsApp.',
+          }),
+          { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
 
       if (!upstreamRes.ok) {
         return new Response(

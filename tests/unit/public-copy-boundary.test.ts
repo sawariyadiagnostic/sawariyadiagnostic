@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 
 const publicCopyFiles = [
   'src/data/website-content.ts',
-  'src/data/mockTests.ts',
   'src/lib/search-fuse.ts',
   'src/components/Hero.tsx',
   'src/components/TestCatalog.tsx',

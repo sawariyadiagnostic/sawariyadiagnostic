@@ -3,14 +3,14 @@
 import { m } from 'framer-motion';
 import { Activity, ArrowRight, ShieldCheck } from 'lucide-react';
 import { services } from '@/data/website-content';
+import { detectBestCatalogTab } from '@/lib/search-fuse';
 
 export function Services() {
   const servicesList = services.list;
 
-  const navigateToTests = (query?: string) => {
-    if (query) {
-      window.dispatchEvent(new CustomEvent('sawariya:search', { detail: { query } }));
-    }
+  const navigateToTests = (query = '', tab?: 'panels' | 'tests') => {
+    const resolvedTab = tab ?? (query.trim() ? detectBestCatalogTab(query) : 'tests');
+    window.dispatchEvent(new CustomEvent('sawariya:search', { detail: { query, tab: resolvedTab } }));
     const catalogElement = document.getElementById('tests');
     if (catalogElement) {
       catalogElement.scrollIntoView({ behavior: 'smooth' });
@@ -127,7 +127,7 @@ export function Services() {
         <div className="mt-8 sm:mt-10 text-center">
           <button
             type="button"
-            onClick={() => navigateToTests('')}
+            onClick={() => navigateToTests('', 'tests')}
             className="action-button btn-specular-sapphire squircle-btn apple-pressable px-6 py-3.5 text-xs sm:text-sm font-bold active:scale-[0.96] shadow-md inline-flex items-center gap-2 cursor-pointer"
           >
             <Activity className="w-4 h-4 text-cyan-200" />

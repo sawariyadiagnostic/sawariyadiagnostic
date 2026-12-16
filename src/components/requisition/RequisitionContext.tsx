@@ -1,7 +1,11 @@
 import { createContext, useCallback, useContext, useMemo, useReducer, useState, type ReactNode } from 'react';
+import { clinicalPanels, type ClinicalPanel } from '../../data/clinicalPanelManifest';
 import { medicalTests, type MedicalTest } from '../../data/publishedCatalog';
 
 const publishedTestIds = new Set(medicalTests.map((test) => test.id));
+const publishedPanelIds = new Set(clinicalPanels.map((panel) => panel.id));
+const testsById = new Map(medicalTests.map((test) => [test.id, test]));
+const panelsById = new Map(clinicalPanels.map((panel) => [panel.id, panel]));
 
 export function requisitionReducer(ids: string[], action: { type: 'toggle' | 'clear'; testId?: string }) {
   if (action.type === 'clear') return [];
@@ -9,12 +13,57 @@ export function requisitionReducer(ids: string[], action: { type: 'toggle' | 'cl
   return ids.includes(action.testId) ? ids.filter((id) => id !== action.testId) : [...ids, action.testId];
 }
 
-const testsById = new Map(medicalTests.map((test) => [test.id, test]));
+export interface RequisitionSelectionState {
+  testIds: string[];
+  panelIds: string[];
+}
+
+export type RequisitionSelectionAction =
+  | { type: 'toggleTest'; testId?: string }
+  | { type: 'togglePanel'; panelId?: string }
+  | { type: 'clear' };
+
+export function requisitionSelectionReducer(
+  state: RequisitionSelectionState,
+  action: RequisitionSelectionAction,
+): RequisitionSelectionState {
+  if (action.type === 'clear') return { testIds: [], panelIds: [] };
+
+  if (action.type === 'toggleTest') {
+    if (!action.testId || !publishedTestIds.has(action.testId)) return state;
+    return {
+      ...state,
+      testIds: requisitionReducer(state.testIds, { type: 'toggle', testId: action.testId }),
+    };
+  }
+
+  if (action.type === 'togglePanel') {
+    if (!action.panelId || !publishedPanelIds.has(action.panelId)) return state;
+    const isAlreadyAdded = state.panelIds.includes(action.panelId);
+    if (isAlreadyAdded) {
+      return {
+        ...state,
+        panelIds: state.panelIds.filter((id) => id !== action.panelId),
+      };
+    }
+    const panel = panelsById.get(action.panelId);
+    const coveredTestIds = new Set(panel?.constituentTestIds ?? []);
+    return {
+      testIds: state.testIds.filter((id) => !coveredTestIds.has(id)),
+      panelIds: [...state.panelIds, action.panelId],
+    };
+  }
+
+  return state;
+}
 
 interface RequisitionValue {
   selectedTests: MedicalTest[];
+  selectedPanels: ClinicalPanel[];
   isSelected: (testId: string) => boolean;
+  isPanelSelected: (panelId: string) => boolean;
   toggleTest: (testId: string) => void;
+  togglePanel: (panelId: string) => void;
   clearRequest: () => void;
   isOpen: boolean;
   setOpen: (open: boolean) => void;
@@ -23,24 +72,33 @@ interface RequisitionValue {
 const RequisitionContext = createContext<RequisitionValue | null>(null);
 
 export function RequisitionProvider({ children }: { children: ReactNode }) {
-  const [selectedIds, dispatch] = useReducer(requisitionReducer, [] as string[]);
+  const [selection, dispatch] = useReducer(requisitionSelectionReducer, { testIds: [], panelIds: [] });
   const [isOpen, setOpen] = useState(false);
-  const toggleTest = useCallback((testId: string) => dispatch({ type: 'toggle', testId }), []);
+  const toggleTest = useCallback((testId: string) => dispatch({ type: 'toggleTest', testId }), []);
+  const togglePanel = useCallback((panelId: string) => dispatch({ type: 'togglePanel', panelId }), []);
   const clearRequest = useCallback(() => dispatch({ type: 'clear' }), []);
+
   const value = useMemo(() => {
-    const selected = new Set(selectedIds);
+    const selectedTestSet = new Set(selection.testIds);
+    const selectedPanelSet = new Set(selection.panelIds);
     return {
-      selectedTests: selectedIds.flatMap((id) => {
+      selectedTests: selection.testIds.flatMap((id) => {
         const item = testsById.get(id);
         return item ? [item] : [];
       }),
-      isSelected: (testId: string) => selected.has(testId),
+      selectedPanels: selection.panelIds.flatMap((id) => {
+        const panel = panelsById.get(id);
+        return panel ? [panel] : [];
+      }),
+      isSelected: (testId: string) => selectedTestSet.has(testId),
+      isPanelSelected: (panelId: string) => selectedPanelSet.has(panelId),
       toggleTest,
+      togglePanel,
       clearRequest,
       isOpen,
       setOpen,
     };
-  }, [isOpen, selectedIds, toggleTest, clearRequest]);
+  }, [isOpen, selection.testIds, selection.panelIds, toggleTest, togglePanel, clearRequest]);
 
   return <RequisitionContext.Provider value={value}>{children}</RequisitionContext.Provider>;
 }

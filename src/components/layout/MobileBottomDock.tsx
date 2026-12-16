@@ -27,12 +27,8 @@ export function MobileBottomDock({
   const isKeyboardOpen = useKeyboardOpen();
   const requisition = useRequisition();
 
-  const selectedCount =
-    propSelectedCount !== undefined ? propSelectedCount : requisition.selectedTests.length;
-  const totalPrice =
-    propTotalPrice !== undefined
-      ? propTotalPrice
-      : requisition.selectedTests.reduce((sum, t) => sum + (t.price || 0), 0);
+  const selectedCount = propSelectedCount ?? 0;
+  const totalPrice = propTotalPrice ?? 0;
 
   // Hide dock when virtual keyboard or a modal is open
   if (isKeyboardOpen || isAnyModalOpen) {
@@ -40,12 +36,8 @@ export function MobileBottomDock({
   }
 
   const handlePrimaryVisitOrCart = () => {
-    if (selectedCount > 0) {
-      if (onOpenCartModal) {
-        onOpenCartModal();
-      } else {
-        requisition.setOpen(true);
-      }
+    if (selectedCount > 0 && onOpenCartModal) {
+      onOpenCartModal();
     } else if (onOpenVisitModal) {
       onOpenVisitModal();
     } else {

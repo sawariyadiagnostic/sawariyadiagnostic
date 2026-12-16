@@ -131,3 +131,36 @@ test('request WhatsApp action remains a 44px target when pressed at 320px', asyn
 
   expect(pressedHeight).toBeGreaterThanOrEqual(44);
 });
+
+test('clinical panel bundle pricing, category filters, Services CTA tab switch, and top WhatsApp link work properly', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+
+  const headerWhatsapp = page.locator('header').getByRole('link', { name: 'Chat on WhatsApp' });
+  const headerHref = await headerWhatsapp.getAttribute('href');
+  expect(headerHref).toMatch(/^https:\/\/wa\.me\/919991941207\?text=/);
+  expect(new URL(headerHref!).searchParams.get('text')).not.toBe('919991941207');
+
+  const catalog = page.locator('#tests');
+  await catalog.scrollIntoViewIfNeeded();
+  await expect(catalog).toBeVisible({ timeout: 60_000 });
+
+  await catalog.getByRole('button', { name: 'Vitamins & Fatigue', exact: true }).click();
+  await expect(catalog.getByRole('heading', { name: 'Vitamins & Deep Iron Panel' })).toBeVisible();
+  await catalog.getByRole('button', { name: 'All', exact: true }).click();
+
+  const hemogramCard = page.locator('#panel-panel-hemogram');
+  await expect(hemogramCard).toBeVisible();
+  await hemogramCard.getByRole('button', { name: /Add Complete Panel/i }).click();
+
+  const review = page.getByRole('button', { name: 'Review test request, 1 selected' });
+  await expect(review).toContainText('₹450');
+  await review.click();
+  const request = page.getByRole('dialog', { name: 'Review your selected tests' });
+  await expect(request).toContainText('Published test-price subtotal');
+  await expect(request).toContainText('₹450');
+  await request.getByRole('button', { name: 'Close' }).click();
+
+  await page.locator('#services').getByRole('button', { name: /Explore All 74 Individual Diagnostic Tests/i }).click();
+  await expect(catalog.locator('.fluid-grid-cards-sm > div').first()).toBeVisible({ timeout: 15_000 });
+});

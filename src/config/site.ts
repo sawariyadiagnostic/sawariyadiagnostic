@@ -16,7 +16,7 @@ export const siteConfig = {
     phone: import.meta.env.VITE_LAB_PHONE || '+91 99919 41207',
     emergencyPhone: import.meta.env.VITE_EMERGENCY_PHONE || '+91 70152 90782',
     whatsapp: import.meta.env.VITE_LAB_WHATSAPP || '919991941207',
-    email: import.meta.env.VITE_LAB_EMAIL || 'sawariyadiagnosticckd11@gmail.com',
+    email: import.meta.env.VITE_LAB_EMAIL || 'info@sawariyadiagnostics.com',
   },
   brand: { red: '#C62828', blue: '#155E9A', brown: '#7A4B2A', navy: '#102A43', cream: '#F8FAFC' },
   integrations: {
@@ -67,10 +67,21 @@ export function buildTestShareUrl(testId: string, origin = window.location.origi
 }
 
 export function telHref(value: string) {
-  return value.startsWith('YOUR_') ? undefined : `tel:${value.replace(/\s/g, '')}`;
+  if (value.startsWith('YOUR_')) return undefined;
+  const sanitized = value.replace(/[^\d+]/g, '');
+  return sanitized.length >= 10 ? `tel:${sanitized}` : undefined;
 }
 
 export function whatsappHref(message: string) {
   if (siteConfig.contact.whatsapp.startsWith('YOUR_')) return undefined;
-  return `https://wa.me/${siteConfig.contact.whatsapp.replace(/\D/g, '')}?text=${encodeURIComponent(message)}`;
+  const digits = siteConfig.contact.whatsapp.replace(/\D/g, '');
+  if (digits.length < 10) return undefined;
+  const cleanMessage = [...message]
+    .filter((ch) => {
+      const code = ch.charCodeAt(0);
+      return (code >= 32 && code !== 127) || code === 9 || code === 10;
+    })
+    .join('')
+    .slice(0, 4000);
+  return `https://wa.me/${digits}?text=${encodeURIComponent(cleanMessage)}`;
 }

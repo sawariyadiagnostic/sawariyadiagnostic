@@ -12,7 +12,7 @@ import { usePagination } from '@/lib/use-pagination';
 import { useRequisition } from './requisition/RequisitionContext';
 import { BatchPaginationBar } from './BatchPaginationBar';
 import { ClinicalPanelSection } from './catalog/ClinicalPanelSection';
-import { clinicalPanels } from '@/data/clinicalPanelManifest';
+import { clinicalPanels, matchesPanelCategory, matchesPanelSearch } from '@/data/clinicalPanelManifest';
 import { whatsappHref } from '@/config/site';
 import { formatInr } from '@/lib/utils';
 
@@ -142,30 +142,13 @@ export function TestCatalog() {
   );
 
   const matchingPanels = useMemo(() => {
-    let panels = clinicalPanels;
     if (deferredSearchQuery.trim()) {
-      const q = deferredSearchQuery.toLowerCase().trim();
-      panels = panels.filter((panel) =>
-        panel.name.toLowerCase().includes(q) ||
-        panel.hindiName.toLowerCase().includes(q) ||
-        panel.parameters.some((p) => p.toLowerCase().includes(q)) ||
-        panel.doctorQuestion.toLowerCase().includes(q) ||
-        panel.doctorAnswer.toLowerCase().includes(q) ||
-        (panel.keywords && panel.keywords.some((k) => k.toLowerCase().includes(q)))
-      );
-    } else if (selectedPillId !== 'all') {
-      panels = panels.filter((panel) => {
-        if (activePill.panelCategory === 'cbc-blood') return panel.department === 'Hematology';
-        if (activePill.panelCategory === 'sugar-diabetes') return panel.id === 'panel-diabetes';
-        if (activePill.panelCategory === 'thyroid-hormones') return panel.department === 'Endocrinology';
-        if (activePill.panelCategory === 'liver-lft') return panel.id === 'panel-lft';
-        if (activePill.panelCategory === 'kidney-kft') return panel.id === 'panel-kft';
-        if (activePill.panelCategory === 'cholesterol-heart') return panel.id === 'panel-lipid';
-        if (activePill.panelCategory === 'vitamins-fatigue') return panel.id === 'panel-senior-vitality' || panel.id === 'panel-fever-infection';
-        return true;
-      });
+      return clinicalPanels.filter((panel) => matchesPanelSearch(panel, deferredSearchQuery));
     }
-    return panels;
+    if (selectedPillId !== 'all') {
+      return clinicalPanels.filter((panel) => matchesPanelCategory(panel, activePill.panelCategory));
+    }
+    return clinicalPanels;
   }, [deferredSearchQuery, selectedPillId, activePill.panelCategory]);
 
   const matchingPanelsCount = matchingPanels.length;

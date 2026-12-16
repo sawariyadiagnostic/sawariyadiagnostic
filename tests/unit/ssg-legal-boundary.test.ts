@@ -79,14 +79,23 @@ describe('approval-gated legal SSG boundary', () => {
       compatibility_date: string;
       workers_dev?: boolean;
       preview_urls?: boolean;
+      observability?: { enabled?: boolean; traces?: { enabled?: boolean } };
       assets?: { directory?: string; not_found_handling?: string };
     };
     expect(wranglerConfig.name).toBe('sawariya-diagnostic');
     expect(wranglerConfig.compatibility_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(wranglerConfig.workers_dev).toBe(false);
     expect(wranglerConfig.preview_urls).toBe(false);
+    expect(wranglerConfig.observability?.enabled).toBe(true);
+    expect(wranglerConfig.observability?.traces?.enabled).toBe(true);
     expect(wranglerConfig.assets?.directory).toBe('./dist');
     expect(wranglerConfig.assets?.not_found_handling).toBe('404-page');
+
+    const headersFile = readFileSync(resolve(process.cwd(), 'public/_headers'), 'utf8');
+    expect(headersFile).toContain('X-Frame-Options: DENY');
+    expect(headersFile).toContain('X-Content-Type-Options: nosniff');
+    expect(headersFile).toContain("Content-Security-Policy: frame-ancestors 'none'");
+    expect(headersFile).toContain('Cache-Control: public, max-age=31536000, immutable');
 
     const assetsIgnore = readFileSync(resolve(process.cwd(), 'public/.assetsignore'), 'utf8');
     expect(assetsIgnore).toContain('server.cjs');
