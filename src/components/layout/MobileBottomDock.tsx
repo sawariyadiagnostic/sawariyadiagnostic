@@ -6,6 +6,7 @@ import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { useRequisition } from '../requisition/RequisitionContext';
 import { ReportDownloadModal } from '../ui/ReportDownloadModal';
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
+import { formatInr } from '@/lib/utils';
 
 export interface MobileBottomDockProps {
   selectedCount?: number;
@@ -27,17 +28,26 @@ export function MobileBottomDock({
   const isKeyboardOpen = useKeyboardOpen();
   const requisition = useRequisition();
 
-  const selectedCount = propSelectedCount ?? 0;
-  const totalPrice = propTotalPrice ?? 0;
+  const liveSelectedCount = requisition.selectedPanels.length + requisition.selectedTests.length;
+  const liveTotalPrice =
+    requisition.selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
+    requisition.selectedTests.reduce((sum, test) => sum + test.price, 0);
 
-  // Hide dock when virtual keyboard or a modal is open
-  if (isKeyboardOpen || isAnyModalOpen) {
+  const selectedCount = propSelectedCount ?? liveSelectedCount;
+  const totalPrice = propTotalPrice ?? liveTotalPrice;
+
+  // Hide dock when virtual keyboard, requisition drawer, or another modal is open
+  if (isKeyboardOpen || isAnyModalOpen || requisition.isOpen) {
     return null;
   }
 
   const handlePrimaryVisitOrCart = () => {
-    if (selectedCount > 0 && onOpenCartModal) {
-      onOpenCartModal();
+    if (selectedCount > 0) {
+      if (onOpenCartModal) {
+        onOpenCartModal();
+      } else {
+        requisition.setOpen(true);
+      }
     } else if (onOpenVisitModal) {
       onOpenVisitModal();
     } else {
@@ -97,12 +107,13 @@ export function MobileBottomDock({
             />
           )}
 
-          {/* 2. Primary Action: Request Visit in Hero Primary Gradient (Sawariya Crimson & Amber Coral) */}
+          {/* 2. Primary Action: Request Visit or Review Cart in Hero Primary Gradient */}
           <button
             type="button"
             data-squircle="18"
             onClick={handlePrimaryVisitOrCart}
-            className="squircle-dock-btn apple-pressable flex flex-1 items-center justify-center gap-1.5 rounded-[18px] px-3.5 py-3 text-xs font-black text-white shadow-md cursor-pointer min-w-0"
+            aria-label={selectedCount > 0 ? `Review test request, ${selectedCount} selected` : 'Request Visit'}
+            className="squircle-dock-btn apple-pressable flex flex-1 items-center justify-center gap-1.5 rounded-[18px] min-h-11 px-3.5 py-2.5 text-xs font-black text-white shadow-md cursor-pointer min-w-0"
             style={{
               background: 'linear-gradient(135deg, #8F1D1D 0%, #C62828 48%, #D96B43 100%)',
               border: '1px solid rgba(254, 215, 170, 0.45)',
@@ -114,7 +125,7 @@ export function MobileBottomDock({
               <>
                 <Sparkles className="h-4 w-4 shrink-0 text-[#FFD98A]" />
                 <span className="tabular-nums truncate font-black">
-                  Book ({selectedCount}) • ₹{totalPrice}
+                  Review ({selectedCount}) • {formatInr(totalPrice)}
                 </span>
               </>
             ) : (

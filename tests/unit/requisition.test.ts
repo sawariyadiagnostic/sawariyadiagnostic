@@ -34,6 +34,20 @@ describe('requisition selection', () => {
     expect(afterPanelRemove.panelIds).toEqual([]);
   });
 
+  it('prevents double-adding an individual test when its covering panel is already selected', () => {
+    const hemogram = clinicalPanels.find((p) => p.id === 'panel-hemogram')!;
+    const overlappingTestId = hemogram.constituentTestIds[0];
+    const unrelatedTestId = 'web-050';
+
+    const withPanel = requisitionSelectionReducer({ testIds: [], panelIds: [] }, { type: 'togglePanel', panelId: hemogram.id });
+    const afterCoveredTestToggle = requisitionSelectionReducer(withPanel, { type: 'toggleTest', testId: overlappingTestId });
+    expect(afterCoveredTestToggle.panelIds).toEqual([hemogram.id]);
+    expect(afterCoveredTestToggle.testIds).toEqual([]);
+
+    const afterUnrelatedTestToggle = requisitionSelectionReducer(afterCoveredTestToggle, { type: 'toggleTest', testId: unrelatedTestId });
+    expect(afterUnrelatedTestToggle.testIds).toEqual([unrelatedTestId]);
+  });
+
   it('does not persist test selections or collect patient details', () => {
     expect(contextSource).not.toMatch(/localStorage|sessionStorage|patient.?name|address|phone|age|gender/i);
     expect(drawerSource).not.toMatch(/<input|<textarea|patientName|patientPhone|patientAddress/i);

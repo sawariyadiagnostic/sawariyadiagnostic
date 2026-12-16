@@ -39,9 +39,10 @@ function getBiologicalSpecimen(item: MedicalTest): string {
 }
 
 export function TestDetailModal({ item, isOpen, onClose }: TestDetailModalProps) {
-  const { isSelected, toggleTest } = useRequisition();
+  const { isSelected, toggleTest, getCoveringPanel } = useRequisition();
 
   if (!item) return null;
+  const coveringPanel = getCoveringPanel(item.id);
 
   const parentPanels = getPanelsForTest(item.id);
   const turnaround = getTestTurnaround(item);
@@ -234,7 +235,12 @@ export function TestDetailModal({ item, isOpen, onClose }: TestDetailModalProps)
               <span>Share</span>
             </Button>
 
-            {isSelected(item.id) ? (
+            {coveringPanel ? (
+              <div role="status" aria-live="polite" className="action-button flex min-h-11 flex-1 basis-full items-center justify-center gap-1.5 rounded-[14px] border border-emerald-300/80 bg-[#EFF7F2] px-3 py-2 text-xs font-bold text-[#185B3B] sm:basis-auto sm:text-sm shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_rgba(5,150,105,0.12)]">
+                <Check className="h-4 w-4 shrink-0" />
+                <span>Included in {coveringPanel.name}</span>
+              </div>
+            ) : isSelected(item.id) ? (
               <div role="status" aria-live="polite" className="action-button flex min-h-11 flex-1 basis-full items-center justify-center gap-1.5 rounded-[14px] border border-emerald-300/80 bg-[#EFF7F2] px-3 py-2 text-xs font-bold text-[#185B3B] sm:basis-auto sm:text-sm shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_rgba(5,150,105,0.12)]">
                 <Check className="h-4 w-4 shrink-0" />
                 <span>Added to Request</span>

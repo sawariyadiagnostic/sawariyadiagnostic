@@ -1,7 +1,7 @@
 'use client';
 
-import { useState, useEffect, useMemo, useRef } from 'react';
-import { Search, CheckCircle2, Clock, ArrowRight, ShieldCheck, Camera, Layers, TestTube, Sparkles, ChevronRight, X } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Search, CheckCircle2, Clock, ArrowRight, ShieldCheck, Camera, Layers, TestTube, Sparkles, ChevronRight, X, Plus, Check } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Navbar } from './layout/Navbar';
@@ -10,8 +10,12 @@ import { ReportDownloadModal } from './ui/ReportDownloadModal';
 import { Logo } from './ui/Logo';
 import { whatsappHref } from '@/config/site';
 import { clinicalPanels } from '@/data/clinicalPanelManifest';
-import { searchSemanticCatalog, detectBestCatalogTab, type SemanticSearchResult } from '@/lib/search-fuse';
+import { useRequisition } from './requisition/RequisitionContext';
+import type { SemanticSearchResult } from '@/lib/search-fuse';
 import { formatInr } from '@/lib/utils';
+
+type SearchFuseModule = typeof import('@/lib/search-fuse');
+const HERO_FEATURED_PANEL_IDS = ['panel-hemogram', 'panel-thyroid', 'panel-diabetes'] as const;
 
 export function Hero() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -19,7 +23,17 @@ export function Hero() {
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchFocused, setIsSearchFocused] = useState(false);
+  const [semanticResults, setSemanticResults] = useState<SemanticSearchResult[]>([]);
   const searchContainerRef = useRef<HTMLDivElement>(null);
+  const searchModuleRef = useRef<Promise<SearchFuseModule> | null>(null);
+  const { isPanelSelected, togglePanel } = useRequisition();
+
+  const loadSearchModule = () => {
+    if (!searchModuleRef.current) {
+      searchModuleRef.current = import('@/lib/search-fuse');
+    }
+    return searchModuleRef.current;
+  };
 
   // Scroll detection
   useEffect(() => {
@@ -31,10 +45,22 @@ export function Hero() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Compute live semantic suggestions
-  const semanticResults = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    return searchSemanticCatalog(searchQuery, 6);
+  // Compute live semantic suggestions dynamically on demand
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSemanticResults([]);
+      return;
+    }
+    let cancelled = false;
+    loadSearchModule().then(({ searchSemanticCatalog }) => {
+      if (!cancelled) {
+        setSemanticResults(searchSemanticCatalog(trimmed, 6));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [searchQuery]);
 
   const showSuggestions = isSearchFocused && searchQuery.trim().length >= 1;
@@ -78,7 +104,7 @@ export function Hero() {
     }
   };
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSearchFocused(false);
     if (typeof window !== 'undefined') {
@@ -91,7 +117,11 @@ export function Hero() {
           p.hindiName.toLowerCase().includes(q.toLowerCase()) ||
           p.keywords.some((k) => k.toLowerCase() === q.toLowerCase())
       );
-      const bestTab = matchedPanel ? 'panels' : detectBestCatalogTab(q);
+      let bestTab: 'panels' | 'tests' = 'panels';
+      if (!matchedPanel) {
+        const { detectBestCatalogTab } = await loadSearchModule();
+        bestTab = detectBestCatalogTab(q);
+      }
 
       window.dispatchEvent(
         new CustomEvent('sawariya:search', {
@@ -236,11 +266,11 @@ export function Hero() {
                   Precision Pathology.
                   <br />
                   <span className="bg-clip-text text-transparent bg-[image:var(--brand-spectrum)]">
-                    Peace of Mind at Home.
+                    Trusted Diagnostics in Charkhi Dadri.
                   </span>
                 </h1>
                 <p className="text-sm sm:text-base md:text-lg text-slate-700 max-w-xl font-medium leading-relaxed">
-                  Clear test information, convenient collection requests, and secure report access when connected to the lab workflow.
+                  Transparent test pricing, home sample collection across Charkhi Dadri &amp; 40+ villages (07:00 AM–07:00 PM), and reports verified within 12 hours.
                 </p>
               </div>
 
@@ -255,7 +285,10 @@ export function Hero() {
                       name="catalog-search"
                       autoComplete="off"
                       value={searchQuery}
-                      onFocus={() => setIsSearchFocused(true)}
+                      onFocus={() => {
+                        setIsSearchFocused(true);
+                        void loadSearchModule();
+                      }}
                       onChange={(e) => {
                         setSearchQuery(e.target.value);
                         setIsSearchFocused(true);
@@ -438,8 +471,8 @@ export function Hero() {
                     <Clock className="w-4 h-4 text-blue-700" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate">Current estimates</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Confirmed by test</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate">Reports within 12 hrs</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Routine CBC in 2–4 hrs</p>
                   </div>
                 </div>
 
@@ -448,8 +481,8 @@ export function Hero() {
                     <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate">Standards</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Documented protocols</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate">Loharu Rd Hub</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Lab open 24*7</p>
                   </div>
                 </div>
 
@@ -459,69 +492,107 @@ export function Hero() {
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate">Doorstep Care</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Charkhi Dadri visits</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Charkhi Dadri &amp; 40+ villages</p>
                   </div>
                 </div>
               </div>
 
             </div>
 
-            {/* Illustrative test preview */}
+            {/* Interactive Featured Clinical Panels Quick-Pick */}
             <div className="lg:col-span-5 relative flex items-center justify-center mt-6 lg:mt-0 w-full min-w-0">
-              <div className="relative w-full max-w-full sm:max-w-[430px] mx-auto min-w-0">
+              <div className="relative w-full max-w-full sm:max-w-[440px] mx-auto min-w-0">
                 <div className="absolute -inset-1.5 bg-gradient-to-tr from-[#155E9A]/20 via-[#C62828]/15 to-[#C62828]/15 rounded-[34px] blur-2xl opacity-70 pointer-events-none" />
 
-                <div className="relative bg-white/95 backdrop-blur-2xl rounded-[22px] sm:rounded-[27px] border-0 shadow-[0_20px_50px_rgba(0,0,0,0.08)] p-4 sm:p-6 space-y-3.5 sm:space-y-4 overflow-hidden">
+                <div className="relative bg-white/95 backdrop-blur-2xl rounded-[22px] sm:rounded-[27px] border border-slate-200/80 shadow-[0_20px_50px_rgba(0,0,0,0.08)] p-4 sm:p-5 space-y-3 overflow-hidden">
                   <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
                     <div className="min-w-0">
                       <Logo variant="horizontal" size="xs" showTagline={true} />
-                      <p className="text-[10px] text-slate-500 mt-0.5 font-medium">Illustrative test preview</p>
+                      <p className="text-[10.5px] text-slate-600 mt-0.5 font-semibold">Charkhi Dadri Central Hub</p>
                     </div>
                     <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-800 text-[10px] font-bold px-2.5 py-1 rounded-full border border-blue-200 shrink-0">
-                      <CheckCircle2 className="w-3 h-3 text-blue-700 shrink-0" /> Test menu
+                      <CheckCircle2 className="w-3 h-3 text-blue-700 shrink-0" /> Transparent Pricing
                     </span>
                   </div>
 
-                  <div className="rounded-[16px] bg-slate-50/90 p-3 border border-slate-100">
-                    <span className="text-slate-400 block text-[9.5px] uppercase font-bold tracking-wider">Featured test views</span>
-                    <span className="font-bold text-slate-800 text-sm">CBC • Thyroid • Glucose</span>
+                  <div className="space-y-2">
+                    {HERO_FEATURED_PANEL_IDS.map((panelId) => {
+                      const panel = clinicalPanels.find((item) => item.id === panelId);
+                      if (!panel) return null;
+                      const added = isPanelSelected(panel.id);
+                      return (
+                        <div
+                          key={panel.id}
+                          className="apple-squircle-inner rounded-[16px] bg-slate-50/90 border border-slate-200/80 p-3 flex items-center justify-between gap-3 transition-colors hover:border-[#155E9A]/40"
+                        >
+                          <div className="min-w-0 flex-1">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                window.dispatchEvent(
+                                  new CustomEvent('sawariya:search', {
+                                    detail: { query: '', tab: 'panels', panelId: panel.id },
+                                  }),
+                                );
+                                scrollToSection('tests');
+                              }}
+                              className="text-left group cursor-pointer block w-full min-w-0"
+                            >
+                              <span className="font-bold text-[#102A43] group-hover:text-[#155E9A] text-xs sm:text-sm block truncate transition-colors">
+                                {panel.name}
+                              </span>
+                            </button>
+                            <div className="flex items-center gap-2 text-[11px] text-slate-600 mt-0.5 flex-wrap">
+                              <span className="font-semibold text-slate-700">{panel.parameters.length} parameters</span>
+                              <span className="text-slate-300">•</span>
+                              <span>{panel.turnaroundEstimate}</span>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <span className="font-heading text-sm sm:text-base font-black text-[#102A43] tabular-nums">
+                              {formatInr(panel.transparentPrice)}
+                            </span>
+                            <Button
+                              type="button"
+                              size="sm"
+                              onClick={() => togglePanel(panel.id)}
+                              aria-label={added ? `Remove ${panel.name} from request` : `Add ${panel.name} to request`}
+                              className={`squircle-btn apple-pressable min-h-11 min-w-11 px-3 rounded-[12px] text-xs font-bold cursor-pointer ${
+                                added ? 'btn-specular-emerald text-white' : 'action-isolated-primary'
+                              }`}
+                            >
+                              {added ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 mr-1 shrink-0" />
+                                  <span>Added</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Plus className="w-3.5 h-3.5 mr-1 shrink-0" />
+                                  <span>Add</span>
+                                </>
+                              )}
+                            </Button>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
 
-                  <div className="space-y-2.5 sm:space-y-3">
-                    <div>
-                      <div className="flex justify-between text-xs font-semibold mb-1">
-                        <span className="text-slate-700 text-xs font-bold">Hemoglobin (Hb)</span>
-                        <span className="text-[#C62828] font-bold text-xs">CBC marker</span>
-                      </div>
-                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                        <div className="bg-gradient-to-r from-[#C62828] to-[#155E9A] h-full rounded-full w-[78%]" />
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-xs font-semibold mb-1">
-                        <span className="text-slate-700 text-xs font-bold">Thyroid (TSH)</span>
-                        <span className="text-[#7A4B2A] font-bold text-xs">Thyroid marker</span>
-                      </div>
-                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                        <div className="bg-gradient-to-r from-[#C62828] to-[#155E9A] h-full rounded-full w-[60%]" />
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="flex justify-between text-xs font-semibold mb-1">
-                        <span className="text-slate-700 text-xs font-bold">Fasting Glucose</span>
-                        <span className="text-[#102A43] font-bold text-xs">Glucose marker</span>
-                      </div>
-                      <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
-                        <div className="bg-gradient-to-r from-[#C62828] to-[#155E9A] h-full rounded-full w-[52%]" />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-green-700 shrink-0" />
-                    <span>Reports verified within 12 hours.</span>
+                  <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] flex-wrap">
+                    <span className="inline-flex items-center gap-1.5 text-slate-600">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-green-700 shrink-0" />
+                      <span>Reports verified within 12 hours.</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection('tests')}
+                      className="text-[#155E9A] hover:underline font-bold inline-flex items-center gap-1 cursor-pointer min-h-11 px-1"
+                    >
+                      <span>All 12 panels</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                    </button>
                   </div>
                 </div>
               </div>

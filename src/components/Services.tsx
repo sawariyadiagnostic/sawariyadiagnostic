@@ -3,13 +3,20 @@
 import { m } from 'framer-motion';
 import { Activity, ArrowRight, ShieldCheck } from 'lucide-react';
 import { services } from '@/data/website-content';
-import { detectBestCatalogTab } from '@/lib/search-fuse';
 
 export function Services() {
   const servicesList = services.list;
 
-  const navigateToTests = (query = '', tab?: 'panels' | 'tests') => {
-    const resolvedTab = tab ?? (query.trim() ? detectBestCatalogTab(query) : 'tests');
+  const navigateToTests = async (query = '', tab?: 'panels' | 'tests') => {
+    let resolvedTab = tab;
+    if (!resolvedTab) {
+      if (query.trim()) {
+        const { detectBestCatalogTab } = await import('@/lib/search-fuse');
+        resolvedTab = detectBestCatalogTab(query);
+      } else {
+        resolvedTab = 'tests';
+      }
+    }
     window.dispatchEvent(new CustomEvent('sawariya:search', { detail: { query, tab: resolvedTab } }));
     const catalogElement = document.getElementById('tests');
     if (catalogElement) {

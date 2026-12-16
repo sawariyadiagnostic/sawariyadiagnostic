@@ -22,6 +22,7 @@ import { Toaster } from './components/ui/sonner'
 // - Footer: At the very bottom
 const TestCatalog = lazy(() => import('./components/TestCatalog').then(module => ({ default: module.TestCatalog })))
 const Team = lazy(() => import('./components/Team').then(module => ({ default: module.Team })))
+const PatientFaqSection = lazy(() => import('./components/PatientFaqSection').then(module => ({ default: module.PatientFaqSection })))
 const Contact = lazy(() => import('./components/Contact').then(module => ({ default: module.Contact })))
 const Footer = lazy(() => import('./components/Footer').then(module => ({ default: module.Footer })))
 
@@ -52,6 +53,7 @@ export default function App() {
               <Suspense fallback={<LoadingSpinner />}>
                 <TestCatalog />
                 <Team />
+                <PatientFaqSection />
                 <Contact />
                 <Footer />
               </Suspense>

@@ -79,7 +79,7 @@ export function RequisitionDrawer() {
   }, [selectedPanels.length, selectedTests.length]);
 
   return <>
-    {totalCount > 0 && <div className="fixed right-3 bottom-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] z-[105] sm:bottom-6 sm:right-[88px]">
+    {totalCount > 0 && <div className="hidden md:block fixed bottom-6 right-[88px] z-[105]">
       <Button type="button" onClick={() => setOpen(true)} aria-label={`Review test request, ${totalCount} selected`} className="action-isolated-primary squircle-btn apple-pressable min-h-12 h-auto px-4 py-2.5 rounded-[18px] shadow-2xl active:scale-[0.96] flex items-center gap-2.5">
         <ClipboardList className="h-4 w-4" />
         <span className="font-bold">Review request ({totalCount})</span>

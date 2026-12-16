@@ -3,6 +3,7 @@ import { Check, ClipboardList, Home, Layers, Clock } from 'lucide-react';
 import { Button } from './button';
 import type { MedicalTest } from '@/data/publishedCatalog';
 import { clinicalPanels } from '@/data/clinicalPanelManifest';
+import { useRequisition } from '../requisition/RequisitionContext';
 import { TestDetailModal } from '../catalog/TestDetailModal';
 import { formatInr } from '@/lib/utils';
 import { getTestTurnaround, getTestParameterScope } from '@/utils/clinicalMetadata';
@@ -73,6 +74,8 @@ function getVacutainerDot(category = '', name = ''): { colorClass: string; label
 
 export const TestCard = memo(function TestCard({ test, isSelected, onToggleRequest, onViewDetails, className }: TestCardProps) {
   const [showDetail, setShowDetail] = useState(false);
+  const { getCoveringPanel } = useRequisition();
+  const coveringPanel = getCoveringPanel(test.id);
 
   const handleCardClick = () => {
     if (onViewDetails) {
@@ -216,7 +219,12 @@ export const TestCard = memo(function TestCard({ test, isSelected, onToggleReque
 
           {/* Request actions */}
           <div className="action-row">
-            {isSelected ? (
+            {coveringPanel ? (
+              <div role="status" aria-live="polite" className="btn-specular-emerald flex min-h-11 w-full items-center justify-center gap-1.5 rounded-[14px] px-3 py-2 text-[11px] sm:text-xs font-bold text-white text-center">
+                <Check className="h-4 w-4 shrink-0 stroke-[2.5]" />
+                <span>Included in {coveringPanel.name}</span>
+              </div>
+            ) : isSelected ? (
               <div role="status" aria-live="polite" className="btn-specular-emerald flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] px-3 py-2 text-xs font-bold text-white">
                 <Check className="h-4 w-4 shrink-0 stroke-[2.5]" />
                 <span>Added to Request</span>

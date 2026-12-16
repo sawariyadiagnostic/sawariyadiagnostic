@@ -31,6 +31,12 @@ export function requisitionSelectionReducer(
 
   if (action.type === 'toggleTest') {
     if (!action.testId || !publishedTestIds.has(action.testId)) return state;
+    const isCoveredBySelectedPanel = state.panelIds.some((panelId) =>
+      panelsById.get(panelId)?.constituentTestIds.some((id) => id.toLowerCase() === action.testId?.toLowerCase()),
+    );
+    if (isCoveredBySelectedPanel && !state.testIds.includes(action.testId)) {
+      return state;
+    }
     return {
       ...state,
       testIds: requisitionReducer(state.testIds, { type: 'toggle', testId: action.testId }),
@@ -62,6 +68,7 @@ interface RequisitionValue {
   selectedPanels: ClinicalPanel[];
   isSelected: (testId: string) => boolean;
   isPanelSelected: (panelId: string) => boolean;
+  getCoveringPanel: (testId: string) => ClinicalPanel | undefined;
   toggleTest: (testId: string) => void;
   togglePanel: (panelId: string) => void;
   clearRequest: () => void;
@@ -81,17 +88,22 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => {
     const selectedTestSet = new Set(selection.testIds);
     const selectedPanelSet = new Set(selection.panelIds);
+    const selectedPanels = selection.panelIds.flatMap((id) => {
+      const panel = panelsById.get(id);
+      return panel ? [panel] : [];
+    });
     return {
       selectedTests: selection.testIds.flatMap((id) => {
         const item = testsById.get(id);
         return item ? [item] : [];
       }),
-      selectedPanels: selection.panelIds.flatMap((id) => {
-        const panel = panelsById.get(id);
-        return panel ? [panel] : [];
-      }),
+      selectedPanels,
       isSelected: (testId: string) => selectedTestSet.has(testId),
       isPanelSelected: (panelId: string) => selectedPanelSet.has(panelId),
+      getCoveringPanel: (testId: string) =>
+        selectedPanels.find((panel) =>
+          panel.constituentTestIds.some((id) => id.toLowerCase() === testId.toLowerCase()),
+        ),
       toggleTest,
       togglePanel,
       clearRequest,
