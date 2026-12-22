@@ -39,6 +39,12 @@ const PATIENT_FAQS: FaqItem[] = [
     answer:
       'Yes. Multiple tests and multi-analyte clinical panels are consolidated into the required single-use vacuum tubes during one doorstep visit and transported in temperature-monitored cold-chain carriers to our Loharu Road central lab.',
   },
+  {
+    id: 'extended-corridors',
+    question: 'Do you cover Delhi, Gurugram, Loharu, Mahendragarh, Narnaul & other districts?',
+    answer:
+      'Yes. Beyond Charkhi Dadri, home sample collection is active across Loharu, Mahendragarh, Narnaul, Bhiwani, Rewari, Jhajjar, Rohtak, Gurugram, and Delhi—and any order of ₹1,000 or more qualifies for home collection requests across Haryana, Delhi, and Rajasthan (subject to slot and route confirmation). A smaller branch lab for Mahendragarh & Narnaul is currently in preparation and not yet open for in-person lab visits.',
+  },
 ];
 
 export function PatientFaqSection() {

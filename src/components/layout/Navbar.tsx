@@ -1,7 +1,7 @@
 'use client';
 
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
-import { Menu, X, FileDown, Phone, ShieldCheck, Database } from 'lucide-react';
+import { Menu, X, FileDown, Phone, MapPin } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Logo } from '../ui/Logo';
 import { navigation } from '@/data/website-content';
@@ -97,7 +97,18 @@ export function Navbar({
 
           {/* Right Side Action CTAs */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 flex-shrink-0">
-            
+            {/* Service Areas Quick-Access Trigger */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
+              className="hidden xl:inline-flex action-button squircle-btn apple-pressable items-center gap-1.5 text-xs font-bold min-h-11 h-auto px-3.5 rounded-[14px] bg-white/80 backdrop-blur-md border border-slate-200 text-slate-800 hover:border-[#155E9A] hover:bg-white hover:text-[#155E9A] transition-surface shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_6px_rgba(10,25,47,0.04)] active:scale-[0.96] cursor-pointer"
+            >
+              <MapPin className="w-3.5 h-3.5 text-[#155E9A]" />
+              <span>Service Areas</span>
+            </Button>
+
             {/* Report assistance button (desktop & tablet) */}
             <div className="hidden sm:block">
               <ReportDownloadModal trigger={

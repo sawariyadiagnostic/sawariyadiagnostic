@@ -96,6 +96,10 @@ export const TestCard = memo(function TestCard({ test, isSelected, onToggleReque
     <>
       <div 
         id={`test-${test.id}`}
+        data-test-id={test.id}
+        data-price-inr={test.price}
+        data-test-category={test.category}
+        data-home-collection={test.homeCollection ? 'true' : 'false'}
         data-selected={isSelected}
         className={`w-[85vw] sm:w-[320px] md:w-auto shrink-0 snap-center md:shrink peacock-test-card glass-card ui-card apple-squircle-card p-3.5 sm:p-4 flex flex-col justify-between h-full group bg-white/95 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 relative overflow-hidden rounded-[22px] border border-slate-200/80 scroll-mt-28 shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_-2px_rgba(10,17,40,0.05)] hover:shadow-[inset_0_1px_0_0_#FFFFFF,0_8px_20px_-4px_rgba(10,108,130,0.14)] ${getDepartmentSpine(test.category, test.name)} ${className ?? ''}`}
       >

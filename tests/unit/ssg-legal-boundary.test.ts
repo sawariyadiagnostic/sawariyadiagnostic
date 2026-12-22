@@ -16,7 +16,7 @@ describe('approval-gated legal SSG boundary', () => {
     const source = path.join(root, 'dist');
     const target = path.join(root, 'dist-pages');
     fs.mkdirSync(path.join(source, 'assets'), { recursive: true });
-    for (const file of ['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'assets/app.js', 'assets/app.js.map', 'server.cjs', 'server.cjs.map']) {
+    for (const file of ['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'llms.txt', 'catalog.json', 'ai.txt', 'assets/app.js', 'assets/app.js.map', 'server.cjs', 'server.cjs.map']) {
       const filePath = path.join(source, file);
       fs.mkdirSync(path.dirname(filePath), { recursive: true });
       fs.writeFileSync(filePath, 'fixture');

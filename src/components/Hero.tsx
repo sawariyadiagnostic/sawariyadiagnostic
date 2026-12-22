@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
-import { Search, CheckCircle2, Clock, ArrowRight, ShieldCheck, Camera, Layers, TestTube, Sparkles, ChevronRight, X, Plus, Check } from 'lucide-react';
+import { Search, CheckCircle2, Clock, ArrowRight, ShieldCheck, Camera, Layers, TestTube, Sparkles, ChevronRight, X, Plus, Check, MapPin } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Navbar } from './layout/Navbar';
@@ -298,14 +298,16 @@ export function Hero() {
                     {searchQuery && (
                       <button
                         type="button"
+                        data-ui-size="icon"
                         onClick={() => {
                           setSearchQuery('');
                           setIsSearchFocused(false);
                         }}
-                        className="p-1 mr-1 text-slate-400 hover:text-slate-600 rounded-full cursor-pointer transition-colors"
+                        aria-label="Clear search"
+                        className="h-11 w-11 min-h-11 min-w-11 mr-1 flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-full cursor-pointer transition-colors"
                         title="Clear search"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X className="w-4 h-4" />
                       </button>
                     )}
                     <Button 
@@ -462,6 +464,17 @@ export function Hero() {
                     </a>
                   </Button>
                 )}
+
+                <Button
+                  type="button"
+                  size="xl"
+                  variant="outline"
+                  onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
+                  className="btn-outline squircle-btn apple-pressable w-full sm:w-auto action-button min-h-11 h-auto px-4 sm:px-5 text-xs sm:text-sm font-bold rounded-[16px] active:scale-[0.96] min-w-0"
+                >
+                  <MapPin className="w-4 h-4 mr-1.5 text-[#155E9A] shrink-0" />
+                  <span>Check Your Village / City</span>
+                </Button>
               </div>
 
               {/* Apple Health Trust Micro-Metrics */}
@@ -486,15 +499,20 @@ export function Hero() {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[12px] bg-[#F8FAFC] flex items-center justify-center border border-slate-200 flex-shrink-0">
+                <button
+                  type="button"
+                  onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
+                  aria-label="Check home collection service areas across Charkhi Dadri, NCR, and villages"
+                  className="min-h-11 w-full flex items-center gap-2 sm:gap-2.5 min-w-0 text-left rounded-[12px] p-1 -m-1 hover:bg-blue-50/70 transition-colors cursor-pointer group"
+                >
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[12px] bg-[#F8FAFC] group-hover:bg-blue-100/70 flex items-center justify-center border border-slate-200 flex-shrink-0 transition-colors">
                     <ShieldCheck className="w-4 h-4 text-[#7A4B2A]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate">Doorstep Care</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Charkhi Dadri &amp; 40+ villages</p>
+                    <p className="font-bold text-slate-900 group-hover:text-[#155E9A] text-xs sm:text-sm leading-tight truncate transition-colors">Doorstep Care</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-600 truncate">Dadri, NCR &amp; 185+ towns/villages</p>
                   </div>
-                </div>
+                </button>
               </div>
 
             </div>

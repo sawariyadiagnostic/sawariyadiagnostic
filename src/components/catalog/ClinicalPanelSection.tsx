@@ -139,6 +139,10 @@ export function ClinicalPanelSection({
               <div
                 key={panel.id}
                 id={`panel-${panel.id}`}
+                data-panel-id={panel.id}
+                data-price-inr={panel.transparentPrice}
+                data-panel-department={panel.department}
+                data-fasting-hours={panel.fastingHours}
                 className={`w-[85vw] sm:w-[320px] md:w-auto shrink-0 snap-center md:shrink peacock-test-card glass-card apple-squircle-card p-4 flex flex-col justify-between bg-white rounded-[22px] border scroll-mt-28 transition-all duration-300 ${
                   highlightedPanelId === panel.id
                     ? 'ring-4 ring-[#0A6C82] shadow-[0_0_35px_rgba(10,108,130,0.35)] scale-[1.015] border-[#0A6C82]/60 bg-cyan-50/30'

@@ -1,10 +1,11 @@
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import { LazyMotion, domAnimation } from 'framer-motion'
 import { siteConfig } from './config/site'
 import { Hero } from './components/Hero'
 import { ClinicalTrustSection } from './components/ClinicalTrustSection'
 import { Services } from './components/Services'
 import { HomeCollection } from './components/HomeCollection'
+import { CoverageCheckerModal } from './components/coverage/CoverageCheckerModal'
 import { LoadingSpinner } from './components/ui/LoadingSpinner'
 import { SectionErrorBoundary } from './components/ui/SectionErrorBoundary'
 import { TestGuidePage } from './components/TestGuidePage'
@@ -27,6 +28,19 @@ const Contact = lazy(() => import('./components/Contact').then(module => ({ defa
 const Footer = lazy(() => import('./components/Footer').then(module => ({ default: module.Footer })))
 
 export default function App() {
+  const [coverageModalOpen, setCoverageModalOpen] = useState(false)
+  const [coverageInitialQuery, setCoverageInitialQuery] = useState('')
+
+  useEffect(() => {
+    const handleOpenCoverage = (event: Event) => {
+      const detail = (event as CustomEvent<{ query?: string }>).detail
+      setCoverageInitialQuery(detail?.query ?? '')
+      setCoverageModalOpen(true)
+    }
+    window.addEventListener('sawariya:open-coverage', handleOpenCoverage)
+    return () => window.removeEventListener('sawariya:open-coverage', handleOpenCoverage)
+  }, [])
+
   const pathname = window.location.pathname.replace(siteConfig.publicBasePath, '').replace(/^\/+/, '')
   const guideMatch = pathname.match(/^guide\/([^/]+?)(-hi)?\.html$/)
   const guide = guideMatch ? approvedGuideManifest.find((item) => item.slug === guideMatch[1]) : undefined
@@ -62,6 +76,11 @@ export default function App() {
           <WhatsAppButton />
           <MobileBottomDock />
           <RequisitionDrawer />
+          <CoverageCheckerModal
+            open={coverageModalOpen}
+            onOpenChange={setCoverageModalOpen}
+            initialQuery={coverageInitialQuery}
+          />
           <Toaster position="bottom-center" />
         </div>
       </RequisitionProvider>

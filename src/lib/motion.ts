@@ -89,6 +89,20 @@ export function rubberBandClamp(
 /**
  * Reusable Motion Configurations & Variants
  */
+export const viewportOnceConfig = {
+  once: true,
+  amount: 0.15,
+} as const;
+
+export const sectionRevealVariants: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: gentleSpring,
+  },
+};
+
 export const motionPresets = {
   fadeIn: {
     initial: { opacity: 0 },

@@ -1,7 +1,7 @@
 'use client';
 
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
-import { FileDown, Phone, ShieldCheck, Home, MessageCircle, ChevronRight } from 'lucide-react';
+import { FileDown, Phone, ShieldCheck, Home, MessageCircle, ChevronRight, MapPin } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { Logo } from '../ui/Logo';
@@ -74,6 +74,19 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
             >
               <MessageCircle className="w-4 h-4 text-white" fill="white" />
               <span>WhatsApp lab contact</span>
+            </button>
+
+            {/* Secondary Action: Service Areas Coverage Checker */}
+            <button
+              type="button"
+              className="action-button squircle-btn apple-pressable w-full min-h-12 h-auto rounded-[16px] bg-blue-50/90 hover:bg-blue-100/80 border border-blue-200/80 text-[#102A43] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.96] cursor-pointer transition-colors"
+              onClick={() => {
+                onClose();
+                setTimeout(() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage')), 200);
+              }}
+            >
+              <MapPin className="w-4 h-4 text-[#155E9A]" />
+              <span>Service Areas &amp; Villages</span>
             </button>
 
             {/* Secondary Action: Report Assistance in Frosted Slate */}

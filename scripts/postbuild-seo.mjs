@@ -2,12 +2,22 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { clinicalPanels } from '../src/data/clinicalPanelManifest.ts';
 import { medicalTests } from '../src/data/publishedCatalog.ts';
+import {
+  BRANCH_EXPANSION_NOTICE,
+  CATCHMENT_LOCATIONS,
+  CENTRAL_LAB_HUB,
+  MAJOR_CITIES,
+  OUTSTATION_COLLECTION_POLICY,
+} from '../src/data/serviceCoverage.ts';
+import { buildCatalogJsonObject, buildLlmsTxt } from './ai-artifacts.mjs';
 import { generateOgImage } from './generate-og-image.ts';
 
 const DIST_DIR = path.resolve(process.cwd(), 'dist');
 const INDEX_PATH = path.join(DIST_DIR, 'index.html');
 const NOT_FOUND_PATH = path.join(DIST_DIR, '404.html');
 const SITEMAP_PATH = path.join(DIST_DIR, 'sitemap.xml');
+const CATALOG_JSON_PATH = path.join(DIST_DIR, 'catalog.json');
+const LLMS_TXT_PATH = path.join(DIST_DIR, 'llms.txt');
 
 function escapeHtml(value) {
   return String(value)
@@ -43,13 +53,27 @@ function buildStaticSeoHtml() {
     )
     .join('\n');
 
+  const majorCityItems = MAJOR_CITIES.map(
+    (city) =>
+      `        <li><strong>${escapeHtml(city.name)} (${escapeHtml(city.state)}):</strong> ${escapeHtml(city.corridor)} — ${escapeHtml(city.routeWindow)}${city.minOrderInr > 0 ? ` • Min. ₹${city.minOrderInr.toLocaleString('en-IN')}+` : ''}</li>`,
+  ).join('\n');
+
+  const corridorCounts = {};
+  for (const loc of CATCHMENT_LOCATIONS) {
+    corridorCounts[loc.corridor] = (corridorCounts[loc.corridor] || 0) + 1;
+  }
+  const corridorLines = Object.entries(corridorCounts)
+    .map(([corridor, count]) => `        <li><strong>${escapeHtml(corridor)}:</strong> ${count} listed towns &amp; villages</li>`)
+    .join('\n');
+
   return `<div id="root">
   <main style="max-width:1024px;margin:0 auto;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6;">
     <header style="margin-bottom:28px;">
       <h1 style="color:#102a43;font-size:2rem;margin-bottom:8px;">Sawariya Diagnostic Lab — Central Pathology &amp; Diagnostic Lab in Charkhi Dadri</h1>
-      <p><strong>Physical Address:</strong> 1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306</p>
-      <p><strong>Phone &amp; WhatsApp Desk:</strong> <a href="tel:+919991941207" style="color:#155e9a;font-weight:bold;">+91 99919 41207</a> | <strong>Email:</strong> <a href="mailto:info@sawariyadiagnostics.com" style="color:#155e9a;font-weight:bold;">info@sawariyadiagnostics.com</a></p>
-      <p><strong>Operating Hours:</strong> Home collection: 07:00 AM–07:00 PM • Lab open 24*7. Reports verified within 12 hours.</p>
+      <p><strong>Physical Address:</strong> ${escapeHtml(CENTRAL_LAB_HUB.address)}</p>
+      <p><strong>Phone &amp; WhatsApp Desk:</strong> <a href="tel:+919991941207" style="color:#155e9a;font-weight:bold;">${escapeHtml(CENTRAL_LAB_HUB.phone)}</a> | <strong>Email:</strong> <a href="mailto:${escapeHtml(CENTRAL_LAB_HUB.email)}" style="color:#155e9a;font-weight:bold;">${escapeHtml(CENTRAL_LAB_HUB.email)}</a></p>
+      <p><strong>Operating Hours:</strong> Home collection: ${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)} • ${escapeHtml(CENTRAL_LAB_HUB.labHours)}. ${escapeHtml(CENTRAL_LAB_HUB.reportTurnaround)}.</p>
+      <p><strong>Machine-Readable Catalog &amp; Ordering:</strong> <a href="/llms.txt" style="color:#155e9a;font-weight:bold;">/llms.txt</a> | <a href="/catalog.json" style="color:#155e9a;font-weight:bold;">/catalog.json</a> | <a href="/ai.txt" style="color:#155e9a;font-weight:bold;">/ai.txt</a></p>
     </header>
 
     <section style="margin-bottom:32px;">
@@ -83,11 +107,16 @@ ${popularTests}
 
     <section style="margin-bottom:32px;">
       <h2 style="color:#102a43;font-size:1.4rem;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Where Does Sawariya Diagnostic Provide Home Sample Collection?</h2>
-      <p>Scheduled morning &amp; daytime home sample collection (07:00 AM–07:00 PM) with cold-chain transport across Charkhi Dadri, Badhra, Jhojhu Kalan, Bond Kalan, Rawaldhi corridors, and 40+ surrounding villages:</p>
+      <p>Scheduled home sample collection (${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)}) with cold-chain transport across Charkhi Dadri, Loharu, Mahendragarh, Narnaul, Delhi NCR, and ${CATCHMENT_LOCATIONS.length} listed towns &amp; villages:</p>
+      <p><strong>Extended Outstation Policy:</strong> ${escapeHtml(OUTSTATION_COLLECTION_POLICY.note)}</p>
+      <p><strong>Branch Expansion Notice:</strong> ${escapeHtml(BRANCH_EXPANSION_NOTICE.note)}</p>
+      <h3 style="color:#102a43;font-size:1.1rem;margin-top:16px;">Major Cities &amp; Regional Hubs</h3>
       <ul style="margin-top:8px;padding-left:20px;">
-        <li><strong>Charkhi Dadri City:</strong> Loharu Road, Delhi Road, Rohtak Road, Railway Road, Main Market, Civil Hospital Road, Bypass.</li>
-        <li><strong>Tehsils &amp; Major Corridors:</strong> Badhra, Jhojhu Kalan, Bond Kalan, Ranila, Rawaldhi.</li>
-        <li><strong>Catchment Villages:</strong> Sanjarwas, Tiwala, Atela, Imlota, Mandola, Bhandwa, Berla, Morwala, Mankawas, Kheri Sanwal, Fatehgarh, Dhani Phogat, Charkhi.</li>
+${majorCityItems}
+      </ul>
+      <h3 style="color:#102a43;font-size:1.1rem;margin-top:16px;">Catchment Corridors</h3>
+      <ul style="margin-top:8px;padding-left:20px;">
+${corridorLines}
       </ul>
     </section>
   </main>
@@ -100,12 +129,18 @@ function runPostBuild() {
     process.exit(1);
   }
 
-  const today = new Date().toISOString().split('T')[0];
+  const now = new Date();
+  const today = now.toISOString().split('T')[0];
   let html = fs.readFileSync(INDEX_PATH, 'utf-8');
   html = html.replace('<div id="root"></div>', buildStaticSeoHtml());
   html = html.replace(/"dateModified":\s*"[^"]*"/g, `"dateModified": "${today}"`);
   fs.writeFileSync(INDEX_PATH, html, 'utf-8');
   console.log(`[postbuild-seo] Injected ${clinicalPanels.length} panels and ${medicalTests.length} catalog tests into dist/index.html`);
+
+  const catalog = buildCatalogJsonObject(now.toISOString());
+  fs.writeFileSync(CATALOG_JSON_PATH, `${JSON.stringify(catalog, null, 2)}\n`, 'utf-8');
+  fs.writeFileSync(LLMS_TXT_PATH, buildLlmsTxt(catalog), 'utf-8');
+  console.log(`[postbuild-seo] Generated dist/catalog.json (${catalog.counts.panels} panels, ${catalog.counts.tests} tests) and dist/llms.txt`);
 
   const notFoundHtml = `<!doctype html>
 <html lang="en">

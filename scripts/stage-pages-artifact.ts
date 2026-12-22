@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 
 const SOURCE_DIR = path.resolve(process.cwd(), 'dist');
 const STAGED_DIR = path.resolve(process.cwd(), 'dist-pages');
-const REQUIRED_FILES = ['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'release.json'];
+const REQUIRED_FILES = ['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'release.json', 'llms.txt', 'catalog.json', 'ai.txt'];
 const FORBIDDEN_FILE = /(?:^|[\\/])server\.cjs(?:\.map)?$|\.map$/i;
 
 export function validatePublicArtifact(directory = STAGED_DIR): true {

@@ -6,9 +6,9 @@ interface WhatsAppButtonProps {
   message?: string;
 }
 
-export function WhatsAppButton({ 
+export function WhatsAppButton({
   phoneNumber = '',
-  message = 'Hi, I want to book a test at Sawariya Diagnostic.'
+  message = 'Hi, I want to book a test at Sawariya Diagnostic.',
 }: WhatsAppButtonProps) {
   const handleClick = () => {
     const encodedMessage = encodeURIComponent(message);
@@ -18,11 +18,15 @@ export function WhatsAppButton({
 
   return (
     <button
+      type="button"
       onClick={handleClick}
-      className="whatsapp-float squircle-btn apple-pressable !hidden sm:!flex items-center justify-center cursor-pointer"
-      aria-label="Chat on WhatsApp"
+      className="whatsapp-float squircle-btn apple-pressable !hidden sm:!flex items-center justify-center cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+      aria-label="WhatsApp or send prescription photo"
     >
-      <MessageCircle className="w-7 h-7 text-white" fill="white" />
+      <MessageCircle className="w-6 h-6 text-white shrink-0" fill="white" />
+      <span className="hidden lg:inline text-xs font-bold tracking-tight whitespace-nowrap text-white">
+        WhatsApp / Send Rx
+      </span>
     </button>
   );
 }

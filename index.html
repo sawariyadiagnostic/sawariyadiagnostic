@@ -24,8 +24,10 @@
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="google-site-verification" content="PW3x8wWhSsemfoyFYrU9JKv2bEJEF_EpMMaItbkRlmc" />
 
-    <!-- Canonical URL -->
+    <!-- Canonical URL & Machine-Readable Discovery -->
     <link rel="canonical" href="https://sawariyadiagnostics.com/" />
+    <link rel="alternate" type="text/markdown" title="LLMs Context" href="https://sawariyadiagnostics.com/llms.txt" />
+    <link rel="alternate" type="application/json" title="Diagnostic Test Catalog JSON" href="https://sawariyadiagnostics.com/catalog.json" />
 
     <!-- Performance: Unified Google Fonts Preconnect & Exact-Match Preload (Trimmed Weights) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -130,25 +132,98 @@
         },
         "areaServed": [
           { "@type": "City", "name": "Charkhi Dadri" },
+          { "@type": "City", "name": "Delhi" },
+          { "@type": "City", "name": "Gurugram" },
+          { "@type": "City", "name": "Bhiwani" },
+          { "@type": "City", "name": "Rewari" },
+          { "@type": "City", "name": "Jhajjar" },
+          { "@type": "City", "name": "Rohtak" },
+          { "@type": "City", "name": "Mahendragarh" },
+          { "@type": "City", "name": "Narnaul" },
+          { "@type": "City", "name": "Loharu" },
+          { "@type": "State", "name": "Haryana" },
+          { "@type": "State", "name": "Delhi" },
+          { "@type": "State", "name": "Rajasthan" },
           { "@type": "AdministrativeArea", "name": "Badhra" },
           { "@type": "AdministrativeArea", "name": "Jhojhu Kalan" },
           { "@type": "AdministrativeArea", "name": "Bond Kalan" },
-          { "@type": "AdministrativeArea", "name": "Ranila" },
-          { "@type": "AdministrativeArea", "name": "Sanjarwas" },
-          { "@type": "AdministrativeArea", "name": "Tiwala" },
-          { "@type": "AdministrativeArea", "name": "Atela" },
           { "@type": "AdministrativeArea", "name": "Rawaldhi" },
-          { "@type": "AdministrativeArea", "name": "Imlota" },
-          { "@type": "AdministrativeArea", "name": "Mandola" },
-          { "@type": "AdministrativeArea", "name": "Bhandwa" },
-          { "@type": "AdministrativeArea", "name": "Berla" },
-          { "@type": "AdministrativeArea", "name": "Morwala" },
-          { "@type": "AdministrativeArea", "name": "Mankawas" },
-          { "@type": "AdministrativeArea", "name": "Kheri Sanwal" },
-          { "@type": "AdministrativeArea", "name": "Fatehgarh" },
-          { "@type": "AdministrativeArea", "name": "Dhani Phogat" },
-          { "@type": "AdministrativeArea", "name": "Charkhi" }
+          { "@type": "AdministrativeArea", "name": "Loharu Corridor" },
+          { "@type": "AdministrativeArea", "name": "Mahendragarh Corridor" },
+          { "@type": "AdministrativeArea", "name": "Narnaul Corridor" }
         ],
+        "hasOfferCatalog": {
+          "@type": "OfferCatalog",
+          "name": "Sawariya Diagnostic Published Test & Clinical Panel Catalog",
+          "url": "https://sawariyadiagnostics.com/catalog.json",
+          "itemListElement": [
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Complete Hemogram (CBC + ESR)",
+                "description": "16-parameter hematology and ESR profile."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": 450,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Thyroid Profile (T3, T4, TSH)",
+                "description": "CLIA thyroid hormone profile."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": 750,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Diabetic Glycemic Panel (HbA1c + Fasting Blood Sugar)",
+                "description": "Glycated hemoglobin and fasting glucose profile."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": 510,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Complete Blood Count (CBC)",
+                "description": "Comprehensive evaluation of cellular blood components."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "price": 350,
+                "priceCurrency": "INR"
+              }
+            },
+            {
+              "@type": "Offer",
+              "itemOffered": {
+                "@type": "Service",
+                "name": "Home Sample Collection across Haryana, Delhi & Rajasthan (Orders ₹1,000+)",
+                "description": "Doorstep home sample collection request for orders of ₹1,000 or more across Haryana, Delhi, and Rajasthan, subject to slot and route confirmation."
+              },
+              "priceSpecification": {
+                "@type": "UnitPriceSpecification",
+                "minPrice": 1000,
+                "priceCurrency": "INR"
+              }
+            }
+          ]
+        },
         "availableTest": [
           { "@type": "PathologyTest", "name": "Complete Blood Count (CBC 5-Part)" },
           { "@type": "PathologyTest", "name": "Thyroid Profile (FT3, FT4, TSH - CLIA)" },
@@ -202,6 +277,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Yes. Multiple tests and multi-analyte clinical panels are consolidated into the required single-use vacuum tubes during one doorstep visit and transported in temperature-monitored cold-chain carriers to our Loharu Road central lab."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do you cover Delhi, Gurugram, Loharu, Mahendragarh, Narnaul & other districts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Beyond Charkhi Dadri, home sample collection is active across Loharu, Mahendragarh, Narnaul, Bhiwani, Rewari, Jhajjar, Rohtak, Gurugram, and Delhi—and any order of ₹1,000 or more qualifies for home collection requests across Haryana, Delhi, and Rajasthan (subject to slot and route confirmation). A smaller branch lab for Mahendragarh & Narnaul is currently in preparation and not yet open for in-person lab visits."
             }
           }
         ]

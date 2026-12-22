@@ -1,9 +1,10 @@
 import { useMemo } from 'react';
-import { ClipboardList, Trash2, Camera, Syringe } from 'lucide-react';
+import { ClipboardList, Trash2, Camera, Syringe, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { MetricDisplay } from '@/components/ui/MetricDisplay';
 import { siteConfig, whatsappHref } from '@/config/site';
+import { OUTSTATION_COLLECTION_POLICY } from '@/data/serviceCoverage';
 import { formatInr } from '@/lib/utils';
 import { useRequisition } from './RequisitionContext';
 
@@ -60,6 +61,11 @@ export function RequisitionDrawer() {
     };
   }, [selectedPanels, selectedTests]);
 
+  const outstationThreshold = OUTSTATION_COLLECTION_POLICY.minimumOrderInr;
+  const isOutstationEligible = subtotal >= outstationThreshold;
+  const outstationRemaining = Math.max(0, outstationThreshold - subtotal);
+  const outstationProgress = Math.min(100, Math.round((subtotal / outstationThreshold) * 100));
+
   const requestLines = [
     ...selectedPanels.map((panel) => `${panel.name}${panel.shortCode ? ` (${panel.shortCode})` : ''} — ${formatInr(panel.transparentPrice)}`),
     ...selectedTests.map((test) => `${test.name} — ${formatInr(test.price)}`),
@@ -88,7 +94,14 @@ export function RequisitionDrawer() {
     </div>}
 
     <Dialog open={isOpen} onOpenChange={setOpen}>
-      <DialogContent aria-label="Test request" style={{ backgroundColor: 'var(--surface-white)' }} className="flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-lg flex-col overflow-hidden p-0 sm:max-h-[calc(100dvh-2rem)] apple-squircle-modal rounded-[28px]">
+      <DialogContent
+        aria-label="Test request"
+        data-requisition-count={totalCount}
+        data-requisition-subtotal-inr={subtotal}
+        data-outstation-eligible={isOutstationEligible ? 'true' : 'false'}
+        style={{ backgroundColor: 'var(--surface-white)' }}
+        className="flex max-h-[calc(100dvh-1rem)] w-[calc(100vw-1rem)] max-w-lg flex-col overflow-hidden p-0 sm:max-h-[calc(100dvh-2rem)] apple-squircle-modal rounded-[28px]"
+      >
         <header className="flex items-start justify-between gap-4 border-b border-slate-200 bg-[#F8FAFC] px-5 py-4 sm:px-6">
           <div>
             <div className="mb-1 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#155E9A]"><ClipboardList className="h-3.5 w-3.5" /> Test request</div>
@@ -179,6 +192,38 @@ export function RequisitionDrawer() {
                 label="Published test-price subtotal"
                 sublabel="Official tariffs confirmed on reception billing register"
               />
+            </div>
+
+            <div
+              role="status"
+              aria-live="polite"
+              className={`mt-3 rounded-[14px] border p-3.5 space-y-2 apple-squircle-inner ${
+                isOutstationEligible
+                  ? 'border-emerald-200 bg-emerald-50/70 text-emerald-950'
+                  : 'border-blue-200/90 bg-blue-50/60 text-[#102A43]'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2 text-xs">
+                <span className="font-bold inline-flex items-center gap-1.5">
+                  <MapPin className={`w-3.5 h-3.5 shrink-0 ${isOutstationEligible ? 'text-emerald-700' : 'text-[#155E9A]'}`} />
+                  <span>
+                    {isOutstationEligible
+                      ? 'Qualifies for Haryana, Delhi & Rajasthan extended home collection'
+                      : `Add ${formatInr(outstationRemaining)} more for ₹1,000+ Haryana, Delhi & Rajasthan home collection`}
+                  </span>
+                </span>
+              </div>
+              <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden" aria-hidden="true">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${
+                    isOutstationEligible ? 'bg-emerald-600' : 'bg-[#155E9A]'
+                  }`}
+                  style={{ width: `${outstationProgress}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-slate-600 leading-snug">
+                Local Charkhi Dadri catchment routes have no minimum; extended routes across Haryana, Delhi &amp; Rajasthan start at {formatInr(outstationThreshold)}+ subject to slot confirmation.
+              </p>
             </div>
             <div className="mt-3 rounded-[14px] border border-slate-200/80 bg-slate-50 p-3 flex items-center justify-between gap-3 text-xs apple-squircle-inner">
               <span className="text-slate-600 font-medium">Have a handwritten doctor's prescription slip?</span>

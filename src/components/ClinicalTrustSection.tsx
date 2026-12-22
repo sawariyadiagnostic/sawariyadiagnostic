@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
+import { m } from 'framer-motion';
 import { ShieldCheck, Clock, Activity, Home } from 'lucide-react';
+import { sectionRevealVariants, viewportOnceConfig } from '@/lib/motion';
 
 export interface SymptomCategory {
   id: string;
@@ -86,7 +88,13 @@ export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> =
       <div id="trust" className="sr-only" />
 
       {/* 4-Pillar Central In-House Advantage Strip */}
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+      <m.div
+        variants={sectionRevealVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={viewportOnceConfig}
+        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+      >
         {/* PILLAR 1 (THE STAR): Processed In-House Central Advantage */}
         <div className="peacock-test-card card-star-highlight apple-squircle-card flex items-start gap-3.5 rounded-[20px] p-4 sm:p-5 bg-white border border-[#155E9A]/30">
           <div className="apple-squircle-inner rounded-[12px] bg-gradient-to-br from-[#0A1128] via-[#102A43] to-[#155E9A] p-2.5 text-white border border-blue-400/30 shadow-xs flex-shrink-0">
@@ -137,11 +145,18 @@ export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> =
           <div>
             <h3 className="font-bold text-[#0A1128] text-sm">Doorstep Blood Collection</h3>
             <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-              Single-prick vacutainer collection at your home across Charkhi Dadri with cold-chain box.
+              Single-prick vacutainer collection at your home across Charkhi Dadri, NCR &amp; corridors with cold-chain box.
             </p>
+            <button
+              type="button"
+              onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
+              className="mt-1.5 min-h-11 px-1 py-1 text-left text-xs font-bold text-[#155E9A] hover:underline cursor-pointer inline-flex items-center"
+            >
+              <span>Check villages &amp; cities →</span>
+            </button>
           </div>
         </div>
-      </div>
+      </m.div>
 
       {showFilters && (
         <div className="mt-6">

@@ -10,10 +10,11 @@ Allow: /
 User-agent: facebookexternalhit
 Allow: /
 
-User-agent: *
+User-agent: OAI-SearchBot
 Allow: /
 
-Sitemap: https://sawariyadiagnostics.com/sitemap.xml
+User-agent: Google-Extended
+Allow: /
 
 User-agent: GPTBot
 Allow: /
@@ -23,3 +24,11 @@ Allow: /
 
 User-agent: PerplexityBot
 Allow: /
+
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /catalog.json
+Allow: /ai.txt
+
+Sitemap: https://sawariyadiagnostics.com/sitemap.xml
