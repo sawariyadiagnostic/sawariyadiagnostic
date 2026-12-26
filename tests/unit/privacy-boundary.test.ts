@@ -72,11 +72,13 @@ describe('privacy and trust boundary', () => {
     expect(activeSource).not.toMatch(/web3forms|access[_-]?key/i);
   });
 
-  it('keeps report assistance contact-only', () => {
+  it('keeps report assistance honest, contact-fallback ready, and free of client-side secret/storage leaks', () => {
     expect(reportModal).toMatch(/does not store or display patient reports/i);
     expect(reportModal).toMatch(/contact the lab through a verified channel/i);
     expect(reportModal).toMatch(/telHref|mailto:|whatsappHref/);
-    expect(reportModal).not.toMatch(/<form|fetch\(|axios|web3forms|access[_-]?key/i);
+    expect(reportModal).toContain('VITE_REPORT_PROXY_URL');
+    expect(reportModal).toContain('resetSessionState');
+    expect(reportModal).not.toMatch(/localStorage|sessionStorage|web3forms|access[_-]?key|FLABS_CLIENT_SECRET/i);
   });
 
   it('does not publish portal, doctor, or round-the-clock collection claims', () => {

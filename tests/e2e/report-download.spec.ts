@@ -1,0 +1,289 @@
+import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+import { expect, test } from '@playwright/test';
+import { build } from 'vite';
+import worker from '../../workers/lis-report-proxy';
+
+function readBody(req: http.IncomingMessage): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const chunks: Buffer[] = [];
+    req.on('data', (c) => chunks.push(Buffer.from(c)));
+    req.on('end', () => resolve(Buffer.concat(chunks).toString('utf8')));
+    req.on('error', reject);
+  });
+}
+
+function contentTypeFor(filePath: string): string {
+  if (filePath.endsWith('.html')) return 'text/html; charset=utf-8';
+  if (filePath.endsWith('.js')) return 'application/javascript; charset=utf-8';
+  if (filePath.endsWith('.css')) return 'text/css; charset=utf-8';
+  if (filePath.endsWith('.svg')) return 'image/svg+xml';
+  if (filePath.endsWith('.json')) return 'application/json; charset=utf-8';
+  if (filePath.endsWith('.png')) return 'image/png';
+  return 'application/octet-stream';
+}
+
+test('default static build keeps report assistance contact-only without failing network calls', async ({ page }) => {
+  const apiRequests: string[] = [];
+  page.on('request', (req) => {
+    if (req.url().includes('/api/reports')) apiRequests.push(req.url());
+  });
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await page.getByRole('button', { name: /Report assistance/i }).first().click();
+
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toContainText('does not store or display patient reports');
+  await expect(dialog.getByRole('link', { name: /Call report desk/i })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: /Email the lab/i })).toBeVisible();
+  await expect(dialog.getByRole('link', { name: /Ask on WhatsApp/i })).toBeVisible();
+  await expect(dialog.locator('form')).toHaveCount(0);
+  expect(apiRequests).toEqual([]);
+});
+
+test.describe('live Flabs OTP report integration (real Worker + mock Flabs server)', () => {
+  let tmpDist = '';
+  let flabsServer: http.Server;
+  let appServer: http.Server;
+  let flabsUrl = '';
+  let appUrl = '';
+  let mode: 'runa' | 'empty' | 'outage' = 'runa';
+  let phoneCounter = 0;
+
+  test.beforeAll(async () => {
+    tmpDist = fs.mkdtempSync(path.join(os.tmpdir(), 'sawariya-report-e2e-'));
+    const prevProxyUrl = process.env.VITE_REPORT_PROXY_URL;
+    process.env.VITE_REPORT_PROXY_URL = '/api/reports';
+    try {
+      await build({
+        configFile: path.resolve(process.cwd(), 'vite.config.ts'),
+        logLevel: 'silent',
+        build: {
+          outDir: tmpDist,
+          emptyOutDir: true,
+        },
+      });
+    } finally {
+      if (prevProxyUrl === undefined) delete process.env.VITE_REPORT_PROXY_URL;
+      else process.env.VITE_REPORT_PROXY_URL = prevProxyUrl;
+    }
+
+    const pdfBytes = Buffer.from('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF', 'utf8');
+
+    flabsServer = http.createServer(async (req, res) => {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      if (req.method === 'POST' && url.pathname === '/client/auth/token') {
+        if (mode === 'outage') {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, status: 500, error: { details: 'Upstream down' } }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ authToken: 'lab-tok-e2e', refreshToken: 'ref-e2e', expiresIn: 600 }));
+        return;
+      }
+
+      if (req.method === 'GET' && url.pathname === '/client/labs') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ branches: [{ branchID: '68c2b27bef5480d06eccd24d', name: 'Sawariya Diagnostic Lab' }] }));
+        return;
+      }
+
+      if (req.method === 'POST' && url.pathname === '/client/patient/getLoginOTP') {
+        const body = JSON.parse((await readBody(req)) || '{}') as { contact?: string };
+        if (!body.contact || !/^\d{10}$/.test(body.contact)) {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: { details: 'Contact must be a 10 digit number' } }));
+          return;
+        }
+        phoneCounter += 1;
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ otpToken: `otp-e2e-${phoneCounter}` }));
+        return;
+      }
+
+      if (req.method === 'POST' && url.pathname === '/client/patient/verifyLoginOTP') {
+        const body = JSON.parse((await readBody(req)) || '{}') as { otp?: string; otpToken?: string };
+        if (body.otp !== '2052') {
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ success: false, error: { details: 'Invalid OTP' } }));
+          return;
+        }
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ patientToken: 'pat-e2e-ok' }));
+        return;
+      }
+
+      if (req.method === 'GET' && url.pathname === '/client/patient/getReports') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        if (mode === 'empty') {
+          res.end('[]');
+          return;
+        }
+        res.end(
+          JSON.stringify([
+            {
+              _id: '6b28f0b1c14a1d82c8c0ff01',
+              reportUrl: `${flabsUrl}/report/6b28f0b1c14a1d82c8c0ff01.pdf`,
+              reportDate: '2026-12-21T18:56:11.222Z',
+              labName: 'Sawariya Diagnostic Lab',
+              patientName: 'RUNA DEVI ',
+              tests: ['HAEMOGRAM (CBC+ESR)', 'THYROID PROFILE FREE ', 'TOTAL IgE'],
+            },
+          ]),
+        );
+        return;
+      }
+
+      if (req.method === 'GET' && url.pathname.startsWith('/report/')) {
+        res.writeHead(200, { 'Content-Type': 'application/pdf' });
+        res.end(pdfBytes);
+        return;
+      }
+
+      res.writeHead(404);
+      res.end('Not found');
+    });
+
+    await new Promise<void>((resolve) => flabsServer.listen(0, '127.0.0.1', () => resolve()));
+    flabsUrl = `http://127.0.0.1:${(flabsServer.address() as AddressInfo).port}`;
+
+    appServer = http.createServer(async (req, res) => {
+      const url = new URL(req.url || '/', 'http://127.0.0.1');
+      if (url.pathname.startsWith('/api/reports')) {
+        const rawBody = req.method === 'POST' ? await readBody(req) : undefined;
+        const workerReq = new Request(`${appUrl}${url.pathname}${url.search}`, {
+          method: req.method,
+          headers: {
+            Origin: appUrl,
+            'Content-Type': req.headers['content-type'] || 'application/json',
+            'CF-Connecting-IP': '198.51.100.44',
+          },
+          body: rawBody,
+        });
+        const workerRes = await worker.fetch(workerReq, {
+          FLABS_CLIENT_ID: 'e2e-client',
+          FLABS_CLIENT_SECRET: 'e2e-secret',
+          FLABS_BASE_URL: flabsUrl,
+          ALLOWED_REPORT_PREFIXES: `${flabsUrl}/report/`,
+        } as never);
+        const outHeaders: Record<string, string> = {};
+        workerRes.headers.forEach((v, k) => {
+          outHeaders[k] = v;
+        });
+        res.writeHead(workerRes.status, outHeaders);
+        res.end(Buffer.from(await workerRes.arrayBuffer()));
+        return;
+      }
+
+      const relPath = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
+      const fullPath = path.resolve(tmpDist, relPath);
+      const target = fullPath.startsWith(tmpDist) && fs.existsSync(fullPath) && fs.statSync(fullPath).isFile()
+        ? fullPath
+        : path.join(tmpDist, 'index.html');
+      res.writeHead(200, { 'Content-Type': contentTypeFor(target) });
+      fs.createReadStream(target).pipe(res);
+    });
+
+    await new Promise<void>((resolve) => appServer.listen(0, '127.0.0.1', () => resolve()));
+    appUrl = `http://127.0.0.1:${(appServer.address() as AddressInfo).port}`;
+  });
+
+  test.afterAll(async () => {
+    await new Promise<void>((resolve) => appServer.close(() => resolve()));
+    await new Promise<void>((resolve) => flabsServer.close(() => resolve()));
+    if (tmpDist && fs.existsSync(tmpDist)) fs.rmSync(tmpDist, { recursive: true, force: true });
+  });
+
+  test('completes 3-step OTP flow, downloads Runa Devi PDF, wipes state on close, and stays clean at 360px', async ({ page }) => {
+    test.setTimeout(90_000);
+    mode = 'runa';
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto(appUrl, { waitUntil: 'load' });
+
+    const mobileReportBtn = page
+      .getByRole('navigation', { name: 'Mobile Quick Actions' })
+      .getByRole('button', { name: /Report assistance/i });
+    await expect(mobileReportBtn).toBeVisible();
+    await mobileReportBtn.click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+
+    const mobileInput = dialog.getByLabel(/Registered 10-Digit Mobile/i);
+    await expect(mobileInput).toHaveAttribute('inputmode', 'numeric');
+    await mobileInput.fill('8307633852');
+    await dialog.getByRole('button', { name: /Send Verification OTP/i }).click();
+
+    const otpInput = dialog.getByLabel(/Enter 4-Digit OTP/i);
+    await expect(otpInput).toBeVisible();
+    await expect(otpInput).toHaveAttribute('autocomplete', 'one-time-code');
+    await expect(otpInput).toHaveAttribute('inputmode', 'numeric');
+
+    // Wrong OTP shows clear feedback without losing OTP screen
+    await otpInput.fill('0000');
+    await dialog.getByRole('button', { name: /Verify & View Reports/i }).click();
+    await expect(dialog).toContainText(/Invalid OTP/i);
+
+    // Valid OTP unlocks Runa Devi report card
+    await otpInput.fill('2052');
+    await dialog.getByRole('button', { name: /Verify & View Reports/i }).click();
+    await expect(dialog).toContainText('RUNA DEVI');
+    await expect(dialog).toContainText('HAEMOGRAM (CBC+ESR)');
+
+    const downloadPromise = page.waitForEvent('download');
+    await dialog.getByRole('button', { name: /Download PDF/i }).click();
+    const download = await downloadPromise;
+    expect(download.suggestedFilename()).toBe('Sawariya-Report-2026-12-22.pdf');
+
+    // Privacy: zero phone numbers, OTPs, or tokens stored in browser storage or URL
+    const storageDump = await page.evaluate(() => ({
+      local: JSON.stringify(localStorage),
+      session: JSON.stringify(sessionStorage),
+      href: window.location.href,
+    }));
+    expect(storageDump.local).not.toMatch(/8307633852|2052|pat-e2e|otp-e2e|flabs-lab/);
+    expect(storageDump.session).not.toMatch(/8307633852|2052|pat-e2e|otp-e2e|flabs-lab/);
+    expect(storageDump.href).not.toMatch(/8307633852|2052|pat-e2e|otp-e2e/);
+
+    // No horizontal overflow at 360px
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
+
+    // Closing modal wipes sensitive state
+    await dialog.getByRole('button', { name: /Clear & Close|Close/i }).first().click();
+    await expect(dialog).toBeHidden();
+    await mobileReportBtn.click();
+    await expect(page.getByRole('dialog').getByLabel(/Registered 10-Digit Mobile/i)).toHaveValue('');
+  });
+
+  test('shows helpful guidance on empty reports (Due/Pending) and fallback on upstream outage', async ({ page }) => {
+    test.setTimeout(90_000);
+    mode = 'empty';
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(appUrl, { waitUntil: 'domcontentloaded' });
+
+    await page.getByRole('button', { name: /Report assistance/i }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/Registered 10-Digit Mobile/i).fill('9991941207');
+    await dialog.getByRole('button', { name: /Send Verification OTP/i }).click();
+    await dialog.getByLabel(/Enter 4-Digit OTP/i).fill('2052');
+    await dialog.getByRole('button', { name: /Verify & View Reports/i }).click();
+
+    await expect(dialog).toContainText(/pending|balance|testing/i);
+    await expect(dialog.getByRole('link', { name: /Ask on WhatsApp/i })).toBeVisible();
+
+    // Upstream outage shows error + keeps contact buttons active
+    await dialog.getByRole('button', { name: /Clear & Close|Close/i }).first().click();
+    mode = 'outage';
+    await page.getByRole('button', { name: /Report assistance/i }).first().click();
+    await dialog.getByLabel(/Registered 10-Digit Mobile/i).fill('9876543210');
+    await dialog.getByRole('button', { name: /Send Verification OTP/i }).click();
+    await expect(dialog).toContainText(/unavailable|contact|WhatsApp/i);
+    await expect(dialog.getByRole('link', { name: /Call report desk/i })).toBeVisible();
+  });
+});

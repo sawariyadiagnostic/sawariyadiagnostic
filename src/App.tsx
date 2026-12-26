@@ -6,6 +6,7 @@ import { ClinicalTrustSection } from './components/ClinicalTrustSection'
 import { Services } from './components/Services'
 import { HomeCollection } from './components/HomeCollection'
 import { CoverageCheckerModal } from './components/coverage/CoverageCheckerModal'
+import { ReportDownloadModal } from './components/ui/ReportDownloadModal'
 import { LoadingSpinner } from './components/ui/LoadingSpinner'
 import { SectionErrorBoundary } from './components/ui/SectionErrorBoundary'
 import { TestGuidePage } from './components/TestGuidePage'
@@ -30,6 +31,7 @@ const Footer = lazy(() => import('./components/Footer').then(module => ({ defaul
 export default function App() {
   const [coverageModalOpen, setCoverageModalOpen] = useState(false)
   const [coverageInitialQuery, setCoverageInitialQuery] = useState('')
+  const [reportModalOpen, setReportModalOpen] = useState(false)
 
   useEffect(() => {
     const handleOpenCoverage = (event: Event) => {
@@ -69,17 +71,24 @@ export default function App() {
                 <Team />
                 <PatientFaqSection />
                 <Contact />
-                <Footer />
+                <Footer onOpenReportModal={() => setReportModalOpen(true)} />
               </Suspense>
             </SectionErrorBoundary>
           </main>
           <WhatsAppButton />
-          <MobileBottomDock />
+          <MobileBottomDock
+            isAnyModalOpen={coverageModalOpen || reportModalOpen}
+            onOpenReportModal={() => setReportModalOpen(true)}
+          />
           <RequisitionDrawer />
           <CoverageCheckerModal
             open={coverageModalOpen}
             onOpenChange={setCoverageModalOpen}
             initialQuery={coverageInitialQuery}
+          />
+          <ReportDownloadModal
+            open={reportModalOpen}
+            onOpenChange={setReportModalOpen}
           />
           <Toaster position="bottom-center" />
         </div>

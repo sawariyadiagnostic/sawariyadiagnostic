@@ -86,6 +86,7 @@ export function MobileBottomDock({
               type="button"
               data-squircle="18"
               onClick={onOpenReportModal}
+              aria-label="Report assistance"
               className="squircle-dock-btn apple-pressable flex items-center justify-center gap-1 rounded-[18px] bg-white/[0.08] min-h-11 px-2.5 py-2.5 text-xs font-extrabold text-white hover:bg-white/[0.14] cursor-pointer shrink-0"
             >
               <FileText className="h-4 w-4 text-blue-300 shrink-0" />
