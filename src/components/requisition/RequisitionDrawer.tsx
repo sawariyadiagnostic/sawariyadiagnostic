@@ -85,7 +85,7 @@ export function RequisitionDrawer() {
   }, [selectedPanels.length, selectedTests.length]);
 
   return <>
-    {totalCount > 0 && <div className="hidden md:block fixed bottom-6 right-[88px] z-[105]">
+    {totalCount > 0 && <div className="hidden md:block fixed bottom-6 right-[92px] z-[105]">
       <Button type="button" onClick={() => setOpen(true)} aria-label={`Review test request, ${totalCount} selected`} className="action-isolated-primary squircle-btn apple-pressable min-h-12 h-auto px-4 py-2.5 rounded-[18px] shadow-2xl active:scale-[0.96] flex items-center gap-2.5">
         <ClipboardList className="h-4 w-4" />
         <span className="font-bold">Review request ({totalCount})</span>
@@ -224,6 +224,20 @@ export function RequisitionDrawer() {
               <p className="text-[11px] text-slate-600 leading-snug">
                 Local Charkhi Dadri catchment routes have no minimum; extended routes across Haryana, Delhi &amp; Rajasthan start at {formatInr(outstationThreshold)}+ subject to slot confirmation.
               </p>
+              {!isOutstationEligible && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    setTimeout(() => {
+                      document.getElementById('tests')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 150);
+                  }}
+                  className="mt-1 inline-flex items-center justify-center min-h-11 px-3.5 py-2 rounded-[12px] bg-white border border-blue-200 text-xs font-bold text-[#155E9A] hover:bg-blue-50 transition-colors cursor-pointer"
+                >
+                  Add more tests to reach ₹1,000 →
+                </button>
+              )}
             </div>
             <div className="mt-3 rounded-[14px] border border-slate-200/80 bg-slate-50 p-3 flex items-center justify-between gap-3 text-xs apple-squircle-inner">
               <span className="text-slate-600 font-medium">Have a handwritten doctor's prescription slip?</span>

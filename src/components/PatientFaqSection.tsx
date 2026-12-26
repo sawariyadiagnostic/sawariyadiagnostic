@@ -13,7 +13,7 @@ const PATIENT_FAQS: FaqItem[] = [
     id: 'hours-coverage',
     question: 'What are the lab timings and home sample collection areas in Charkhi Dadri?',
     answer:
-      'Our central laboratory at 1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri is open 24*7. Home sample collection runs daily from 07:00 AM–07:00 PM across Charkhi Dadri city, Badhra, Jhojhu Kalan, Bond Kalan, Rawaldhi, and 40+ surrounding villages.',
+      'Our central laboratory at 1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri is open 24*7. Home sample collection runs daily from 07:00 AM–07:00 PM across Charkhi Dadri city and 185+ towns & villages across Dadri, Loharu, Mahendragarh & Narnaul.',
   },
   {
     id: 'report-delivery',

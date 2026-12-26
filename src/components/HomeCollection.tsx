@@ -1,43 +1,94 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { m } from 'framer-motion';
-import { Calendar, CheckCircle2, ChevronDown, ChevronUp, Clock, Coffee, ExternalLink, Home, MessageCircle, Phone, Pill, ShieldCheck, Sparkles, Syringe } from 'lucide-react';
+import { Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Coffee, ExternalLink, Home, MessageCircle, Phone, Pill, ShieldCheck, Sparkles, Syringe } from 'lucide-react';
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
 import { homeCollection } from '@/data/website-content';
 import { Button } from './ui/button';
 import { CoverageChecker } from './coverage/CoverageChecker';
+import { useRequisition } from './requisition/RequisitionContext';
+import { formatInr } from '@/lib/utils';
 import Cal, { getCalApi } from "@calcom/embed-react";
+
+function isIstHomeCollectionOpen(now = new Date()): boolean {
+  try {
+    const parts = new Intl.DateTimeFormat('en-IN', {
+      timeZone: 'Asia/Kolkata',
+      hour: 'numeric',
+      hour12: false,
+    }).formatToParts(now);
+    const hourValue = parts.find((part) => part.type === 'hour')?.value;
+    const hour = hourValue ? Number(hourValue) % 24 : 12;
+    return hour >= 7 && hour < 19;
+  } catch {
+    return true;
+  }
+}
 
 export function HomeCollection() {
   const [showCalendar, setShowCalendar] = useState(false);
   const [calendarError, setCalendarError] = useState(false);
   const [useDirectEmbed, setUseDirectEmbed] = useState(false);
   const [activeBentoTab, setActiveBentoTab] = useState<'fasting' | 'opd'>('fasting');
+  const [istHomeOpen, setIstHomeOpen] = useState(() => isIstHomeCollectionOpen());
+  const { selectedPanels, selectedTests, isOpen: isDrawerOpen, setOpen: setDrawerOpen } = useRequisition();
+
+  const selectedCount = selectedPanels.length + selectedTests.length;
+  const selectedSubtotal = useMemo(
+    () =>
+      selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
+      selectedTests.reduce((sum, test) => sum + test.price, 0),
+    [selectedPanels, selectedTests],
+  );
+  const selectedNamesPreview = useMemo(() => {
+    const names = [...selectedPanels.map((p) => p.name), ...selectedTests.map((t) => t.name)];
+    if (names.length <= 2) return names.join(', ');
+    return `${names.slice(0, 2).join(', ')} +${names.length - 2} more`;
+  }, [selectedPanels, selectedTests]);
 
   useEffect(() => {
-    if (!showCalendar) return;
+    const interval = setInterval(() => {
+      setIstHomeOpen(isIstHomeCollectionOpen());
+    }, 60_000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Auto-collapse inline calendar when the requisition drawer opens so modal stacking never collides
+  useEffect(() => {
+    if (isDrawerOpen && showCalendar) {
+      setShowCalendar(false);
+    }
+  }, [isDrawerOpen, showCalendar]);
+
+  useEffect(() => {
+    if (!showCalendar || useDirectEmbed) return;
+    let cancelled = false;
     (async function () {
       try {
         const cal = await getCalApi({ namespace: siteConfig.integrations.calNamespace });
+        if (cancelled) return;
         const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
         cal("ui", {
-          "hideEventTypeDetails": false,
-          "layout": isMobile ? "column_view" : "month_view"
+          hideEventTypeDetails: false,
+          layout: isMobile ? "column_view" : "month_view",
         });
       } catch {
-        setCalendarError(true);
+        if (!cancelled) setCalendarError(true);
       }
     })();
-  }, [showCalendar]);
+    return () => {
+      cancelled = true;
+    };
+  }, [showCalendar, useDirectEmbed]);
 
   useEffect(() => {
     if (showCalendar && !useDirectEmbed) {
-      // If the embed script is blocked by an ad-blocker or hangs, automatically switch to direct iframe
+      // If the embed script is blocked by an ad-blocker or hangs, switch cleanly to direct iframe
       const timer = setTimeout(() => {
-        const calIframe = document.querySelector('.cal-inline-container iframe, iframe[src*="cal.com"]');
+        const calIframe = document.querySelector('#home-collection iframe[src*="cal.com"]');
         if (!calIframe) {
           setUseDirectEmbed(true);
         }
-      }, 3500);
+      }, 6500);
       return () => clearTimeout(timer);
     }
   }, [showCalendar, useDirectEmbed]);
@@ -130,18 +181,51 @@ export function HomeCollection() {
             className="lg:col-span-5"
           >
             <div className="glass-card ui-card apple-squircle-card p-5 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.4)] text-slate-900 relative overflow-hidden bg-white rounded-[28px]">
-              <div className="mb-5 space-y-1">
-                <div className="flex items-center justify-between gap-3">
+              <div className="mb-5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h3 className="text-lg sm:text-xl font-black text-[#1D1D1F] tracking-tight">Arrange a Home Visit</h3>
-                  <span className="bg-emerald-50 text-emerald-800 text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-200 inline-flex items-center gap-1.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                    Phlebotomy Active Now
+                  <span
+                    className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 ${
+                      istHomeOpen
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-blue-50 text-[#155E9A] border-blue-200'
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                        istHomeOpen ? 'bg-emerald-500 animate-pulse' : 'bg-[#155E9A]'
+                      }`}
+                    />
+                    <span>
+                      {istHomeOpen
+                        ? 'Home Collection Open (07:00 AM–07:00 PM)'
+                        : 'Lab Open 24*7 • Home Visits 07:00 AM–07:00 PM'}
+                    </span>
                   </span>
                 </div>
                 <p className="text-xs text-slate-500 font-normal">
                   Direct coordination via phone or WhatsApp. Our collection team confirms your preferred morning or evening time slot immediately.
                 </p>
               </div>
+
+              {selectedCount > 0 && (
+                <div className="mb-3 rounded-[16px] border border-blue-200/80 bg-blue-50/70 p-3 flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0">
+                    <p className="font-bold text-[#102A43] truncate">
+                      {selectedCount} {selectedCount === 1 ? 'item' : 'items'} selected • {formatInr(selectedSubtotal)}
+                    </p>
+                    <p className="text-[11px] text-slate-600 truncate">{selectedNamesPreview}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setDrawerOpen(true)}
+                    className="min-h-11 px-3 rounded-[12px] bg-white border border-blue-200 text-[#155E9A] font-bold text-xs shrink-0 hover:bg-blue-100/50 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                  >
+                    <ClipboardList className="w-3.5 h-3.5" />
+                    <span>Review</span>
+                  </button>
+                </div>
+              )}
 
               <div className="space-y-3">
                 <Button
@@ -199,19 +283,22 @@ export function HomeCollection() {
                           </Button>
                         </div>
                       ) : (
-                        <div className="w-full h-[560px] sm:h-[620px] min-h-[520px] rounded-[16px] overflow-hidden bg-white shadow-inner relative z-0 isolate">
+                        <div
+                          className="w-full h-[560px] sm:h-[620px] min-h-[520px] rounded-[16px] overflow-hidden bg-white shadow-inner relative"
+                          style={{ isolation: 'isolate', zIndex: 1 }}
+                        >
                           {useDirectEmbed ? (
                             <iframe
-                              src={`https://cal.com/${siteConfig.integrations.calLink}?embed=true`}
-                              className="w-full h-full min-h-[600px] border-0"
+                              src={`https://cal.com/${siteConfig.integrations.calLink}?layout=${typeof window !== 'undefined' && window.innerWidth < 768 ? 'column_view' : 'month_view'}`}
+                              className="w-full h-full min-h-[560px] border-0 bg-white"
                               title="Sawariya Diagnostics Appointment Booking"
                             />
                           ) : (
-                            <div className="w-full h-[620px] min-h-[600px] overflow-auto touch-pan-y">
+                            <div className="w-full h-full min-h-[560px] overflow-auto touch-pan-y bg-white">
                               <Cal
                                 namespace={siteConfig.integrations.calNamespace}
                                 calLink={siteConfig.integrations.calLink}
-                                style={{ width: '100%', height: '100%', minHeight: '600px' }}
+                                style={{ width: '100%', height: '100%', minHeight: '560px' }}
                                 config={{ layout: typeof window !== 'undefined' && window.innerWidth < 768 ? 'column_view' : 'month_view' }}
                               />
                             </div>

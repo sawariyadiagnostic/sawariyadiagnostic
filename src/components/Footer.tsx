@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type { PolicyType } from './ui/LegalModal';
 import { ReportDownloadModal } from './ui/ReportDownloadModal';
+import { siteConfig, telHref } from '@/config/site';
 
 const LegalModal = lazy(() =>
   import('./ui/LegalModal').then((module) => ({ default: module.LegalModal }))
@@ -127,7 +128,7 @@ export function Footer({
                 )}
 
                 <a
-                  href="https://maps.google.com/?q=28.594492,76.260972"
+                  href={siteConfig.location.mapsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-squircle="14"
@@ -160,13 +161,13 @@ export function Footer({
               {/* 2-Column Phone Cards with Hero Theme Synergy */}
               <div className="grid grid-cols-2 gap-2.5">
                 <a
-                  href="tel:+919991941207"
+                  href={telHref(siteConfig.contact.phone)}
                   data-squircle="14"
                   className="apple-pressable squircle-btn rounded-[14px] bg-white/[0.05] border border-blue-400/30 p-3 hover:bg-white/[0.09] active:scale-[0.96] transition-all"
                 >
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-blue-300">
                     <PhoneCall className="h-3.5 w-3.5 shrink-0" />
-                    <span className="tabular-nums">99919 41207</span>
+                    <span className="tabular-nums">{siteConfig.contact.phone}</span>
                   </div>
                   <div className="mt-1 text-[11px] font-semibold text-white">
                     Home Collection
@@ -175,13 +176,13 @@ export function Footer({
                 </a>
 
                 <a
-                  href="tel:+917015290782"
+                  href={telHref(siteConfig.contact.emergencyPhone)}
                   data-squircle="14"
                   className="apple-pressable squircle-btn rounded-[14px] bg-white/[0.05] border border-[#D7C7B8]/30 p-3 hover:bg-white/[0.09] active:scale-[0.96] transition-all"
                 >
                   <div className="flex items-center gap-1.5 text-xs font-extrabold text-[#FFD98A]">
                     <PhoneCall className="h-3.5 w-3.5 shrink-0" />
-                    <span className="tabular-nums">70152 90782</span>
+                    <span className="tabular-nums">{siteConfig.contact.emergencyPhone}</span>
                   </div>
                   <div className="mt-1 text-[11px] font-semibold text-white">
                     Lab Reception Desk
@@ -209,7 +210,7 @@ export function Footer({
                       Home collection: 07:00 AM–07:00 PM
                     </span>
                     <span className="block text-[11px] text-slate-300 mt-0.5">
-                      Lab open 24*7 • Reports verified within 12 hours (routine & hormone reports ready in 2–6 hours)
+                      Lab open 24*7 • Reports verified within 12 hours; routine CBC in 2–4 hours
                     </span>
                   </div>
                 </div>
@@ -217,10 +218,10 @@ export function Footer({
                 <div className="flex items-center gap-2.5 border-t border-white/8 pt-2.5">
                   <Mail className="h-4 w-4 text-slate-400 shrink-0" />
                   <a
-                    href="mailto:sawariyadiagnosticckd11@gmail.com"
+                    href={`mailto:${siteConfig.contact.email}`}
                     className="text-slate-300 hover:text-white truncate transition-colors"
                   >
-                    sawariyadiagnosticckd11@gmail.com
+                    {siteConfig.contact.email}
                   </a>
                 </div>
               </div>
