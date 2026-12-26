@@ -1,5 +1,5 @@
 import { memo, useState } from 'react';
-import { Check, ClipboardList, Home, Layers, Clock } from 'lucide-react';
+import { Check, ClipboardList, Home, Layers, Clock, Trash2 } from 'lucide-react';
 import { Button } from './button';
 import type { MedicalTest } from '@/data/publishedCatalog';
 import { clinicalPanels } from '@/data/clinicalPanelManifest';
@@ -229,9 +229,22 @@ export const TestCard = memo(function TestCard({ test, isSelected, onToggleReque
                 <span>Included in {coveringPanel.name}</span>
               </div>
             ) : isSelected ? (
-              <div role="status" aria-live="polite" className="btn-specular-emerald flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] px-3 py-2 text-xs font-bold text-white">
-                <Check className="h-4 w-4 shrink-0 stroke-[2.5]" />
-                <span>Added to Request</span>
+              <div className="flex items-center gap-2">
+                <div role="status" aria-live="polite" className="btn-specular-emerald flex min-h-11 flex-1 items-center justify-center gap-2 rounded-[14px] px-3 py-2 text-xs font-bold text-white">
+                  <Check className="h-4 w-4 shrink-0 stroke-[2.5]" />
+                  <span>Added to Request</span>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  data-ui-size="icon"
+                  onClick={() => onToggleRequest(test.id)}
+                  aria-label={`Remove ${test.name} from request`}
+                  title={`Remove ${test.name} from request`}
+                  className="min-h-11 min-w-11 h-11 w-11 shrink-0 rounded-[14px] border-red-200 text-[#C62828] hover:bg-red-50 hover:border-red-300 active:scale-[0.96] cursor-pointer p-0"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
               </div>
             ) : (
               <Button

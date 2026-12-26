@@ -3,6 +3,7 @@
 import { m } from 'framer-motion';
 import { Activity, ArrowRight, ShieldCheck } from 'lucide-react';
 import { services } from '@/data/website-content';
+import { dispatchCatalogSearch } from '@/lib/catalog-events';
 
 export function Services() {
   const servicesList = services.list;
@@ -17,7 +18,7 @@ export function Services() {
         resolvedTab = 'tests';
       }
     }
-    window.dispatchEvent(new CustomEvent('sawariya:search', { detail: { query, tab: resolvedTab } }));
+    dispatchCatalogSearch({ query, tab: resolvedTab });
     const catalogElement = document.getElementById('tests');
     if (catalogElement) {
       catalogElement.scrollIntoView({ behavior: 'smooth' });

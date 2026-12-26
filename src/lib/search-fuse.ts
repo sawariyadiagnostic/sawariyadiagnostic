@@ -93,8 +93,18 @@ export const UPDATED_SYMPTOM_MAP: Record<string, string[]> = {
   clotting: ['web-009', 'web-010', 'web-011'],
   coagulation: ['web-009', 'web-010', 'web-011'],
   pt: ['web-009'],
+  'pt-inr': ['web-009', 'web-010'],
   inr: ['web-009'],
   aptt: ['web-010'],
+  esr: ['web-007'],
+  biochemistry: ['web-012', 'web-015', 'web-016', 'web-023', 'web-025', 'web-030'],
+  serology: ['web-066', 'web-067', 'web-068', 'web-069', 'web-070', 'web-071', 'web-072', 'web-073'],
+  pathology: ['web-008', 'web-011', 'web-048', 'web-049', 'web-069'],
+  ft3: ['web-053'],
+  ft4: ['web-054'],
+  hdl: ['web-031', 'web-035', 'web-036'],
+  ldl: ['web-032', 'web-036'],
+  electrolytes: ['web-023', 'web-024', 'web-025', 'web-027'],
   pancreas: ['web-048', 'web-049'],
   amylase: ['web-048'],
   lipase: ['web-049'],
@@ -191,9 +201,46 @@ export function createSearchEngine(items: SearchableItem[]) {
 
   return {
     search: (query: string, categoryFilter = 'all') => {
-      let results = query.trim() ? fuse.search(query.trim()).map((result) => result.item) : items;
-      if (categoryFilter !== 'all') results = results.filter((item) => item.category === categoryFilter);
-      return results;
+      const trimmed = query.trim();
+      if (!trimmed) {
+        return categoryFilter !== 'all'
+          ? items.filter((item) => item.category === categoryFilter)
+          : items;
+      }
+
+      const terms = expandSearchTerms(trimmed);
+      const seen = new Set<string>();
+      const merged: SearchableItem[] = [];
+
+      for (const term of terms) {
+        for (const result of fuse.search(term)) {
+          if (!seen.has(result.item.id)) {
+            seen.add(result.item.id);
+            merged.push(result.item);
+          }
+        }
+      }
+
+      // Multi-word fallback when combined phrase had no Fuse hits
+      if (merged.length === 0) {
+        const STOPWORDS = new Set(['test', 'tests', 'panel', 'panels', 'profile', 'check', 'checkup', 'and', 'for', 'the', 'with', 'unknown']);
+        const tokens = trimmed
+          .toLowerCase()
+          .split(/[\s,&/+()-]+/)
+          .filter((token) => token.length >= 3 && !STOPWORDS.has(token));
+        for (const token of tokens) {
+          for (const result of fuse.search(token)) {
+            if (!seen.has(result.item.id)) {
+              seen.add(result.item.id);
+              merged.push(result.item);
+            }
+          }
+        }
+      }
+
+      return categoryFilter !== 'all'
+        ? merged.filter((item) => item.category === categoryFilter)
+        : merged;
     },
   };
 }
@@ -387,11 +434,61 @@ export const SEMANTIC_SYNONYM_REPLACEMENTS: Record<string, string[]> = {
   operation: ['coagulation', 'clotting', 'pt', 'inr', 'cbc'],
   bruising: ['coagulation', 'clotting', 'platelet'],
 
+  // Service Specialities & Clinical Abbreviations
+  biochemistry: ['liver', 'lft', 'kidney', 'kft', 'lipid', 'cholesterol', 'glucose'],
+  serology: ['dengue', 'widal', 'typhoid', 'crp', 'arthritis', 'allergy', 'celiac'],
+  pathology: ['blood group', 'bleeding', 'clotting', 'amylase', 'lipase', 'celiac'],
+  'pt-inr': ['pt', 'inr', 'coagulation', 'clotting'],
+  'pt / inr': ['pt', 'inr', 'coagulation'],
+  ft3: ['free t3', 'thyroid'],
+  ft4: ['free t4', 'thyroid'],
+  'ft3 & ft4': ['free t3', 'free t4', 'thyroid'],
+  'free t3 & t4': ['free t3', 'free t4', 'thyroid'],
+  'hdl & ldl': ['hdl', 'ldl', 'cholesterol', 'lipid'],
+  'typhoid widal': ['widal', 'typhoid'],
+  'hba1c sugar': ['hba1c', 'sugar', 'diabetes'],
+  'postprandial (pp)': ['post prandial', 'ppbs', 'sugar'],
+  postprandial: ['post prandial', 'ppbs', 'sugar'],
+  electrolytes: ['kft', 'kidney', 'urea', 'creatinine'],
+  'ra factor': ['arthritis', 'gathiya', 'rheumatoid'],
+  'total ige': ['allergy', 'ige'],
+  'celiac ttg-iga': ['celiac', 'gluten'],
+  'celiac (ttg-iga)': ['celiac', 'gluten'],
+  'blood group & rh': ['blood group', 'blood'],
+  'bleeding & clotting': ['bleeding', 'clotting', 'coagulation'],
+  t3: ['total t3', 'free t3', 'thyroid'],
+  t4: ['total t4', 'free t4', 'thyroid'],
+  pt: ['pt', 'inr', 'coagulation'],
+  hb: ['hemoglobin', 'cbc'],
+  ra: ['rheumatoid', 'arthritis'],
+
   // Pregnancy
   pregnancy: ['pregnancy', 'hcg', 'fertility'],
   garbh: ['pregnancy', 'hcg'],
   garbhavastha: ['pregnancy', 'hcg'],
 };
+
+export function expandSearchTerms(query: string): string[] {
+  const rawQ = query.slice(0, 120).toLowerCase().trim();
+  if (!rawQ) return [];
+
+  const termsToSearch = new Set<string>([rawQ]);
+  const rawTokens = rawQ.split(/[\s,&/+()-]+/).filter(Boolean);
+
+  for (const [key, replacements] of Object.entries(SEMANTIC_SYNONYM_REPLACEMENTS)) {
+    const keyTokens = key.split(/[\s,&/+()-]+/).filter(Boolean);
+    const rawMatchesKey = key.length >= 3 ? rawQ.includes(key) : rawTokens.includes(key);
+    const keyMatchesRaw =
+      rawQ.length >= 3
+        ? key.includes(rawQ)
+        : key === rawQ || keyTokens.includes(rawQ);
+    if (rawMatchesKey || keyMatchesRaw) {
+      for (const r of replacements) termsToSearch.add(r);
+    }
+  }
+
+  return Array.from(termsToSearch);
+}
 
 export function detectBestCatalogTab(query: string): 'panels' | 'tests' {
   const q = query.slice(0, 120).toLowerCase().trim();
@@ -433,13 +530,7 @@ export function searchSemanticCatalog(query: string, limit = 6): SemanticSearchR
   const rawQ = query.slice(0, 120).toLowerCase().trim();
   if (!rawQ) return [];
 
-  // Expand query with semantic synonyms
-  const termsToSearch = new Set<string>([rawQ]);
-  for (const [key, replacements] of Object.entries(SEMANTIC_SYNONYM_REPLACEMENTS)) {
-    if (rawQ.includes(key) || key.includes(rawQ)) {
-      for (const r of replacements) termsToSearch.add(r);
-    }
-  }
+  const termsToSearch = expandSearchTerms(rawQ);
 
   const results: SemanticSearchResult[] = [];
   const seenIds = new Set<string>();
@@ -455,13 +546,19 @@ export function searchSemanticCatalog(query: string, limit = 6): SemanticSearchR
     let reason = '';
 
     for (const term of termsToSearch) {
-      if (pName.includes(term) || pHindi.includes(term)) {
+      const matchText = (text: string) => {
+        if (term.length >= 3) return text.includes(term);
+        if (term.length === 2) return text.split(/[\s,&/+()-]+/).some((w) => w.startsWith(term));
+        return text.startsWith(term);
+      };
+
+      if (matchText(pName) || matchText(pHindi)) {
         matchScore = Math.max(matchScore, 100);
         reason = 'Clinical Profile Match';
-      } else if (pKeywords.some((k) => k === term || k.includes(term))) {
+      } else if (pKeywords.some((k) => k === term || (term.length >= 2 && matchText(k)))) {
         matchScore = Math.max(matchScore, 85);
         reason = `Condition Match (${term})`;
-      } else if (pParams.some((param) => param.includes(term))) {
+      } else if (term.length >= 2 && pParams.some((param) => matchText(param))) {
         matchScore = Math.max(matchScore, 70);
         reason = `Includes Parameter (${term})`;
       }

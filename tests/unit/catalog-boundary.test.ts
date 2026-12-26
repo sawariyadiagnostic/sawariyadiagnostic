@@ -148,8 +148,8 @@ describe('approved public catalog', () => {
   });
   it('keeps dialog layers above the mobile dock', () => {
     const dialogSource = readFileSync(resolve(process.cwd(), 'src/components/ui/dialog.tsx'), 'utf8');
-    expect(dialogSource).toContain('inset-0 z-[110]');
-    expect(dialogSource).toContain('top-[50%] z-[110]');
+    expect(dialogSource).toContain('inset-0 z-[220]');
+    expect(dialogSource).toContain('top-[50%] z-[220]');
   });
 
   it('keeps individual tests resolvable for public detail views', () => {
@@ -193,7 +193,7 @@ describe('approved public catalog', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/components/catalog/TestDetailModal.tsx'), 'utf8');
     expect(source).toContain('const handleShare = async () =>');
     expect(source).toContain('await copyText(url)');
-    expect(source).toContain("toast.success('Canonical link copied to clipboard!')");
+    expect(source).toContain("toast.success('Test link copied to clipboard!')");
     expect(source).toContain("toast.error('Could not copy the link. Please copy the page URL manually.')");
   });
 

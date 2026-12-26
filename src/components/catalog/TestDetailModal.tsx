@@ -56,7 +56,7 @@ export function TestDetailModal({ item, isOpen, onClose }: TestDetailModalProps)
   const handleShare = async () => {
     const url = buildTestShareUrl(item.id);
     try {
-      if (await copyText(url)) toast.success('Canonical link copied to clipboard!');
+      if (await copyText(url)) toast.success('Test link copied to clipboard!');
       else throw new Error('clipboard unavailable');
     } catch {
       toast.error('Could not copy the link. Please copy the page URL manually.');

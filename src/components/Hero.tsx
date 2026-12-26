@@ -9,6 +9,7 @@ import { MobileMenu } from './layout/MobileMenu';
 import { ReportDownloadModal } from './ui/ReportDownloadModal';
 import { Logo } from './ui/Logo';
 import { whatsappHref } from '@/config/site';
+import { dispatchCatalogSearch } from '@/lib/catalog-events';
 import { clinicalPanels } from '@/data/clinicalPanelManifest';
 import { useRequisition } from './requisition/RequisitionContext';
 import type { SemanticSearchResult } from '@/lib/search-fuse';
@@ -89,17 +90,13 @@ export function Hero() {
     setSearchQuery('');
     setIsSearchFocused(false);
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('sawariya:search', {
-          detail: {
-            query: result.type === 'panel' ? '' : result.name,
-            tab: result.tab,
-            panelId: result.type === 'panel' ? result.id : undefined,
-            testId: result.type === 'test' ? result.id : undefined,
-            openModal: result.type === 'test',
-          },
-        })
-      );
+      dispatchCatalogSearch({
+        query: result.type === 'panel' ? '' : result.name,
+        tab: result.tab,
+        panelId: result.type === 'panel' ? result.id : undefined,
+        testId: result.type === 'test' ? result.id : undefined,
+        openModal: result.type === 'test',
+      });
       scrollToSection('tests');
     }
   };
@@ -123,15 +120,11 @@ export function Hero() {
         bestTab = detectBestCatalogTab(q);
       }
 
-      window.dispatchEvent(
-        new CustomEvent('sawariya:search', {
-          detail: {
-            query: q,
-            tab: bestTab,
-            panelId: matchedPanel?.id,
-          },
-        })
-      );
+      dispatchCatalogSearch({
+        query: q,
+        tab: bestTab,
+        panelId: matchedPanel?.id,
+      });
       scrollToSection('tests');
     }
   };
@@ -148,15 +141,11 @@ export function Hero() {
     setSearchQuery(tag.query);
     setIsSearchFocused(false);
     if (typeof window !== 'undefined') {
-      window.dispatchEvent(
-        new CustomEvent('sawariya:search', {
-          detail: {
-            query: tag.panelId ? '' : tag.query,
-            tab: tag.tab,
-            panelId: tag.panelId,
-          },
-        })
-      );
+      dispatchCatalogSearch({
+        query: tag.query,
+        tab: tag.tab,
+        panelId: tag.panelId,
+      });
       scrollToSection('tests');
     }
   };
@@ -241,13 +230,13 @@ export function Hero() {
       />
 
       {/* Hero Content Area */}
-      <div className="relative z-10 pt-[clamp(7.5rem,5.5rem+6vw,10.5rem)] pb-[clamp(3rem,2rem+4vw,6rem)] fluid-container">
-        <div className="w-full glass-card ui-panel p-[clamp(1rem,4vw,3rem)] border border-white/60 relative overflow-hidden">
+      <div className="relative z-10 pt-[clamp(6.25rem,5rem+4vw,7.5rem)] pb-[clamp(2rem,1.5rem+2.5vw,3.5rem)] fluid-container">
+        <div className="w-full glass-card ui-panel p-[clamp(1rem,3vw,2.25rem)] border border-white/60 relative overflow-hidden">
           
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center relative z-10">
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-center relative z-10">
             
             {/* Left Column - Main Value Proposition (7 cols) */}
-            <div className="lg:col-span-7 w-full min-w-0 space-y-5 sm:space-y-6 animate-slide-in-left">
+            <div className="lg:col-span-7 w-full min-w-0 space-y-4 sm:space-y-5 animate-slide-in-left">
               
               {/* Apple Pill Badge */}
               <div className="inline-flex items-center gap-2 bg-white/60 backdrop-blur-md border border-white/40 px-3.5 py-1.5 rounded-[16px] sm:rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)] max-w-full">
@@ -262,7 +251,7 @@ export function Hero() {
 
               {/* Display Headline */}
               <div className="space-y-2 sm:space-y-3">
-                <h1 className="text-[clamp(2rem,1.3rem+3.5vw,3.75rem)] font-black text-[#1D1D1F] tracking-tight leading-[1.08] break-words">
+                <h1 className="text-[clamp(1.85rem,1.25rem+3vw,3.35rem)] font-black text-[#1D1D1F] tracking-tight leading-[1.08] break-words">
                   Precision Pathology.
                   <br />
                   <span className="bg-clip-text text-transparent bg-[image:var(--brand-spectrum)]">
@@ -270,7 +259,7 @@ export function Hero() {
                   </span>
                 </h1>
                 <p className="text-sm sm:text-base md:text-lg text-slate-700 max-w-xl font-medium leading-relaxed">
-                  Transparent test pricing, home sample collection across Charkhi Dadri &amp; 40+ villages (07:00 AM–07:00 PM), and reports verified within 12 hours.
+                  Transparent test pricing, home sample collection across Charkhi Dadri &amp; 185+ towns &amp; villages (07:00 AM–07:00 PM), and reports verified within 12 hours.
                 </p>
               </div>
 
@@ -339,7 +328,17 @@ export function Hero() {
                         <div className="p-4 text-center space-y-1">
                           <p className="text-xs font-bold text-slate-700">No direct match for &quot;{searchQuery}&quot;</p>
                           <p className="text-[11px] text-slate-500">
-                            Press Enter to view all results or ask the desk on WhatsApp.
+                            Press Enter to view all results or{' '}
+                            <a
+                              href={whatsappHref(`Hello Sawariya Diagnostic, I searched for "${searchQuery.trim()}" and would like to ask the desk about test availability and price.`)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onMouseDown={(e) => e.preventDefault()}
+                              className="font-bold text-[#04724D] underline hover:text-[#035439]"
+                            >
+                              ask the desk on WhatsApp
+                            </a>
+                            .
                           </p>
                         </div>
                       ) : (
@@ -409,8 +408,8 @@ export function Hero() {
                   )}
                 </form>
 
-                {/* Quick search suggestion pills: touch-friendly horizontal scroll */}
-                <div className="flex items-center gap-1.5 overflow-x-auto pb-1 pt-0.5 w-full max-w-full scrollbar-none text-xs">
+                {/* Quick search suggestion pills: horizontal scroll on mobile, wrapped on desktop */}
+                <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 pt-0.5 w-full max-w-full scrollbar-none text-xs">
                   <span className="font-bold text-slate-500 mr-1 text-[11px] uppercase tracking-wider whitespace-nowrap flex-shrink-0">Ask about:</span>
                   {quickSearchTags.map((tag) => (
                     <button
@@ -478,14 +477,14 @@ export function Hero() {
               </div>
 
               {/* Apple Health Trust Micro-Metrics */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-4 border-t border-black/[0.06] w-full max-w-xl">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-3.5 border-t border-black/[0.06] w-full max-w-xl">
                 <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
                   <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[12px] bg-blue-50 flex items-center justify-center border border-blue-200/80 flex-shrink-0">
                     <Clock className="w-4 h-4 text-blue-700" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate">Reports within 12 hrs</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Routine CBC in 2–4 hrs</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug">Reports within 12 hrs</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">Routine CBC in 2–4 hrs</p>
                   </div>
                 </div>
 
@@ -494,8 +493,8 @@ export function Hero() {
                     <CheckCircle2 className="w-4 h-4 text-emerald-700" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-tight truncate">Loharu Rd Hub</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 truncate">Lab open 24*7</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug">Loharu Rd Hub</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">Lab open 24*7</p>
                   </div>
                 </div>
 
@@ -509,8 +508,8 @@ export function Hero() {
                     <ShieldCheck className="w-4 h-4 text-[#7A4B2A]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 group-hover:text-[#155E9A] text-xs sm:text-sm leading-tight truncate transition-colors">Doorstep Care</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-600 truncate">Dadri, NCR &amp; 185+ towns/villages</p>
+                    <p className="font-bold text-slate-900 group-hover:text-[#155E9A] text-xs sm:text-sm leading-snug transition-colors">Doorstep Care</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-600 leading-snug">Dadri &amp; 185+ places</p>
                   </div>
                 </button>
               </div>
@@ -547,11 +546,7 @@ export function Hero() {
                             <button
                               type="button"
                               onClick={() => {
-                                window.dispatchEvent(
-                                  new CustomEvent('sawariya:search', {
-                                    detail: { query: '', tab: 'panels', panelId: panel.id },
-                                  }),
-                                );
+                                dispatchCatalogSearch({ query: '', tab: 'panels', panelId: panel.id });
                                 scrollToSection('tests');
                               }}
                               className="text-left group cursor-pointer block w-full min-w-0"

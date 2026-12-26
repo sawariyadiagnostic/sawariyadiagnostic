@@ -7,7 +7,8 @@ import { Button } from './ui/button';
 import { TestCard } from './ui/TestCard';
 import { TestDetailModal } from './catalog/TestDetailModal';
 import { medicalTests as publishedTests, type MedicalTest } from '@/data/publishedCatalog';
-import { buildSearchIndex, createSearchEngine } from '@/lib/search-fuse';
+import { buildSearchIndex, createSearchEngine, expandSearchTerms } from '@/lib/search-fuse';
+import { consumePendingCatalogSearch, type CatalogSearchDetail } from '@/lib/catalog-events';
 import { usePagination } from '@/lib/use-pagination';
 import { useRequisition } from './requisition/RequisitionContext';
 import { BatchPaginationBar } from './BatchPaginationBar';
@@ -71,27 +72,20 @@ export function TestCatalog() {
         setActiveCatalogTab('tests');
       }
     };
-    const handleSearch = (event: Event) => {
-      const detail = (event as CustomEvent<{
-        query?: string;
-        tab?: 'panels' | 'tests';
-        panelId?: string;
-        testId?: string;
-        openModal?: boolean;
-      }>).detail;
-
-      if (detail?.query !== undefined) {
+    const applySearchDetail = (detail?: CatalogSearchDetail) => {
+      if (!detail) return;
+      if (detail.query !== undefined) {
         setSearchQuery(detail.query);
         setSelectedPillId('all');
       }
-      if (detail?.tab) setActiveCatalogTab(detail.tab);
+      if (detail.tab) setActiveCatalogTab(detail.tab);
 
-      if (detail?.panelId) {
+      if (detail.panelId) {
         setSelectedPillId('all');
         setTargetPanel({ id: detail.panelId, timestamp: Date.now() });
         const catalog = document.getElementById('tests');
         catalog?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      } else if (detail?.testId) {
+      } else if (detail.testId) {
         if (detail.openModal) {
           const targetTest = tests.find((item) => item.id.toLowerCase() === detail.testId?.toLowerCase());
           if (targetTest) setSelectedTest(targetTest);
@@ -113,7 +107,11 @@ export function TestCatalog() {
         catalog?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     };
+    const handleSearch = (event: Event) => {
+      applySearchDetail((event as CustomEvent<CatalogSearchDetail>).detail);
+    };
     openHashTest();
+    applySearchDetail(consumePendingCatalogSearch());
     window.addEventListener('hashchange', openHashTest);
     window.addEventListener('sawariya:search', handleSearch);
     return () => {
@@ -143,7 +141,8 @@ export function TestCatalog() {
 
   const matchingPanels = useMemo(() => {
     if (deferredSearchQuery.trim()) {
-      return clinicalPanels.filter((panel) => matchesPanelSearch(panel, deferredSearchQuery));
+      const terms = expandSearchTerms(deferredSearchQuery);
+      return clinicalPanels.filter((panel) => terms.some((term) => matchesPanelSearch(panel, term)));
     }
     if (selectedPillId !== 'all') {
       return clinicalPanels.filter((panel) => matchesPanelCategory(panel, activePill.panelCategory));
@@ -202,18 +201,18 @@ export function TestCatalog() {
         </div>
 
         {/* Apple Segmented Switch: Complete Health Panels vs Individual Tests */}
-        <div className="max-w-md mx-auto mb-6 p-1.5 bg-slate-200/75 backdrop-blur-md rounded-[20px] flex items-center gap-1 border border-slate-300/50 shadow-inner">
+        <div className="max-w-lg mx-auto mb-6 p-1.5 bg-slate-200/75 backdrop-blur-md rounded-[20px] flex items-center gap-1 border border-slate-300/50 shadow-inner">
           <button
             type="button"
             aria-label="Complete Health Panels"
             onClick={() => { setActiveCatalogTab('panels'); }}
-            className={`flex-1 py-2.5 px-2 min-[400px]:px-3 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 ${
+            className={`flex-1 py-2.5 px-2.5 sm:px-4 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1.5 min-w-0 ${
               activeCatalogTab === 'panels'
                 ? 'bg-white text-[#102A43] shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-black/[0.04]'
                 : 'text-slate-600 hover:text-slate-900 font-bold'
             }`}
           >
-            <span className="truncate">
+            <span className="sm:whitespace-nowrap">
               📦 <span className="hidden min-[400px]:inline">Complete </span>Health Panels
             </span>
             <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold transition-colors shrink-0 ${
@@ -226,13 +225,13 @@ export function TestCatalog() {
             type="button"
             aria-label="Individual Tests"
             onClick={() => { setActiveCatalogTab('tests'); }}
-            className={`flex-1 py-2.5 px-2 min-[400px]:px-3 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1 sm:gap-1.5 min-w-0 ${
+            className={`flex-1 py-2.5 px-2.5 sm:px-4 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1.5 min-w-0 ${
               activeCatalogTab === 'tests'
                 ? 'bg-white text-[#102A43] shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-black/[0.04]'
                 : 'text-slate-600 hover:text-slate-900 font-bold'
             }`}
           >
-            <span className="truncate">
+            <span className="sm:whitespace-nowrap">
               🔬 <span className="hidden min-[400px]:inline">Individual </span>Tests
             </span>
             <span className={`text-[10.5px] px-1.5 py-0.5 rounded-full font-extrabold transition-colors shrink-0 ${
@@ -263,7 +262,7 @@ export function TestCatalog() {
                 </button>
               )}
             </div>
-            <div className="flex gap-2 overflow-x-auto pb-1.5 pt-0.5 scrollbar-none items-center scroll-smooth overscroll-x-contain">
+            <div className="flex gap-2 overflow-x-auto md:overflow-visible md:flex-wrap md:justify-center pb-1.5 pt-0.5 scrollbar-none items-center scroll-smooth overscroll-x-contain">
               {MASTER_PILLS.map((pill) => {
                 const isActive = selectedPillId === pill.id && !searchQuery.trim();
                 return (
@@ -286,7 +285,7 @@ export function TestCatalog() {
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
                 <span className="font-medium text-[#102A43] truncate text-[11px] sm:text-xs">
-                  Doorstep blood collection active across <strong>40+ villages</strong> in Charkhi Dadri (Badhra, Jhojhu, Bond corridors)
+                  Doorstep blood collection active across <strong>185+ towns &amp; villages</strong> across Dadri, Loharu, Mahendragarh &amp; Narnaul
                 </span>
               </div>
               <a
@@ -367,9 +366,9 @@ export function TestCatalog() {
                   <div className="w-12 h-12 rounded-full bg-blue-50 text-[#155E9A] mx-auto flex items-center justify-center border border-blue-200/80">
                     <Search className="w-5 h-5" />
                   </div>
-                  <div>
-                    <h3 className="text-base font-bold text-[#102A43]">No tests match this search</h3>
-                    <p className="mt-1 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                  <div className="text-center">
+                    <h3 className="text-base font-bold text-[#102A43] text-center">No tests match this search</h3>
+                    <p className="mt-1 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed text-center">
                       Looking for a specific investigation not listed? Send your doctor&apos;s prescription slip on WhatsApp for direct price confirmation and doorstep pickup.
                     </p>
                   </div>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Clock, Plus } from 'lucide-react';
 import { clinicalPanels, matchesPanelCategory, matchesPanelSearch, type ClinicalPanel } from '@/data/clinicalPanelManifest';
+import { expandSearchTerms } from '@/lib/search-fuse';
 import { useRequisition } from '../requisition/RequisitionContext';
 import { formatInr } from '@/lib/utils';
 import { Button } from '../ui/button';
@@ -63,8 +64,11 @@ export function ClinicalPanelSection({
     togglePanel(panel.id);
   };
 
+  const searchTerms = searchQuery.trim() ? expandSearchTerms(searchQuery) : [];
   const filteredPanels = clinicalPanels.filter(
-    (panel) => matchesPanelSearch(panel, searchQuery) && matchesPanelCategory(panel, selectedCategory),
+    (panel) =>
+      (searchTerms.length === 0 || searchTerms.some((term) => matchesPanelSearch(panel, term))) &&
+      matchesPanelCategory(panel, selectedCategory),
   );
 
   return (
