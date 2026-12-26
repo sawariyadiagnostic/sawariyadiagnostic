@@ -247,9 +247,15 @@ export function CoverageChecker({
         >
           <div className="space-y-1.5 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <CheckCircle2 className={`w-4 h-4 shrink-0 ${isDark ? 'text-teal-300' : 'text-[#04724D]'}`} />
+              {matchResult.matched ? (
+                <CheckCircle2 className={`w-4 h-4 shrink-0 ${isDark ? 'text-teal-300' : 'text-[#04724D]'}`} />
+              ) : (
+                <Info className={`w-4 h-4 shrink-0 ${isDark ? 'text-amber-300' : 'text-[#B45309]'}`} />
+              )}
               <span className="font-extrabold text-sm">
-                {matchResult.label} — {matchResult.corridor}
+                {matchResult.matched
+                  ? `${matchResult.label} — ${matchResult.corridor}`
+                  : 'Not listed by name'}
               </span>
               <span
                 className={`text-[10.5px] px-2.5 py-0.5 rounded-full font-bold border ${
@@ -288,7 +294,11 @@ export function CoverageChecker({
               className="ui-button action-button btn-secondary squircle-btn apple-pressable min-h-11 px-4 py-2.5 rounded-[14px] font-bold text-xs inline-flex items-center justify-center gap-2 text-white shrink-0 shadow-sm"
             >
               <MessageCircle className="w-4 h-4 shrink-0" />
-              <span>Request collection in {matchResult.label}</span>
+              <span>
+                {matchResult.matched
+                  ? `Request collection in ${matchResult.label}`
+                  : 'Confirm locality on WhatsApp'}
+              </span>
             </a>
           )}
         </div>
@@ -325,7 +335,7 @@ export function CoverageChecker({
         </div>
         <div className="flex flex-wrap gap-2">
           {MAJOR_CITIES.map((city) => {
-            const isSelected = selectedCity?.id === city.id || (!selectedCity && query.trim().toLowerCase() === city.name.toLowerCase());
+            const isSelected = selectedCity?.id === city.id || matchResult.matchedCity?.id === city.id;
             return (
               <button
                 key={city.id}
@@ -438,54 +448,98 @@ export function CoverageChecker({
         className="space-y-3"
       >
         {filteredLocations.length === 0 ? (
-          <div
-            className={`w-full py-6 px-4 text-center space-y-3 rounded-[16px] border ${
-              isDark ? 'bg-white/[0.03] border-white/10' : 'bg-white border-slate-200'
-            }`}
-          >
-            <p className={`text-xs sm:text-sm font-medium ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
-              &quot;{query}&quot; is not listed under {selectedCorridor === 'all' ? 'the quick directory' : selectedCorridor}. Remember: orders of {formatInr(OUTSTATION_COLLECTION_POLICY.minimumOrderInr)}+ qualify for home collection requests anywhere in Haryana, Delhi &amp; Rajasthan.
-            </p>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              {selectedCorridor !== 'all' && (
-                <button
-                  type="button"
-                  onClick={() => setSelectedCorridor('all')}
-                  className={`min-h-11 min-w-11 px-3.5 py-2 rounded-[12px] text-xs font-bold border transition-colors cursor-pointer ${
-                    isDark
-                      ? 'bg-teal-500/20 text-teal-200 border-teal-500/30 hover:bg-teal-500/30'
-                      : 'bg-blue-50 text-[#155E9A] border-blue-200 hover:bg-blue-100'
-                  }`}
-                >
-                  Search all {CATCHMENT_LOCATIONS.length} locations
-                </button>
-              )}
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className={`min-h-11 min-w-11 px-3.5 py-2 rounded-[12px] text-xs font-bold border transition-colors cursor-pointer ${
-                    isDark
-                      ? 'bg-white/10 text-white border-white/15 hover:bg-white/15'
-                      : 'bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-200'
-                  }`}
-                >
-                  Clear search
-                </button>
-              )}
-              {whatsappUrl && (
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ui-button action-button btn-secondary squircle-btn apple-pressable min-h-11 px-4 py-2 rounded-[12px] text-xs font-bold text-white inline-flex items-center gap-1.5"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>Confirm route on WhatsApp</span>
-                </a>
-              )}
+          matchResult.matched ? (
+            <div
+              className={`w-full py-4 px-4 text-center space-y-2.5 rounded-[16px] border ${
+                isDark ? 'bg-white/[0.03] border-white/10' : 'bg-white border-slate-200'
+              }`}
+            >
+              <p className={`text-xs sm:text-sm font-medium ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+                Showing {matchResult.kind === 'state' ? 'statewide' : 'regional hub'} coverage details for <strong>{matchResult.label}</strong> above.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {selectedCorridor !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCorridor('all')}
+                    className={`min-h-11 min-w-11 px-3.5 py-2 rounded-[12px] text-xs font-bold border transition-colors cursor-pointer ${
+                      isDark
+                        ? 'bg-teal-500/20 text-teal-200 border-teal-500/30 hover:bg-teal-500/30'
+                        : 'bg-blue-50 text-[#155E9A] border-blue-200 hover:bg-blue-100'
+                    }`}
+                  >
+                    Search all {CATCHMENT_LOCATIONS.length} locations
+                  </button>
+                )}
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery('');
+                      setSelectedCity(null);
+                      setSelectedVillage(null);
+                    }}
+                    className={`min-h-11 min-w-11 px-3.5 py-2 rounded-[12px] text-xs font-bold border transition-colors cursor-pointer ${
+                      isDark
+                        ? 'bg-white/10 text-white border-white/15 hover:bg-white/15'
+                        : 'bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-200'
+                    }`}
+                  >
+                    Browse all {CATCHMENT_LOCATIONS.length} towns &amp; villages
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          ) : (
+            <div
+              className={`w-full py-6 px-4 text-center space-y-3 rounded-[16px] border ${
+                isDark ? 'bg-white/[0.03] border-white/10' : 'bg-white border-slate-200'
+              }`}
+            >
+              <p className={`text-xs sm:text-sm font-medium ${isDark ? 'text-slate-200' : 'text-slate-700'}`}>
+                &quot;{query}&quot; is not listed under {selectedCorridor === 'all' ? 'the quick directory' : selectedCorridor}. Remember: orders of {formatInr(OUTSTATION_COLLECTION_POLICY.minimumOrderInr)}+ qualify for home collection requests anywhere in Haryana, Delhi &amp; Rajasthan.
+              </p>
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                {selectedCorridor !== 'all' && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCorridor('all')}
+                    className={`min-h-11 min-w-11 px-3.5 py-2 rounded-[12px] text-xs font-bold border transition-colors cursor-pointer ${
+                      isDark
+                        ? 'bg-teal-500/20 text-teal-200 border-teal-500/30 hover:bg-teal-500/30'
+                        : 'bg-blue-50 text-[#155E9A] border-blue-200 hover:bg-blue-100'
+                    }`}
+                  >
+                    Search all {CATCHMENT_LOCATIONS.length} locations
+                  </button>
+                )}
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    className={`min-h-11 min-w-11 px-3.5 py-2 rounded-[12px] text-xs font-bold border transition-colors cursor-pointer ${
+                      isDark
+                        ? 'bg-white/10 text-white border-white/15 hover:bg-white/15'
+                        : 'bg-slate-100 text-slate-800 border-slate-200 hover:bg-slate-200'
+                    }`}
+                  >
+                    Clear search
+                  </button>
+                )}
+                {whatsappUrl && (
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ui-button action-button btn-secondary squircle-btn apple-pressable min-h-11 px-4 py-2 rounded-[12px] text-xs font-bold text-white inline-flex items-center gap-1.5"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                    <span>Confirm route on WhatsApp</span>
+                  </a>
+                )}
+              </div>
+            </div>
+          )
         ) : (
           <>
             <div className="flex flex-wrap gap-2">

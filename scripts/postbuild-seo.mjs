@@ -72,7 +72,7 @@ function buildStaticSeoHtml() {
       <h1 style="color:#102a43;font-size:2rem;margin-bottom:8px;">Sawariya Diagnostic Lab — Central Pathology &amp; Diagnostic Lab in Charkhi Dadri</h1>
       <p><strong>Physical Address:</strong> ${escapeHtml(CENTRAL_LAB_HUB.address)}</p>
       <p><strong>Phone &amp; WhatsApp Desk:</strong> <a href="tel:+919991941207" style="color:#155e9a;font-weight:bold;">${escapeHtml(CENTRAL_LAB_HUB.phone)}</a> | <strong>Email:</strong> <a href="mailto:${escapeHtml(CENTRAL_LAB_HUB.email)}" style="color:#155e9a;font-weight:bold;">${escapeHtml(CENTRAL_LAB_HUB.email)}</a></p>
-      <p><strong>Operating Hours:</strong> Home collection: ${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)} • ${escapeHtml(CENTRAL_LAB_HUB.labHours)}. ${escapeHtml(CENTRAL_LAB_HUB.reportTurnaround)}.</p>
+      <p><strong>Operating Hours:</strong> Home collection: ${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)} • ${escapeHtml(CENTRAL_LAB_HUB.labHours)}. ${escapeHtml(CENTRAL_LAB_HUB.reportTurnaround)}; routine CBC in 2–4 hours.</p>
       <p><strong>Machine-Readable Catalog &amp; Ordering:</strong> <a href="/llms.txt" style="color:#155e9a;font-weight:bold;">/llms.txt</a> | <a href="/catalog.json" style="color:#155e9a;font-weight:bold;">/catalog.json</a> | <a href="/ai.txt" style="color:#155e9a;font-weight:bold;">/ai.txt</a></p>
     </header>
 

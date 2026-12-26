@@ -18,6 +18,20 @@ test('CoverageCheckerModal resolves Gurgaon, Loharu/Mahendragarh/Narnaul corrido
   const matchBanner = dialog.locator('[data-coverage-match-banner="true"]');
   await expect(matchBanner).toContainText('Gurugram');
   await expect(matchBanner).toContainText('1,000');
+  await expect(dialog).not.toContainText('is not listed under the quick directory');
+
+  await searchInput.fill('Delhi');
+  await expect(matchBanner).toContainText('Delhi');
+  await expect(dialog).not.toContainText('is not listed under the quick directory');
+
+  await searchInput.fill('Rajasthan');
+  await expect(matchBanner).toContainText('Rajasthan');
+  await expect(dialog).not.toContainText('is not listed under the quick directory');
+
+  await searchInput.fill('xyz');
+  await expect(matchBanner).toContainText('Not listed by name');
+  await expect(matchBanner).toContainText('Haryana, Delhi & Rajasthan');
+  await expect(matchBanner).not.toContainText('xyz — Haryana, Delhi & Rajasthan Extended Request');
 
   await searchInput.fill('Satnali');
   await expect(matchBanner).toContainText('Satnali');
@@ -65,6 +79,7 @@ test('RequisitionDrawer exposes ₹1,000+ outstation status attributes cleanly',
   await expect(drawer).toHaveAttribute('data-requisition-subtotal-inr', '450');
   await expect(drawer).toHaveAttribute('data-outstation-eligible', 'false');
   await expect(drawer).toContainText('Add ₹550 more for ₹1,000+ Haryana, Delhi & Rajasthan home collection');
+  await expect(drawer.getByRole('button', { name: /Add more tests to reach ₹1,000/i })).toBeVisible();
 
   await drawer.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Add Thyroid Profile to request' }).click();
@@ -103,4 +118,57 @@ test('serves machine-readable /catalog.json, /llms.txt, and /ai.txt in staged ar
   const aiRes = await request.get('/ai.txt');
   expect(aiRes.status()).toBe(200);
   expect(await aiRes.text()).toContain('https://sawariyadiagnostics.com/llms.txt');
+});
+
+test('verifies Hero search fallback, Cal.com stacking/errors, Google Maps URL, and TestCard removal', async ({ page }) => {
+  test.setTimeout(90_000);
+  const pageErrors: string[] = [];
+  const deniedErrors: string[] = [];
+  page.on('pageerror', (err) => pageErrors.push(err.message));
+  page.on('console', (msg) => {
+    if (msg.text().includes('PLACES_GET_PLACE: PERMISSION_DENIED')) {
+      deniedErrors.push(msg.text());
+    }
+  });
+
+  await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+
+  // 1. Hero 0-match dropdown has clickable WhatsApp link
+  const heroInput = page.getByPlaceholder('Ask about an individual test…');
+  await heroInput.fill('zzzz-unknown-test');
+  const waLink = page.getByRole('listbox', { name: 'Semantic search suggestions' }).getByRole('link', { name: /ask the desk on WhatsApp/i });
+  await expect(waLink).toBeVisible();
+  await expect(waLink).toHaveAttribute('href', /^https:\/\/wa\.me\/919991941207\?text=/);
+
+  // 2. Pressing Enter on Hindi query "बुखार" shows results in #tests
+  await heroInput.fill('बुखार');
+  await heroInput.press('Enter');
+  const catalog = page.locator('#tests');
+  await expect(catalog.getByRole('status').filter({ hasText: 'tests matching' })).not.toContainText('0 tests matching');
+
+  // 3. TestCard shows Remove button when selected and removes item on click
+  await catalog.getByRole('button', { name: 'Clear', exact: true }).click();
+  const firstCard = catalog.locator('.fluid-grid-cards-sm > div').first();
+  await expect(firstCard).toBeVisible();
+  const firstTestName = await firstCard.locator('h3').innerText();
+  await firstCard.getByRole('button', { name: /Add to request/i }).click();
+  const removeBtn = firstCard.getByRole('button', { name: `Remove ${firstTestName} from request` });
+  await expect(removeBtn).toBeVisible();
+  await removeBtn.click();
+  await expect(firstCard.getByRole('button', { name: /Add to request/i })).toBeVisible();
+
+  // 4. Google Maps embed uses clean coordinates URL and avoids PERMISSION_DENIED
+  const contactSection = page.locator('#contact');
+  await contactSection.scrollIntoViewIfNeeded();
+  const mapFrame = contactSection.locator('iframe[title="Sawariya Diagnostic Lab Google Maps Location"]');
+  await expect(mapFrame).toHaveAttribute('src', 'https://maps.google.com/maps?q=28.594492,76.260972&z=16&output=embed');
+
+  // 5. HomeCollection calendar opens cleanly without Unhandled Action errors and stays below Dialog
+  const homeSection = page.locator('#home-collection');
+  await homeSection.scrollIntoViewIfNeeded();
+  await homeSection.getByRole('button', { name: /Open appointment calendar/i }).click();
+  await expect(homeSection.locator('iframe[src*="cal.com"]').first()).toBeVisible({ timeout: 20_000 });
+  await page.waitForTimeout(1500);
+  expect(pageErrors.filter((e) => e.includes('Unhandled Action'))).toEqual([]);
+  expect(deniedErrors).toEqual([]);
 });

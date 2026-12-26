@@ -467,6 +467,7 @@ export interface CoverageCheckResult {
   query: string;
   matched: boolean;
   kind: 'none' | 'hub' | 'city' | 'village' | 'state' | 'unlisted';
+  type: 'none' | 'hub' | 'city' | 'village' | 'state' | 'unlisted';
   label: string;
   corridor: string;
   state: 'Haryana' | 'Delhi' | 'Rajasthan' | 'Outstation';
@@ -536,6 +537,7 @@ export function checkCoverageMatch(query: string, subtotalInr?: number): Coverag
       query: trimmed,
       matched: false,
       kind: 'none',
+      type: 'none',
       label: CENTRAL_LAB_HUB.locality,
       corridor: 'Charkhi Dadri Central 24*7 Hub',
       state: 'Haryana',
@@ -566,12 +568,14 @@ export function checkCoverageMatch(query: string, subtotalInr?: number): Coverag
   const cityPartial =
     cityNameExact ??
     (exactLocation ? undefined : citySynonymExact) ??
-    MAJOR_CITIES.find(
-      (city) =>
-        normalizeQuery(city.name).includes(normalized) ||
-        normalized.includes(normalizeQuery(city.name)) ||
-        city.synonyms.some((syn) => normalizeQuery(syn).includes(normalized) || normalized.includes(normalizeQuery(syn))),
-    );
+    (normalized.length >= 3
+      ? MAJOR_CITIES.find(
+          (city) =>
+            normalizeQuery(city.name).includes(normalized) ||
+            normalized.includes(normalizeQuery(city.name)) ||
+            city.synonyms.some((syn) => normalizeQuery(syn).includes(normalized) || normalized.includes(normalizeQuery(syn))),
+        )
+      : undefined);
 
   const cityExact = cityNameExact ?? (exactLocation ? undefined : citySynonymExact);
   const primaryLocation = exactLocation ?? (cityExact ? undefined : matchingLocations[0]);
@@ -594,6 +598,7 @@ export function checkCoverageMatch(query: string, subtotalInr?: number): Coverag
       query: trimmed,
       matched: true,
       kind: isHub ? 'hub' : 'city',
+      type: isHub ? 'hub' : 'city',
       label: city.name,
       corridor: city.corridor,
       state: city.state,
@@ -629,6 +634,7 @@ export function checkCoverageMatch(query: string, subtotalInr?: number): Coverag
       query: trimmed,
       matched: true,
       kind: 'village',
+      type: 'village',
       label: primaryLocation.name,
       corridor: primaryLocation.corridor,
       state: primaryLocation.state,
@@ -647,7 +653,9 @@ export function checkCoverageMatch(query: string, subtotalInr?: number): Coverag
   // 3. Check state / region level match (Haryana, Delhi, Rajasthan)
   const matchedState =
     STATE_SYNONYMS[normalized] ??
-    OUTSTATION_COLLECTION_POLICY.states.find((state) => normalizeQuery(state).includes(normalized));
+    (normalized.length >= 3
+      ? OUTSTATION_COLLECTION_POLICY.states.find((state) => normalizeQuery(state).includes(normalized))
+      : undefined);
 
   if (matchedState) {
     const minOrderInr = OUTSTATION_COLLECTION_POLICY.minimumOrderInr;
@@ -663,6 +671,7 @@ export function checkCoverageMatch(query: string, subtotalInr?: number): Coverag
       query: trimmed,
       matched: true,
       kind: 'state',
+      type: 'state',
       label: matchedState,
       corridor: `${matchedState} Extended Service Area`,
       state: matchedState,
@@ -685,8 +694,9 @@ export function checkCoverageMatch(query: string, subtotalInr?: number): Coverag
     query: trimmed,
     matched: false,
     kind: 'unlisted',
-    label: trimmed,
-    corridor: 'Haryana, Delhi & Rajasthan Extended Request',
+    type: 'unlisted',
+    label: 'Not listed by name',
+    corridor: 'Route confirmation required',
     state: 'Outstation',
     routeWindow: `${CENTRAL_LAB_HUB.homeCollectionHours} (Route confirmation required)`,
     minOrderInr,
@@ -694,7 +704,8 @@ export function checkCoverageMatch(query: string, subtotalInr?: number): Coverag
     remainingInr,
     isOutstation: true,
     branchNotice: null,
-    guidance: `"${trimmed}" is not in our pre-listed town/village directory, but if your address is in Haryana, Delhi, or Rajasthan, orders of ₹1,000 or more qualify for home collection requests subject to slot and route confirmation with the lab desk.`,
+    guidance:
+      'Not listed by name — available across Haryana, Delhi & Rajasthan on ₹1,000+ orders; confirm your locality on WhatsApp.',
     matchedLocations: [],
     whatsappMessage: `Hello ${CENTRAL_LAB_HUB.name}, I would like to check if home sample collection is available in ${trimmed}.`,
   };

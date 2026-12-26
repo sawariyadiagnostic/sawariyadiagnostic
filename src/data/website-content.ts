@@ -1,5 +1,5 @@
 
-import { siteConfig } from '@/config/site';
+import { siteConfig } from '../config/site';
 import { 
   CalendarCheck, 
   Home, 
@@ -132,7 +132,7 @@ export const footer = {
     whatsapp: siteConfig.contact.whatsapp,
     email: siteConfig.contact.email,
     mapsLink: siteConfig.location.mapsUrl,
-    mapsEmbedUrl: "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1800.0!2d76.2611935!3d28.5944198!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39128f006f7356b7%3A0x7cfffa574a7089ec!2sSAWARIYA%20DIAGNOSTIC%20LAB!5e0!3m2!1sen!2sin!4v1786996989470!5m2!1sen!2sin"
+    mapsEmbedUrl: "https://maps.google.com/maps?q=28.594492,76.260972&z=16&output=embed"
   }
 };
 
@@ -140,11 +140,11 @@ export const services = {
   list: [
     {
       title: 'Clinical Pathology',
-      description: 'Blood, fluid & cytology examination with documented laboratory protocols.',
+      description: 'Blood group typing, bleeding & clotting, pancreatic enzymes & celiac screening with documented protocols.',
       icon: Microscope,
-      methodBadge: 'Microscopy & Cytology',
-      searchQuery: 'Urine',
-      biomarkers: ['Urine Routine', 'Fluid Cytology', 'Stool Analysis', 'Semen Examination'],
+      methodBadge: 'Microscopy & Enzymes',
+      searchQuery: 'Blood Group',
+      biomarkers: ['Blood Group & Rh', 'Bleeding & Clotting', 'Serum Amylase', 'Celiac (tTG-IgA)'],
       spineClass: 'spine-biochem',
       theme: {
         badge: 'bg-teal-50 text-[#074F49] border-teal-200/80',
@@ -169,12 +169,12 @@ export const services = {
       }
     },
     {
-      title: 'Microbiology & Cultures',
-      description: 'Culture, antibiotic sensitivity, fungal stains & infectious disease testing.',
+      title: 'Microbiology & Fever Workup',
+      description: 'Malaria antigen, Widal typhoid agglutination, Dengue serology & infection white-cell screening.',
       icon: Dna,
-      methodBadge: 'Culture & Sensitivity',
-      searchQuery: 'Culture',
-      biomarkers: ['Urine Culture', 'Blood Culture', 'Fungal Stain', 'Antibiotic Panel'],
+      methodBadge: 'Antigen & Agglutination',
+      searchQuery: 'Fever',
+      biomarkers: ['Malaria Antigen', 'Widal Typhoid', 'Dengue IgM', 'TLC / WBC'],
       spineClass: 'spine-micro',
       theme: {
         badge: 'bg-emerald-50 text-[#064E3B] border-emerald-200/80',
@@ -189,7 +189,7 @@ export const services = {
       icon: FileCheck,
       methodBadge: '5-Part Differential',
       searchQuery: 'CBC',
-      biomarkers: ['CBC', 'ESR', 'PT-INR', 'Platelet Count'],
+      biomarkers: ['CBC', 'ESR', 'PT / INR', 'Platelet Count'],
       spineClass: 'spine-hematology',
       theme: {
         badge: 'bg-rose-50 text-[#991B1B] border-rose-200/80',
@@ -204,7 +204,7 @@ export const services = {
       icon: Stethoscope,
       methodBadge: 'CLIA Immunoassay',
       searchQuery: 'Thyroid',
-      biomarkers: ['Thyroid TSH', 'FT3 & FT4', 'Vitamin D', 'Vitamin B12'],
+      biomarkers: ['Thyroid TSH', 'Free T3 & T4', 'Vitamin D', 'Vitamin B12'],
       spineClass: 'spine-clia',
       theme: {
         badge: 'bg-cyan-50 text-[#0C4A6E] border-cyan-200/80',
@@ -230,11 +230,11 @@ export const services = {
     },
     {
       title: 'Immunology & Serology',
-      description: 'Viral markers (HBsAg, HCV, HIV), Dengue NS1, Widal & autoimmune screening. Regulated infectious disease reports require direct clinical verification and counseling.',
+      description: 'Dengue NS1, Quantitative RA Factor, CRP inflammation, Total IgE allergy & Celiac antibody testing.',
       icon: Shield,
       methodBadge: 'Rapid Serology',
       searchQuery: 'Serology',
-      biomarkers: ['Dengue NS1', 'Typhoid Widal', 'HBsAg', 'HIV Rapid'],
+      biomarkers: ['Dengue NS1', 'RA Factor', 'Total IgE', 'Celiac tTG-IgA'],
       spineClass: 'spine-hematology',
       theme: {
         badge: 'bg-rose-50 text-[#991B1B] border-rose-200/80',
@@ -249,7 +249,7 @@ export const services = {
       icon: Sparkles,
       methodBadge: 'Same-Day Digital Report',
       searchQuery: 'Sugar',
-      biomarkers: ['HbA1c Sugar', 'Fasting Blood Sugar', 'Postprandial (PP)', 'Urine Microalbumin'],
+      biomarkers: ['HbA1c', 'Fasting Blood Sugar', 'Postprandial (PP)', 'Random Blood Sugar'],
       spineClass: 'spine-biochem',
       theme: {
         badge: 'bg-teal-50 text-[#074F49] border-teal-200/80',
