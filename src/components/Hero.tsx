@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useDeferredValue } from 'react';
 import { Search, CheckCircle2, Clock, ArrowRight, ShieldCheck, Camera, Layers, TestTube, Sparkles, ChevronRight, X, Plus, Check, MapPin } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -10,7 +10,7 @@ import { ReportDownloadModal } from './ui/ReportDownloadModal';
 import { Logo } from './ui/Logo';
 import { whatsappHref } from '@/config/site';
 import { dispatchCatalogSearch } from '@/lib/catalog-events';
-import { clinicalPanels } from '@/data/clinicalPanelManifest';
+import { clinicalPanels, panelsById } from '@/data/clinicalPanelManifest';
 import { useRequisition } from './requisition/RequisitionContext';
 import type { SemanticSearchResult } from '@/lib/search-fuse';
 import { formatInr } from '@/lib/utils';
@@ -23,6 +23,7 @@ export function Hero() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const deferredSearchQuery = useDeferredValue(searchQuery);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [semanticResults, setSemanticResults] = useState<SemanticSearchResult[]>([]);
   const searchContainerRef = useRef<HTMLDivElement>(null);
@@ -48,7 +49,7 @@ export function Hero() {
 
   // Compute live semantic suggestions dynamically on demand
   useEffect(() => {
-    const trimmed = searchQuery.trim();
+    const trimmed = deferredSearchQuery.trim();
     if (!trimmed) {
       setSemanticResults([]);
       return;
@@ -62,9 +63,10 @@ export function Hero() {
     return () => {
       cancelled = true;
     };
-  }, [searchQuery]);
+  }, [deferredSearchQuery]);
 
   const showSuggestions = isSearchFocused && searchQuery.trim().length >= 1;
+  const isSearchPending = deferredSearchQuery.trim() !== searchQuery.trim();
 
   // Close suggestions when clicking outside or pressing Escape
   useEffect(() => {
@@ -199,7 +201,7 @@ export function Hero() {
   const whatsappPrescriptionUrl = whatsappHref("Hello Sawariya Diagnostic, I would like to share a photo of my doctor's prescription slip to ask about test pricing and home collection.");
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-[var(--surface-canvas)]">
+    <div className="relative min-h-screen min-h-[100dvh] w-full overflow-hidden bg-[var(--surface-canvas)]">
       {/* Liquid Organic Mesh Gradient Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 mix-blend-multiply">
         <div className="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] bg-[#155E9A]/5 blur-[100px] mix-blend-multiply" />
@@ -326,20 +328,26 @@ export function Hero() {
 
                       {semanticResults.length === 0 ? (
                         <div className="p-4 text-center space-y-1">
-                          <p className="text-xs font-bold text-slate-700">No direct match for &quot;{searchQuery}&quot;</p>
-                          <p className="text-[11px] text-slate-500">
-                            Press Enter to view all results or{' '}
-                            <a
-                              href={whatsappHref(`Hello Sawariya Diagnostic, I searched for "${searchQuery.trim()}" and would like to ask the desk about test availability and price.`)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onMouseDown={(e) => e.preventDefault()}
-                              className="font-bold text-[#04724D] underline hover:text-[#035439]"
-                            >
-                              ask the desk on WhatsApp
-                            </a>
-                            .
-                          </p>
+                          {isSearchPending ? (
+                            <p className="text-xs font-medium text-slate-500">Searching lab catalog…</p>
+                          ) : (
+                            <>
+                              <p className="text-xs font-bold text-slate-700">No direct match for &quot;{searchQuery}&quot;</p>
+                              <p className="text-[11px] text-slate-500">
+                                Press Enter to view all results or{' '}
+                                <a
+                                  href={whatsappHref(`Hello Sawariya Diagnostic, I searched for "${searchQuery.trim()}" and would like to ask the desk about test availability and price.`)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onMouseDown={(e) => e.preventDefault()}
+                                  className="font-bold text-[#04724D] underline hover:text-[#035439]"
+                                >
+                                  ask the desk on WhatsApp
+                                </a>
+                                .
+                              </p>
+                            </>
+                          )}
                         </div>
                       ) : (
                         semanticResults.map((item) => {
@@ -534,7 +542,7 @@ export function Hero() {
 
                   <div className="space-y-2">
                     {HERO_FEATURED_PANEL_IDS.map((panelId) => {
-                      const panel = clinicalPanels.find((item) => item.id === panelId);
+                      const panel = panelsById.get(panelId);
                       if (!panel) return null;
                       const added = isPanelSelected(panel.id);
                       return (

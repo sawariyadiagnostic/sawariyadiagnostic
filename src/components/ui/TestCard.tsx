@@ -2,7 +2,7 @@ import { memo, useState } from 'react';
 import { Check, ClipboardList, Home, Layers, Clock, Trash2 } from 'lucide-react';
 import { Button } from './button';
 import type { MedicalTest } from '@/data/publishedCatalog';
-import { clinicalPanels } from '@/data/clinicalPanelManifest';
+import { getPanelsForTest } from '@/data/clinicalPanelManifest';
 import { useRequisition } from '../requisition/RequisitionContext';
 import { TestDetailModal } from '../catalog/TestDetailModal';
 import { formatInr } from '@/lib/utils';
@@ -90,7 +90,7 @@ export const TestCard = memo(function TestCard({ test, isSelected, onToggleReque
 
   const dept = getDepartmentInfo(test.category, test.name);
   const vac = getVacutainerDot(test.category, test.name);
-  const parentPanel = clinicalPanels.find((panel) => panel.constituentTestIds.some((id) => id.toLowerCase() === test.id.toLowerCase()));
+  const parentPanel = getPanelsForTest(test.id)[0];
 
   return (
     <>

@@ -617,15 +617,29 @@ export const clinicalPanels: ClinicalPanel[] = [
   }
 ];
 
+export const panelsById = new Map<string, ClinicalPanel>(
+  clinicalPanels.map((panel) => [panel.id, panel]),
+);
+
+export const panelsByTestId = new Map<string, ClinicalPanel[]>();
+for (const panel of clinicalPanels) {
+  for (const testId of panel.constituentTestIds) {
+    const key = testId.toLowerCase();
+    const existing = panelsByTestId.get(key);
+    if (existing) {
+      if (!existing.includes(panel)) existing.push(panel);
+    } else {
+      panelsByTestId.set(key, [panel]);
+    }
+  }
+}
+
 export function getPanelsForTest(testId: string): ClinicalPanel[] {
-  const normalized = testId.toLowerCase();
-  return clinicalPanels.filter((panel) =>
-    panel.constituentTestIds.some((id) => id.toLowerCase() === normalized)
-  );
+  return panelsByTestId.get(testId.toLowerCase()) ?? [];
 }
 
 export function getConstituentTestsForPanel(panelId: string, allTests: { id: string }[]): { id: string }[] {
-  const panel = clinicalPanels.find((p) => p.id === panelId);
+  const panel = panelsById.get(panelId);
   if (!panel) return [];
   const constituentSet = new Set(panel.constituentTestIds.map((id) => id.toLowerCase()));
   return allTests.filter((test) => constituentSet.has(test.id.toLowerCase()));

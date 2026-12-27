@@ -1117,4 +1117,8 @@ export const medicalTests: MedicalTest[] = [
   },
 ];
 
+export const testsById = new Map<string, MedicalTest>(
+  medicalTests.map((test) => [test.id.toLowerCase(), test]),
+);
+
 export { medicalTests as publishedTests };

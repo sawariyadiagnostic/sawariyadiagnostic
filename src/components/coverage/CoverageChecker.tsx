@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
 import {
   Building2,
   CheckCircle2,
@@ -33,6 +33,7 @@ export interface CoverageCheckerProps {
 }
 
 const INITIAL_VISIBLE_VILLAGES = 18;
+const VISIBLE_VILLAGES_STEP = 36;
 
 export function CoverageChecker({
   variant = 'dark',
@@ -42,10 +43,11 @@ export function CoverageChecker({
   const isDark = variant === 'dark';
   const { selectedPanels, selectedTests } = useRequisition();
   const [query, setQuery] = useState(initialQuery);
+  const deferredQuery = useDeferredValue(query);
   const [selectedCorridor, setSelectedCorridor] = useState<'all' | CorridorId>('all');
   const [selectedVillage, setSelectedVillage] = useState<CatchmentLocation | null>(null);
   const [selectedCity, setSelectedCity] = useState<CoverageCity | null>(null);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_VILLAGES);
 
   const subtotalInr = useMemo(
     () =>
@@ -57,11 +59,11 @@ export function CoverageChecker({
   const hasSelection = selectedPanels.length + selectedTests.length > 0;
 
   const activeQuery = useMemo(() => {
-    if (query.trim()) return query;
+    if (deferredQuery.trim()) return deferredQuery;
     if (selectedVillage) return selectedVillage.name;
     if (selectedCity) return selectedCity.name;
     return '';
-  }, [query, selectedVillage, selectedCity]);
+  }, [deferredQuery, selectedVillage, selectedCity]);
 
   const matchResult = useMemo(
     () => checkCoverageMatch(activeQuery, hasSelection ? subtotalInr : undefined),
@@ -77,7 +79,7 @@ export function CoverageChecker({
   }, []);
 
   const filteredLocations = useMemo(() => {
-    const normalized = query.trim().toLowerCase();
+    const normalized = deferredQuery.trim().toLowerCase();
     return CATCHMENT_LOCATIONS.filter((loc) => {
       const matchesCorridor = selectedCorridor === 'all' || loc.corridor === selectedCorridor;
       const matchesQuery =
@@ -86,12 +88,12 @@ export function CoverageChecker({
         loc.corridor.toLowerCase().includes(normalized);
       return matchesCorridor && matchesQuery;
     });
-  }, [selectedCorridor, query]);
+  }, [selectedCorridor, deferredQuery]);
 
-  const visibleLocations = useMemo(() => {
-    if (query.trim() || isExpanded) return filteredLocations;
-    return filteredLocations.slice(0, INITIAL_VISIBLE_VILLAGES);
-  }, [filteredLocations, query, isExpanded]);
+  const visibleLocations = useMemo(
+    () => filteredLocations.slice(0, visibleCount),
+    [filteredLocations, visibleCount],
+  );
 
   const showBranchNotice =
     Boolean(matchResult.branchNotice) ||
@@ -162,6 +164,7 @@ export function CoverageChecker({
               setQuery(e.target.value);
               setSelectedVillage(null);
               setSelectedCity(null);
+              setVisibleCount(INITIAL_VISIBLE_VILLAGES);
             }}
             placeholder="Check city, village, or state (e.g. Gurugram, Narnaul, Bahal)…"
             aria-label="Search city, village, or state for home sample collection"
@@ -175,6 +178,7 @@ export function CoverageChecker({
                 setQuery('');
                 setSelectedVillage(null);
                 setSelectedCity(null);
+                setVisibleCount(INITIAL_VISIBLE_VILLAGES);
               }}
               aria-label="Clear coverage search"
               className={surface.clearBtn}
@@ -401,12 +405,12 @@ export function CoverageChecker({
               id={`coverage-tab-${tab.id.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase()}`}
               onClick={(e) => {
                 setSelectedCorridor(tab.id);
-                setIsExpanded(false);
+                setVisibleCount(INITIAL_VISIBLE_VILLAGES);
                 if (selectedVillage && tab.id !== 'all' && selectedVillage.corridor !== tab.id) {
                   setSelectedVillage(null);
                 }
                 (e.currentTarget as HTMLElement).scrollIntoView({
-                  behavior: 'smooth',
+                  behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
                   inline: 'nearest',
                   block: 'nearest',
                 });
@@ -587,24 +591,40 @@ export function CoverageChecker({
               })}
             </div>
 
-            {filteredLocations.length > INITIAL_VISIBLE_VILLAGES && !query.trim() && (
+            {filteredLocations.length > INITIAL_VISIBLE_VILLAGES && (
               <div className="pt-1 flex items-center justify-between gap-2 flex-wrap">
-                <button
-                  type="button"
-                  onClick={() => setIsExpanded(!isExpanded)}
-                  className={`min-h-11 min-w-11 px-4 py-2 rounded-[12px] text-xs font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-[0.96] ${
-                    isDark
-                      ? 'bg-white/10 hover:bg-white/15 text-teal-300 border-teal-500/30'
-                      : 'bg-white hover:bg-blue-50 text-[#155E9A] border-blue-200'
-                  }`}
-                >
-                  <span>
-                    {isExpanded
-                      ? 'Show fewer locations'
-                      : `Show all ${filteredLocations.length} towns & villages in ${selectedCorridor === 'all' ? 'all corridors' : selectedCorridor} (+${filteredLocations.length - INITIAL_VISIBLE_VILLAGES} more)`}
-                  </span>
-                  <span>{isExpanded ? '▴' : '▾'}</span>
-                </button>
+                <div className="flex items-center gap-2 flex-wrap">
+                  {visibleLocations.length < filteredLocations.length && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount((prev) => Math.min(filteredLocations.length, prev + VISIBLE_VILLAGES_STEP))}
+                      className={`min-h-11 min-w-11 px-4 py-2 rounded-[12px] text-xs font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-[0.96] ${
+                        isDark
+                          ? 'bg-white/10 hover:bg-white/15 text-teal-300 border-teal-500/30'
+                          : 'bg-white hover:bg-blue-50 text-[#155E9A] border-blue-200'
+                      }`}
+                    >
+                      <span>
+                        Show {Math.min(VISIBLE_VILLAGES_STEP, filteredLocations.length - visibleLocations.length)} more ({filteredLocations.length - visibleLocations.length} remaining)
+                      </span>
+                      <span>▾</span>
+                    </button>
+                  )}
+                  {visibleCount > INITIAL_VISIBLE_VILLAGES && (
+                    <button
+                      type="button"
+                      onClick={() => setVisibleCount(INITIAL_VISIBLE_VILLAGES)}
+                      className={`min-h-11 min-w-11 px-4 py-2 rounded-[12px] text-xs font-bold border transition-all cursor-pointer inline-flex items-center gap-1.5 active:scale-[0.96] ${
+                        isDark
+                          ? 'bg-white/5 hover:bg-white/10 text-slate-200 border-white/15'
+                          : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200'
+                      }`}
+                    >
+                      <span>Show fewer locations</span>
+                      <span>▴</span>
+                    </button>
+                  )}
+                </div>
 
                 <span className={`text-[11px] inline-flex items-center gap-1 ${isDark ? 'text-slate-300' : 'text-slate-600'}`}>
                   <Info className="w-3.5 h-3.5 shrink-0" />

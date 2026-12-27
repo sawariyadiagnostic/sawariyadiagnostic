@@ -1,5 +1,5 @@
 import Fuse from 'fuse.js';
-import { medicalTests, type MedicalTest } from '../data/publishedCatalog';
+import { medicalTests, testsById, type MedicalTest } from '../data/publishedCatalog';
 import { clinicalPanels, getPanelsForTest } from '../data/clinicalPanelManifest';
 
 export interface SearchableItem {
@@ -144,6 +144,21 @@ export const UPDATED_SYMPTOM_MAP: Record<string, string[]> = {
   thakka: ['web-009', 'web-010', 'web-011'],
 };
 
+const symptomIdsByTestId = new Map<string, string[]>();
+for (const [symptom, ids] of Object.entries(UPDATED_SYMPTOM_MAP)) {
+  for (const id of ids) {
+    const key = id.toLowerCase();
+    const existing = symptomIdsByTestId.get(key);
+    if (existing) {
+      if (!existing.includes(symptom)) existing.push(symptom);
+    } else {
+      symptomIdsByTestId.set(key, [symptom]);
+    }
+  }
+}
+
+const SYMPTOM_KEYS = Object.keys(UPDATED_SYMPTOM_MAP);
+
 export function buildSearchIndex(tests: MedicalTest[]): SearchableItem[] {
   return tests.map((test) => {
     const parentPanels = getPanelsForTest(test.id);
@@ -153,14 +168,13 @@ export function buildSearchIndex(tests: MedicalTest[]): SearchableItem[] {
     const testLowerId = test.id.toLowerCase();
     const testLowerName = test.name.toLowerCase();
     const testLowerDesc = test.description.toLowerCase();
-
-    const symptoms = Object.entries(UPDATED_SYMPTOM_MAP)
-      .filter(([symptom, ids]) =>
-        ids.some((id) => id.toLowerCase() === testLowerId) ||
-        testLowerDesc.includes(symptom) ||
-        testLowerName.includes(symptom)
-      )
-      .map(([symptom]) => symptom);
+    const mappedSymptoms = new Set(symptomIdsByTestId.get(testLowerId) ?? []);
+    for (const symptom of SYMPTOM_KEYS) {
+      if (!mappedSymptoms.has(symptom) && (testLowerDesc.includes(symptom) || testLowerName.includes(symptom))) {
+        mappedSymptoms.add(symptom);
+      }
+    }
+    const symptoms = Array.from(mappedSymptoms);
 
     return {
       id: test.id,
@@ -506,9 +520,8 @@ export function detectBestCatalogTab(query: string): 'panels' | 'tests' {
   }
 
   // If query directly matches an individual test name, route to tests
-  const testMatch = medicalTests.some(
-    (t) => t.name.toLowerCase().includes(q) || t.id.toLowerCase() === q
-  );
+  const testMatch =
+    testsById.has(q) || medicalTests.some((t) => t.name.toLowerCase().includes(q));
   if (testMatch) {
     return 'tests';
   }
@@ -524,7 +537,14 @@ export function detectBestCatalogTab(query: string): 'panels' | 'tests' {
   return panelMatches ? 'panels' : 'tests';
 }
 
-const defaultSearchEngine = createSearchEngine(buildSearchIndex(medicalTests));
+let defaultSearchEngine: ReturnType<typeof createSearchEngine> | null = null;
+
+function getDefaultSearchEngine() {
+  if (!defaultSearchEngine) {
+    defaultSearchEngine = createSearchEngine(buildSearchIndex(medicalTests));
+  }
+  return defaultSearchEngine;
+}
 
 export function searchSemanticCatalog(query: string, limit = 6): SemanticSearchResult[] {
   const rawQ = query.slice(0, 120).toLowerCase().trim();
@@ -580,8 +600,8 @@ export function searchSemanticCatalog(query: string, limit = 6): SemanticSearchR
     }
   }
 
-  // 2. Search Individual Tests using cached Fuse engine
-  const searchEngine = defaultSearchEngine;
+  // 2. Search Individual Tests using lazily initialized Fuse engine
+  const searchEngine = getDefaultSearchEngine();
 
   // Search each expanded term
   for (const term of termsToSearch) {
@@ -589,7 +609,7 @@ export function searchSemanticCatalog(query: string, limit = 6): SemanticSearchR
     for (const item of testMatches) {
       if (!seenIds.has(item.id)) {
         seenIds.add(item.id);
-        const test = medicalTests.find((t) => t.id === item.id);
+        const test = testsById.get(item.id.toLowerCase());
         results.push({
           type: 'test',
           id: item.id,

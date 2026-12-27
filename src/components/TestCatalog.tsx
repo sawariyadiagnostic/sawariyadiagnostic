@@ -6,7 +6,7 @@ import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { TestCard } from './ui/TestCard';
 import { TestDetailModal } from './catalog/TestDetailModal';
-import { medicalTests as publishedTests, type MedicalTest } from '@/data/publishedCatalog';
+import { medicalTests as publishedTests, testsById, type MedicalTest } from '@/data/publishedCatalog';
 import { buildSearchIndex, createSearchEngine, expandSearchTerms } from '@/lib/search-fuse';
 import { consumePendingCatalogSearch, type CatalogSearchDetail } from '@/lib/catalog-events';
 import { usePagination } from '@/lib/use-pagination';
@@ -18,6 +18,11 @@ import { whatsappHref } from '@/config/site';
 import { formatInr } from '@/lib/utils';
 
 const TESTS_PER_PAGE = 12;
+
+const getScrollBehavior = (): ScrollBehavior =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth';
 
 interface MasterPill {
   id: string;
@@ -62,11 +67,12 @@ export function TestCatalog() {
   const [targetPanel, setTargetPanel] = useState<{ id: string; timestamp: number } | null>(null);
   const clearTargetPanel = useCallback(() => setTargetPanel(null), []);
   const testsTrackRef = useRef<HTMLDivElement>(null);
+  const resetPageRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const openHashTest = () => {
       const match = window.location.hash.match(/^#\/test\/([^/]+)$/);
-      const test = match && tests.find((item) => item.id.toLowerCase() === match[1].toLowerCase());
+      const test = match && testsById.get(match[1].toLowerCase());
       if (test) {
         setSelectedTest(test);
         setActiveCatalogTab('tests');
@@ -74,37 +80,39 @@ export function TestCatalog() {
     };
     const applySearchDetail = (detail?: CatalogSearchDetail) => {
       if (!detail) return;
+      const behavior = getScrollBehavior();
       if (detail.query !== undefined) {
         setSearchQuery(detail.query);
         setSelectedPillId('all');
       }
+      resetPageRef.current();
       if (detail.tab) setActiveCatalogTab(detail.tab);
 
       if (detail.panelId) {
         setSelectedPillId('all');
         setTargetPanel({ id: detail.panelId, timestamp: Date.now() });
         const catalog = document.getElementById('tests');
-        catalog?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        catalog?.scrollIntoView({ behavior, block: 'start' });
       } else if (detail.testId) {
         if (detail.openModal) {
-          const targetTest = tests.find((item) => item.id.toLowerCase() === detail.testId?.toLowerCase());
+          const targetTest = testsById.get(detail.testId.toLowerCase());
           if (targetTest) setSelectedTest(targetTest);
           const catalog = document.getElementById('tests');
-          catalog?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          catalog?.scrollIntoView({ behavior, block: 'start' });
         } else {
           setTimeout(() => {
             const el = document.getElementById(`test-${detail.testId}`);
             if (el) {
-              el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+              el.scrollIntoView({ behavior, block: 'center', inline: 'center' });
             } else {
               const catalog = document.getElementById('tests');
-              catalog?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              catalog?.scrollIntoView({ behavior, block: 'start' });
             }
           }, 120);
         }
       } else {
         const catalog = document.getElementById('tests');
-        catalog?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        catalog?.scrollIntoView({ behavior, block: 'start' });
       }
     };
     const handleSearch = (event: Event) => {
@@ -118,7 +126,7 @@ export function TestCatalog() {
       window.removeEventListener('hashchange', openHashTest);
       window.removeEventListener('sawariya:search', handleSearch);
     };
-  }, [tests]);
+  }, []);
 
   const activePill = useMemo(
     () => MASTER_PILLS.find((p) => p.id === selectedPillId) || MASTER_PILLS[0],
@@ -153,13 +161,14 @@ export function TestCatalog() {
   const matchingPanelsCount = matchingPanels.length;
 
   const { page: currentPage, setPage: setCurrentPage, resetPage, totalPages, start: pageStart, visibleItems: visibleTests } = usePagination(filteredTests, TESTS_PER_PAGE);
+  resetPageRef.current = resetPage;
 
   const hasFilter = deferredSearchQuery.trim().length > 0 || selectedPillId !== 'all';
-  const clearFilters = () => {
+  const clearFilters = useCallback(() => {
     setSearchQuery('');
     setSelectedPillId('all');
     resetPage();
-  };
+  }, [resetPage]);
 
   const handlePillClick = (pill: MasterPill) => {
     if (selectedPillId === pill.id) {
@@ -173,7 +182,7 @@ export function TestCatalog() {
 
   useEffect(() => {
     if (testsTrackRef.current) {
-      testsTrackRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+      testsTrackRef.current.scrollTo({ left: 0, behavior: getScrollBehavior() });
     }
   }, [currentPage, activeCatalogTab, selectedPillId, deferredSearchQuery]);
 
@@ -299,6 +308,7 @@ export function TestCatalog() {
           </div>
         </div>
 
+        <div className="min-h-[320px]">
         {/* Tab 1: Complete Health Panels */}
         {activeCatalogTab === 'panels' && (
           <ClinicalPanelSection
@@ -308,6 +318,7 @@ export function TestCatalog() {
             onClearTargetPanel={clearTargetPanel}
             matchingTestsCount={filteredTests.length}
             onSwitchToTests={() => setActiveCatalogTab('tests')}
+            onClearFilters={clearFilters}
           />
         )}
 
@@ -404,7 +415,7 @@ export function TestCatalog() {
                   className="fluid-grid-cards-sm flex md:grid overflow-x-auto md:overflow-x-visible snap-x snap-mandatory md:snap-none gap-3.5 sm:gap-4 pb-4 pt-1 px-1 -mx-4 sm:-mx-6 md:mx-0 px-4 sm:px-6 md:px-0 scrollbar-none md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 scroll-smooth overscroll-x-contain"
                 >
                   {visibleTests.map((item) => {
-                    const test = tests.find((candidate) => candidate.id === item.id);
+                    const test = testsById.get(item.id.toLowerCase());
                     return test ? (
                       <TestCard
                         key={test.id}
@@ -447,6 +458,7 @@ export function TestCatalog() {
             )}
           </>
         )}
+        </div>
       </div>
 
       {selectedTest && <TestDetailModal item={selectedTest} isOpen={true} onClose={closeTest} />}
