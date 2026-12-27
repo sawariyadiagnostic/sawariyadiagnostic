@@ -17,6 +17,16 @@ export class SectionErrorBoundary extends React.Component<SectionErrorBoundaryPr
     return { hasError: true };
   }
 
+  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+    console.error(JSON.stringify({
+      level: 'error',
+      event: 'section_error_boundary',
+      errorName: error.name,
+      message: error.message.slice(0, 160),
+      hasComponentStack: Boolean(info.componentStack),
+    }));
+  }
+
   handleRetry = () => {
     this.setState({ hasError: false });
   };
