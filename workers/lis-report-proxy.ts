@@ -6,12 +6,19 @@
  * to share OTP attempt and IP throttling state across edge PoPs.
  */
 
+export interface ReportKvStore {
+  get(key: string): Promise<string | null>;
+  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+}
+
 export interface Env {
   FLABS_CLIENT_ID: string;
   FLABS_CLIENT_SECRET: string;
   FLABS_BASE_URL?: string;
   FLABS_LAB_IDS?: string;
   ALLOWED_REPORT_PREFIXES?: string;
+  ASSETS?: { fetch(request: Request): Promise<Response> };
+  REPORT_STATE?: ReportKvStore;
 }
 
 interface RawFlabsReport {
@@ -89,6 +96,36 @@ function toBase64Url(bytes: Uint8Array): string {
     binary += String.fromCharCode(bytes[i]);
   }
   return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function safeKvGet(kv: ReportKvStore | undefined, key: string): Promise<string | null> {
+  if (!kv) return null;
+  try {
+    return await kv.get(key);
+  } catch {
+    return null;
+  }
+}
+
+async function safeKvPut(
+  kv: ReportKvStore | undefined,
+  key: string,
+  value: string,
+  expirationTtl: number,
+): Promise<void> {
+  if (!kv) return;
+  try {
+    await kv.put(key, value, { expirationTtl });
+  } catch {
+    // Degrade gracefully to in-memory state if KV quota or transient write fails
+  }
 }
 
 function fromBase64Url(input: string): Uint8Array {
@@ -304,6 +341,12 @@ function jsonResponse(payload: unknown, status: number, corsHeaders: Record<stri
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const requestUrl = new URL(request.url);
+    const path = requestUrl.pathname;
+
+    if (env.ASSETS && !path.startsWith('/api/reports')) {
+      return env.ASSETS.fetch(request);
+    }
+
     const origin = request.headers.get('Origin') || '';
     const corsOrigin =
       origin === requestUrl.origin || DEFAULT_ALLOWED_ORIGINS.has(origin)
@@ -312,7 +355,7 @@ export default {
 
     const corsHeaders: Record<string, string> = {
       'Access-Control-Allow-Origin': corsOrigin,
-      'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       Vary: 'Origin',
       'X-Content-Type-Options': 'nosniff',
@@ -321,6 +364,18 @@ export default {
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: corsHeaders });
+    }
+
+    if (request.method === 'GET' && (path.endsWith('/api/reports/health') || path === '/health')) {
+      return jsonResponse(
+        {
+          ok: true,
+          configured: Boolean(env.FLABS_CLIENT_ID && env.FLABS_CLIENT_SECRET),
+          kvBound: Boolean(env.REPORT_STATE),
+        },
+        200,
+        corsHeaders,
+      );
     }
 
     if (request.method !== 'POST') {
@@ -365,8 +420,6 @@ export default {
       return jsonResponse({ error: 'Invalid JSON request payload.' }, 400, corsHeaders);
     }
 
-    const path = requestUrl.pathname;
-
     try {
       // 1. Request OTP
       if (path.endsWith('/otp/request')) {
@@ -377,8 +430,10 @@ export default {
 
         const base = getFlabsBaseUrl(env);
         const cooldownKey = `${base}:${mobile}`;
+        const kvCooldownKey = `cool:${await sha256Hex(cooldownKey)}`;
         const lastSentAt = mobileCooldowns.get(cooldownKey);
-        if (lastSentAt && Date.now() - lastSentAt < OTP_COOLDOWN_MS) {
+        const kvCooling = await safeKvGet(env.REPORT_STATE, kvCooldownKey);
+        if (kvCooling || (lastSentAt && Date.now() - lastSentAt < OTP_COOLDOWN_MS)) {
           return jsonResponse(
             { error: 'Please wait 60 seconds before requesting another OTP.' },
             429,
@@ -423,6 +478,7 @@ export default {
 
         pruneMap(mobileCooldowns);
         mobileCooldowns.set(cooldownKey, Date.now());
+        await safeKvPut(env.REPORT_STATE, kvCooldownKey, '1', 60);
         return jsonResponse(
           { otpToken: data.otpToken, expiresInSec: 600, cooldownSec: 60 },
           200,
@@ -438,7 +494,11 @@ export default {
           return jsonResponse({ error: 'Please enter the 4-digit OTP you received.' }, 400, corsHeaders);
         }
 
-        if (usedOtpTokens.has(otpToken)) {
+        const tokenDigest = await sha256Hex(otpToken);
+        const kvUsedKey = `used:${tokenDigest}`;
+        const kvFailKey = `fail:${tokenDigest}`;
+
+        if (usedOtpTokens.has(otpToken) || (await safeKvGet(env.REPORT_STATE, kvUsedKey)) === '1') {
           return jsonResponse(
             { error: 'This OTP session has already been used. Please request a new OTP.' },
             401,
@@ -446,7 +506,8 @@ export default {
           );
         }
 
-        const priorFailures = otpFailureCounts.get(otpToken) || 0;
+        const kvFails = Number((await safeKvGet(env.REPORT_STATE, kvFailKey)) || '0');
+        const priorFailures = Math.max(otpFailureCounts.get(otpToken) || 0, Number.isFinite(kvFails) ? kvFails : 0);
         if (priorFailures >= MAX_WRONG_OTP_ATTEMPTS) {
           return jsonResponse(
             { error: 'Too many incorrect OTP attempts. Please request a new OTP.' },
@@ -471,8 +532,10 @@ export default {
             );
           }
           if (upstream.status === 400) {
+            const nextFails = priorFailures + 1;
             pruneMap(otpFailureCounts);
-            otpFailureCounts.set(otpToken, priorFailures + 1);
+            otpFailureCounts.set(otpToken, nextFails);
+            await safeKvPut(env.REPORT_STATE, kvFailKey, String(nextFails), 600);
             return jsonResponse(
               { error: detail || 'Invalid OTP. Please check the code and try again.' },
               400,
@@ -494,6 +557,7 @@ export default {
         if (usedOtpTokens.size >= MAX_MAP_ENTRIES) usedOtpTokens.clear();
         usedOtpTokens.add(otpToken);
         otpFailureCounts.delete(otpToken);
+        await safeKvPut(env.REPORT_STATE, kvUsedKey, '1', 600);
 
         return jsonResponse({ patientToken: data.patientToken, expiresInSec: 1800 }, 200, corsHeaders);
       }
