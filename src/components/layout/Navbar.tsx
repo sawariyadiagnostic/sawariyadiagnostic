@@ -77,7 +77,13 @@ export function Navbar({
             type="button"
             aria-label="Back to top"
             className="ui-control-button cursor-pointer group min-w-0 flex-shrink flex items-center select-none apple-pressable active:scale-[0.98] text-left"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            onClick={() => {
+              if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                window.scrollTo({ top: 0, behavior: 'auto' });
+              } else {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }
+            }}
           >
             <Logo variant="horizontal" size="sm" showTagline={true} taglineClassName="hidden min-[420px]:block" />
           </button>
