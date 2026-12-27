@@ -4,12 +4,9 @@ import { siteConfig } from './config/site'
 import { Hero } from './components/Hero'
 import { ClinicalTrustSection } from './components/ClinicalTrustSection'
 import { Services } from './components/Services'
-import { HomeCollection } from './components/HomeCollection'
-import { CoverageCheckerModal } from './components/coverage/CoverageCheckerModal'
 import { ReportDownloadModal } from './components/ui/ReportDownloadModal'
-import { LoadingSpinner } from './components/ui/LoadingSpinner'
+import { LoadingSpinner, SectionSkeleton } from './components/ui/LoadingSpinner'
 import { SectionErrorBoundary } from './components/ui/SectionErrorBoundary'
-import { TestGuidePage } from './components/TestGuidePage'
 import { approvedGuideManifest } from './data/approvedGuideManifest'
 import { WhatsAppButton } from './components/ui/WhatsAppButton'
 import { MobileBottomDock } from './components/layout/MobileBottomDock'
@@ -17,16 +14,15 @@ import { RequisitionProvider } from './components/requisition/RequisitionContext
 import { RequisitionDrawer } from './components/requisition/RequisitionDrawer'
 import { Toaster } from './components/ui/sonner'
 
-// Lazy load HEAVY / Interactive components only
-// - TestCatalog: Has lots of list data (~9KB gzipped)
-// - Team: Has images
-// - Contact: Has Cal.com logic
-// - Footer: At the very bottom
+// Lazy load heavy, below-the-fold, and conditional components
+const HomeCollection = lazy(() => import('./components/HomeCollection').then(module => ({ default: module.HomeCollection })))
 const TestCatalog = lazy(() => import('./components/TestCatalog').then(module => ({ default: module.TestCatalog })))
 const Team = lazy(() => import('./components/Team').then(module => ({ default: module.Team })))
 const PatientFaqSection = lazy(() => import('./components/PatientFaqSection').then(module => ({ default: module.PatientFaqSection })))
 const Contact = lazy(() => import('./components/Contact').then(module => ({ default: module.Contact })))
 const Footer = lazy(() => import('./components/Footer').then(module => ({ default: module.Footer })))
+const CoverageCheckerModal = lazy(() => import('./components/coverage/CoverageCheckerModal').then(module => ({ default: module.CoverageCheckerModal })))
+const TestGuidePage = lazy(() => import('./components/TestGuidePage').then(module => ({ default: module.TestGuidePage })))
 
 export default function App() {
   const [coverageModalOpen, setCoverageModalOpen] = useState(false)
@@ -46,12 +42,20 @@ export default function App() {
   const pathname = window.location.pathname.replace(siteConfig.publicBasePath, '').replace(/^\/+/, '')
   const guideMatch = pathname.match(/^guide\/([^/]+?)(-hi)?\.html$/)
   const guide = guideMatch ? approvedGuideManifest.find((item) => item.slug === guideMatch[1]) : undefined
-  if (guide) return <TestGuidePage guide={guide} language={guideMatch?.[2] ? 'hi' : 'en'} />
+  if (guide) {
+    return (
+      <SectionErrorBoundary>
+        <Suspense fallback={<LoadingSpinner />}>
+          <TestGuidePage guide={guide} language={guideMatch?.[2] ? 'hi' : 'en'} />
+        </Suspense>
+      </SectionErrorBoundary>
+    )
+  }
 
   return (
     <LazyMotion features={domAnimation} strict>
       <RequisitionProvider>
-        <div className="min-h-screen bg-background text-foreground pb-0 sm:pb-0 w-full max-w-full relative">
+        <div className="min-h-screen min-h-[100dvh] bg-background text-foreground pb-0 sm:pb-0 w-full max-w-full relative">
           <a href="#main-content" className="skip-link">Skip to main content</a>
           <main id="main-content" tabIndex={-1} className="relative w-full max-w-full" role="main">
             {/* Critical Path: Load Hero Instantly */}
@@ -62,15 +66,40 @@ export default function App() {
 
             {/* Lightweight Content: Load with main bundle (Better for 3G) */}
             <Services />
-            <HomeCollection />
 
-            {/* Heavy Interactive Sections: Lazy Load */}
+            {/* Below-the-fold & Heavy Interactive Sections: Isolated Lazy Load */}
             <SectionErrorBoundary>
-              <Suspense fallback={<LoadingSpinner />}>
+              <Suspense fallback={<SectionSkeleton minHeightClass="min-h-[560px]" label="Loading home sample collection" />}>
+                <HomeCollection />
+              </Suspense>
+            </SectionErrorBoundary>
+
+            <SectionErrorBoundary>
+              <Suspense fallback={<SectionSkeleton minHeightClass="min-h-[640px]" label="Loading test catalog" />}>
                 <TestCatalog />
+              </Suspense>
+            </SectionErrorBoundary>
+
+            <SectionErrorBoundary>
+              <Suspense fallback={<SectionSkeleton minHeightClass="min-h-[260px]" label="Loading laboratory team" />}>
                 <Team />
+              </Suspense>
+            </SectionErrorBoundary>
+
+            <SectionErrorBoundary>
+              <Suspense fallback={<SectionSkeleton minHeightClass="min-h-[480px]" label="Loading frequently asked questions" />}>
                 <PatientFaqSection />
+              </Suspense>
+            </SectionErrorBoundary>
+
+            <SectionErrorBoundary>
+              <Suspense fallback={<SectionSkeleton minHeightClass="min-h-[560px]" label="Loading contact and location" />}>
                 <Contact />
+              </Suspense>
+            </SectionErrorBoundary>
+
+            <SectionErrorBoundary>
+              <Suspense fallback={<SectionSkeleton minHeightClass="min-h-[360px]" label="Loading footer" tone="dark" />}>
                 <Footer onOpenReportModal={() => setReportModalOpen(true)} />
               </Suspense>
             </SectionErrorBoundary>
@@ -81,11 +110,17 @@ export default function App() {
             onOpenReportModal={() => setReportModalOpen(true)}
           />
           <RequisitionDrawer />
-          <CoverageCheckerModal
-            open={coverageModalOpen}
-            onOpenChange={setCoverageModalOpen}
-            initialQuery={coverageInitialQuery}
-          />
+          {coverageModalOpen && (
+            <SectionErrorBoundary>
+              <Suspense fallback={null}>
+                <CoverageCheckerModal
+                  open={coverageModalOpen}
+                  onOpenChange={setCoverageModalOpen}
+                  initialQuery={coverageInitialQuery}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
+          )}
           <ReportDownloadModal
             open={reportModalOpen}
             onOpenChange={setReportModalOpen}
