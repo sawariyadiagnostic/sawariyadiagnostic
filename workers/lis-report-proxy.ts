@@ -34,6 +34,7 @@ const DEFAULT_ALLOWED_ORIGINS = new Set([
   'http://localhost:3000',
 ]);
 
+const DEFAULT_FLABS_BASE_URL = 'https://v2.flabs.in';
 const DEFAULT_REPORT_PREFIX = 'https://flabs-lab.s3.ap-south-1.amazonaws.com/report/';
 const MAX_BODY_BYTES = 2048;
 const OTP_COOLDOWN_MS = 60_000;
@@ -42,6 +43,118 @@ const MAX_IP_OTP_REQUESTS = 5;
 const MAX_IP_REQUESTS = 30;
 const MAX_WRONG_OTP_ATTEMPTS = 5;
 const FILE_TOKEN_TTL_MS = 15 * 60_000;
+const UPSTREAM_RETRY_AFTER_SEC = 5;
+const OTP_LOCKOUT_RETRY_AFTER_SEC = 600;
+const REQUEST_ID_RE = /^[A-Za-z0-9._:-]{1,64}$/;
+const TRACEPARENT_RE = /^(?!00-0{32}-)(?!.*-0{16}-)00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/i;
+
+type LogLevel = 'info' | 'warn' | 'error';
+
+interface LogMeta {
+  requestId: string;
+  route: string;
+  status?: number;
+  upstreamStatus?: number;
+  durationMs?: number;
+  errorName?: string;
+}
+
+interface RequestTrace {
+  requestId: string;
+  traceparent: string | null;
+  route: string;
+  startedAt: number;
+  upstreamMs: number;
+}
+
+function nowMs(): number {
+  return typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
+}
+
+function sanitizeRequestId(raw: string | null): string {
+  const trimmed = raw?.trim() || '';
+  return REQUEST_ID_RE.test(trimmed) ? trimmed : crypto.randomUUID();
+}
+
+function sanitizeTraceparent(raw: string | null): string | null {
+  const trimmed = raw?.trim() || '';
+  return TRACEPARENT_RE.test(trimmed) ? trimmed.toLowerCase() : null;
+}
+
+function safeErrorName(err: unknown): string {
+  if (err instanceof Error && err.name) return err.name.slice(0, 64);
+  if (err && typeof err === 'object' && typeof (err as { name?: unknown }).name === 'string') {
+    return ((err as { name: string }).name || 'Error').slice(0, 64);
+  }
+  return 'UnknownError';
+}
+
+function isTimeoutError(err: unknown): boolean {
+  const name = safeErrorName(err);
+  return name === 'TimeoutError' || name === 'AbortError';
+}
+
+function logJson(level: LogLevel, event: string, meta: LogMeta): void {
+  const line = JSON.stringify({
+    ts: new Date().toISOString(),
+    level,
+    service: 'lis-report-proxy',
+    event,
+    requestId: meta.requestId,
+    route: meta.route,
+    ...(meta.status !== undefined ? { status: meta.status } : {}),
+    ...(meta.upstreamStatus !== undefined ? { upstreamStatus: meta.upstreamStatus } : {}),
+    ...(meta.durationMs !== undefined ? { durationMs: Math.round(meta.durationMs) } : {}),
+    ...(meta.errorName !== undefined ? { errorName: meta.errorName } : {}),
+  });
+  if (level === 'error') console.error(line);
+  else if (level === 'warn') console.warn(line);
+  else console.info(line);
+}
+
+function logTrace(
+  level: LogLevel,
+  event: string,
+  trace: RequestTrace,
+  extra?: { status?: number; upstreamStatus?: number; errorName?: string },
+): void {
+  logJson(level, event, {
+    requestId: trace.requestId,
+    route: trace.route,
+    durationMs: nowMs() - trace.startedAt,
+    ...extra,
+  });
+}
+
+function buildTraceHeaders(trace: RequestTrace): Record<string, string> {
+  return trace.traceparent
+    ? { 'X-Request-ID': trace.requestId, traceparent: trace.traceparent }
+    : { 'X-Request-ID': trace.requestId };
+}
+
+function withObservabilityHeaders(
+  headers: Record<string, string>,
+  trace: RequestTrace,
+  extra?: Record<string, string>,
+): Record<string, string> {
+  const totalMs = Math.max(0, nowMs() - trace.startedAt);
+  const upstreamMs = Math.max(0, trace.upstreamMs);
+  return {
+    ...headers,
+    ...extra,
+    'X-Request-ID': trace.requestId,
+    'Server-Timing': `total;dur=${totalMs.toFixed(1)}, upstream;dur=${upstreamMs.toFixed(1)}`,
+  };
+}
+
+async function timedFetch(input: string, init: RequestInit, trace: RequestTrace): Promise<Response> {
+  const t0 = nowMs();
+  try {
+    return await fetch(input, init);
+  } finally {
+    trace.upstreamMs += Math.max(0, nowMs() - t0);
+  }
+}
 
 const ipGeneralAttempts = new Map<string, { count: number; resetAt: number }>();
 const ipOtpAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -63,17 +176,19 @@ function checkWindowLimit(
   key: string,
   limit: number,
   windowMs: number,
-): boolean {
+): { allowed: boolean; retryAfterSec: number } {
   const now = Date.now();
   const record = store.get(key);
   if (!record || now > record.resetAt) {
     pruneMap(store);
     store.set(key, { count: 1, resetAt: now + windowMs });
-    return true;
+    return { allowed: true, retryAfterSec: 0 };
   }
-  if (record.count >= limit) return false;
+  if (record.count >= limit) {
+    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((record.resetAt - now) / 1000)) };
+  }
   record.count += 1;
-  return true;
+  return { allowed: true, retryAfterSec: 0 };
 }
 
 function normalizeIndianMobile(raw: string): string {
@@ -173,41 +288,53 @@ function isAllowedReportUrl(rawUrl: string, env: Env): boolean {
 async function safeReadErrorDetail(res: Response): Promise<string> {
   const text = await res.text();
   if (!text) return '';
+  let detail = '';
   try {
     const parsed = JSON.parse(text) as {
       error?: { details?: string } | string;
       message?: string;
     };
-    if (typeof parsed.error === 'object' && parsed.error?.details) return parsed.error.details;
-    if (typeof parsed.error === 'string' && parsed.error) return parsed.error;
-    if (typeof parsed.message === 'string' && parsed.message) return parsed.message;
+    if (typeof parsed.error === 'object' && parsed.error?.details) detail = parsed.error.details;
+    else if (typeof parsed.error === 'string' && parsed.error) detail = parsed.error;
+    else if (typeof parsed.message === 'string' && parsed.message) detail = parsed.message;
   } catch {
-    if (!text.trimStart().startsWith('<')) return text.trim().slice(0, 160);
+    if (!text.trimStart().startsWith('<')) detail = text.trim().slice(0, 160);
   }
-  return '';
+  if (detail && /Bearer\s+|amazonaws\.com|https?:\/\//i.test(detail)) return '';
+  return detail;
+}
+
+function getValidatedFlabsBaseUrl(env: Env): string | null {
+  const raw = env.FLABS_BASE_URL?.trim() || DEFAULT_FLABS_BASE_URL;
+  let parsed: URL;
+  try {
+    parsed = new URL(raw);
+  } catch {
+    return null;
+  }
+  if (parsed.protocol !== 'https:') return null;
+  return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '');
 }
 
 function getFlabsBaseUrl(env: Env): string {
-  return (env.FLABS_BASE_URL || 'https://v2.flabs.in').replace(/\/$/, '');
+  const base = getValidatedFlabsBaseUrl(env);
+  if (!base) throw new Error('Invalid FLABS_BASE_URL');
+  return base;
 }
 
-async function getFlabsLabToken(env: Env, forceRefresh = false): Promise<string> {
+async function getFlabsLabToken(env: Env, trace: RequestTrace, forceRefresh = false): Promise<string> {
   const base = getFlabsBaseUrl(env);
   const cacheKey = `${base}:${env.FLABS_CLIENT_ID}`;
   const cached = labTokenCache.get(cacheKey);
-  if (!forceRefresh && cached && Date.now() < cached.expiresAt) {
-    return cached.token;
-  }
-  const res = await fetch(`${base}/client/auth/token`, {
+  if (!forceRefresh && cached && Date.now() < cached.expiresAt) return cached.token;
+  const res = await timedFetch(`${base}/client/auth/token`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      clientID: env.FLABS_CLIENT_ID,
-      clientSecret: env.FLABS_CLIENT_SECRET,
-    }),
+    headers: { 'Content-Type': 'application/json', ...buildTraceHeaders(trace) },
+    body: JSON.stringify({ clientID: env.FLABS_CLIENT_ID, clientSecret: env.FLABS_CLIENT_SECRET }),
     signal: AbortSignal.timeout(10_000),
-  });
+  }, trace);
   if (!res.ok) {
+    logTrace('error', 'upstream.auth_failed', trace, { upstreamStatus: res.status });
     throw new Error(`Lab auth failed (${res.status})`);
   }
   const data = (await res.json()) as { authToken?: string; token?: string; expiresIn?: number };
@@ -223,37 +350,32 @@ async function fetchWithLabToken(
   env: Env,
   path: string,
   init: { method: 'GET' | 'POST'; headers?: Record<string, string>; body?: string },
+  trace: RequestTrace,
 ): Promise<Response> {
   const base = getFlabsBaseUrl(env);
-  let labToken = await getFlabsLabToken(env, false);
-  let res = await fetch(`${base}${path}`, {
+  let labToken = await getFlabsLabToken(env, trace, false);
+  let res = await timedFetch(`${base}${path}`, {
     method: init.method,
-    headers: {
-      Authorization: `Bearer ${labToken}`,
-      ...(init.headers || {}),
-    },
+    headers: { Authorization: `Bearer ${labToken}`, ...buildTraceHeaders(trace), ...(init.headers || {}) },
     body: init.body,
     redirect: 'manual',
     signal: AbortSignal.timeout(10_000),
-  });
+  }, trace);
   if (res.status === 401) {
     await res.body?.cancel().catch(() => undefined);
-    labToken = await getFlabsLabToken(env, true);
-    res = await fetch(`${base}${path}`, {
+    labToken = await getFlabsLabToken(env, trace, true);
+    res = await timedFetch(`${base}${path}`, {
       method: init.method,
-      headers: {
-        Authorization: `Bearer ${labToken}`,
-        ...(init.headers || {}),
-      },
+      headers: { Authorization: `Bearer ${labToken}`, ...buildTraceHeaders(trace), ...(init.headers || {}) },
       body: init.body,
       redirect: 'manual',
       signal: AbortSignal.timeout(10_000),
-    });
+    }, trace);
   }
   return res;
 }
 
-async function resolveBranchIds(env: Env): Promise<string[]> {
+async function resolveBranchIds(env: Env, trace: RequestTrace): Promise<string[]> {
   if (env.FLABS_LAB_IDS?.trim()) {
     return env.FLABS_LAB_IDS.split(',')
       .map((s) => s.trim())
@@ -264,8 +386,11 @@ async function resolveBranchIds(env: Env): Promise<string[]> {
   const cached = branchCache.get(cacheKey);
   if (cached && Date.now() < cached.expiresAt) return cached.ids;
 
-  const res = await fetchWithLabToken(env, '/client/labs', { method: 'GET' });
-  if (!res.ok) throw new Error('Unable to fetch lab branches');
+  const res = await fetchWithLabToken(env, '/client/labs', { method: 'GET' }, trace);
+  if (!res.ok) {
+    logTrace('error', 'upstream.labs_failed', trace, { upstreamStatus: res.status });
+    throw new Error('Unable to fetch lab branches');
+  }
   const data = (await res.json()) as { branches?: Array<{ branchID?: string }> };
   const ids = (data.branches || [])
     .map((b) => (typeof b.branchID === 'string' ? b.branchID.trim() : ''))
@@ -304,6 +429,13 @@ function jsonResponse(payload: unknown, status: number, corsHeaders: Record<stri
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const requestUrl = new URL(request.url);
+    const trace: RequestTrace = {
+      requestId: sanitizeRequestId(request.headers.get('X-Request-ID')),
+      traceparent: sanitizeTraceparent(request.headers.get('traceparent')),
+      route: requestUrl.pathname,
+      startedAt: nowMs(),
+      upstreamMs: 0,
+    };
     const origin = request.headers.get('Origin') || '';
     const corsOrigin =
       origin === requestUrl.origin || DEFAULT_ALLOWED_ORIGINS.has(origin)
@@ -319,50 +451,66 @@ export default {
       'Cache-Control': 'private, no-store, no-cache, must-revalidate',
     };
 
+    const respond = (payload: unknown, status: number, extraHeaders?: Record<string, string>) =>
+      jsonResponse(payload, status, withObservabilityHeaders(corsHeaders, trace, extraHeaders));
+
     if (request.method === 'OPTIONS') {
-      return new Response(null, { status: 204, headers: corsHeaders });
+      return new Response(null, { status: 204, headers: withObservabilityHeaders(corsHeaders, trace) });
     }
 
     if (request.method !== 'POST') {
-      return jsonResponse({ error: 'Method not allowed.' }, 405, corsHeaders);
+      return respond({ error: 'Method not allowed.' }, 405);
     }
 
     const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
-    if (!checkWindowLimit(ipGeneralAttempts, clientIp, MAX_IP_REQUESTS, IP_WINDOW_MS)) {
-      return jsonResponse(
+    const ipLimit = checkWindowLimit(ipGeneralAttempts, clientIp, MAX_IP_REQUESTS, IP_WINDOW_MS);
+    if (!ipLimit.allowed) {
+      return respond(
         { error: 'Too many requests. Please wait 10 minutes or contact lab reception on WhatsApp.' },
         429,
-        corsHeaders,
+        { 'Retry-After': String(ipLimit.retryAfterSec) },
       );
     }
 
     if (!env.FLABS_CLIENT_ID || !env.FLABS_CLIENT_SECRET) {
-      return jsonResponse(
+      return respond(
         { error: 'Online report service is not configured. Please contact lab reception directly.' },
         503,
-        corsHeaders,
+      );
+    }
+
+    const base = getValidatedFlabsBaseUrl(env);
+    if (!base) {
+      logTrace('error', 'config.invalid_base_url', trace, { status: 503 });
+      return respond(
+        { error: 'Online report service is not configured. Please contact lab reception directly.' },
+        503,
       );
     }
 
     const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
     if (!contentType.includes('application/json')) {
-      return jsonResponse({ error: 'Content-Type must be application/json.' }, 415, corsHeaders);
+      return respond({ error: 'Content-Type must be application/json.' }, 415);
     }
 
     const contentLength = Number(request.headers.get('Content-Length') || '0');
     if (contentLength > MAX_BODY_BYTES) {
-      return jsonResponse({ error: 'Request payload too large.' }, 413, corsHeaders);
+      return respond({ error: 'Request payload too large.' }, 413);
     }
 
     let body: Record<string, unknown>;
     try {
       const rawBody = await request.text();
       if (rawBody.length > MAX_BODY_BYTES) {
-        return jsonResponse({ error: 'Request payload too large.' }, 413, corsHeaders);
+        return respond({ error: 'Request payload too large.' }, 413);
       }
-      body = rawBody ? (JSON.parse(rawBody) as Record<string, unknown>) : {};
+      const parsed: unknown = rawBody ? JSON.parse(rawBody) : {};
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        return respond({ error: 'Invalid JSON request payload.' }, 400);
+      }
+      body = parsed as Record<string, unknown>;
     } catch {
-      return jsonResponse({ error: 'Invalid JSON request payload.' }, 400, corsHeaders);
+      return respond({ error: 'Invalid JSON request payload.' }, 400);
     }
 
     const path = requestUrl.pathname;
@@ -372,62 +520,60 @@ export default {
       if (path.endsWith('/otp/request')) {
         const mobile = normalizeIndianMobile(typeof body.mobile === 'string' ? body.mobile : '');
         if (!/^[6-9]\d{9}$/.test(mobile)) {
-          return jsonResponse({ error: 'Please enter a valid 10-digit Indian mobile number.' }, 400, corsHeaders);
+          return respond({ error: 'Please enter a valid 10-digit Indian mobile number.' }, 400);
         }
 
-        const base = getFlabsBaseUrl(env);
         const cooldownKey = `${base}:${mobile}`;
         const lastSentAt = mobileCooldowns.get(cooldownKey);
         if (lastSentAt && Date.now() - lastSentAt < OTP_COOLDOWN_MS) {
-          return jsonResponse(
+          const retryAfterSec = Math.max(1, Math.ceil((OTP_COOLDOWN_MS - (Date.now() - lastSentAt)) / 1000));
+          return respond(
             { error: 'Please wait 60 seconds before requesting another OTP.' },
             429,
-            corsHeaders,
+            { 'Retry-After': String(retryAfterSec) },
           );
         }
 
-        if (!checkWindowLimit(ipOtpAttempts, `${base}:${clientIp}`, MAX_IP_OTP_REQUESTS, IP_WINDOW_MS)) {
-          return jsonResponse(
+        const otpLimit = checkWindowLimit(ipOtpAttempts, `${base}:${clientIp}`, MAX_IP_OTP_REQUESTS, IP_WINDOW_MS);
+        if (!otpLimit.allowed) {
+          return respond(
             { error: 'Too many OTP requests. Please wait 10 minutes or contact lab reception.' },
             429,
-            corsHeaders,
+            { 'Retry-After': String(otpLimit.retryAfterSec) },
           );
         }
 
-        const upstream = await fetchWithLabToken(env, '/client/patient/getLoginOTP', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contact: mobile }),
-        });
+        const upstream = await fetchWithLabToken(
+          env,
+          '/client/patient/getLoginOTP',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contact: mobile }),
+          },
+          trace,
+        );
 
+        const retryAfter = { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) };
         if (!upstream.ok) {
           const detail = await safeReadErrorDetail(upstream);
+          const status = upstream.status === 400 ? 400 : 502;
+          logTrace(upstream.status >= 500 ? 'error' : 'warn', 'upstream.otp_request_failed', trace, { status, upstreamStatus: upstream.status });
           if (upstream.status >= 500) {
-            return jsonResponse(
-              { error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' },
-              502,
-              corsHeaders,
-            );
+            return respond({ error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' }, 502, retryAfter);
           }
-          return jsonResponse(
-            { error: detail || 'Could not send verification OTP for this mobile number.' },
-            upstream.status === 400 ? 400 : 502,
-            corsHeaders,
-          );
+          return respond({ error: detail || 'Could not send verification OTP for this mobile number.' }, status, status === 502 ? retryAfter : undefined);
         }
 
         const data = (await upstream.json()) as { otpToken?: string };
         if (!data.otpToken) {
-          return jsonResponse({ error: 'Upstream service returned an incomplete OTP response.' }, 502, corsHeaders);
+          logTrace('error', 'upstream.otp_missing_token', trace, { status: 502, upstreamStatus: upstream.status });
+          return respond({ error: 'Upstream service returned an incomplete OTP response.' }, 502, retryAfter);
         }
 
         pruneMap(mobileCooldowns);
         mobileCooldowns.set(cooldownKey, Date.now());
-        return jsonResponse(
-          { otpToken: data.otpToken, expiresInSec: 600, cooldownSec: 60 },
-          200,
-          corsHeaders,
-        );
+        return respond({ otpToken: data.otpToken, expiresInSec: 600, cooldownSec: 60 }, 200);
       }
 
       // 2. Verify OTP
@@ -435,77 +581,74 @@ export default {
         const otp = typeof body.otp === 'string' ? body.otp.trim() : '';
         const otpToken = typeof body.otpToken === 'string' ? body.otpToken.trim() : '';
         if (!/^\d{4,6}$/.test(otp) || !otpToken) {
-          return jsonResponse({ error: 'Please enter the 4-digit OTP you received.' }, 400, corsHeaders);
+          return respond({ error: 'Please enter the 4-digit OTP you received.' }, 400);
         }
 
         if (usedOtpTokens.has(otpToken)) {
-          return jsonResponse(
+          return respond(
             { error: 'This OTP session has already been used. Please request a new OTP.' },
             401,
-            corsHeaders,
           );
         }
 
         const priorFailures = otpFailureCounts.get(otpToken) || 0;
         if (priorFailures >= MAX_WRONG_OTP_ATTEMPTS) {
-          return jsonResponse(
+          return respond(
             { error: 'Too many incorrect OTP attempts. Please request a new OTP.' },
             429,
-            corsHeaders,
+            { 'Retry-After': String(OTP_LOCKOUT_RETRY_AFTER_SEC) },
           );
         }
 
-        const upstream = await fetchWithLabToken(env, '/client/patient/verifyLoginOTP', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ otp, otpToken }),
-        });
+        const upstream = await fetchWithLabToken(
+          env,
+          '/client/patient/verifyLoginOTP',
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ otp, otpToken }),
+          },
+          trace,
+        );
 
+        const retryAfter = { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) };
         if (!upstream.ok) {
           const detail = await safeReadErrorDetail(upstream);
           if (upstream.status === 401) {
-            return jsonResponse(
-              { error: 'Verification session expired or invalid. Please request a new OTP.' },
-              401,
-              corsHeaders,
-            );
+            logTrace('warn', 'upstream.otp_verify_failed', trace, { status: 401, upstreamStatus: upstream.status });
+            return respond({ error: 'Verification session expired or invalid. Please request a new OTP.' }, 401);
           }
           if (upstream.status === 400) {
             pruneMap(otpFailureCounts);
             otpFailureCounts.set(otpToken, priorFailures + 1);
-            return jsonResponse(
-              { error: detail || 'Invalid OTP. Please check the code and try again.' },
-              400,
-              corsHeaders,
-            );
+            logTrace('warn', 'upstream.otp_verify_failed', trace, { status: 400, upstreamStatus: upstream.status });
+            return respond({ error: detail || 'Invalid OTP. Please check the code and try again.' }, 400);
           }
-          return jsonResponse(
-            { error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' },
-            502,
-            corsHeaders,
-          );
+          logTrace('error', 'upstream.otp_verify_failed', trace, { status: 502, upstreamStatus: upstream.status });
+          return respond({ error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' }, 502, retryAfter);
         }
 
         const data = (await upstream.json()) as { patientToken?: string };
         if (!data.patientToken) {
-          return jsonResponse({ error: 'Missing patient verification token from lab system.' }, 502, corsHeaders);
+          logTrace('error', 'upstream.verify_missing_token', trace, { status: 502, upstreamStatus: upstream.status });
+          return respond({ error: 'Missing patient verification token from lab system.' }, 502, retryAfter);
         }
 
         if (usedOtpTokens.size >= MAX_MAP_ENTRIES) usedOtpTokens.clear();
         usedOtpTokens.add(otpToken);
         otpFailureCounts.delete(otpToken);
 
-        return jsonResponse({ patientToken: data.patientToken, expiresInSec: 1800 }, 200, corsHeaders);
+        return respond({ patientToken: data.patientToken, expiresInSec: 1800 }, 200);
       }
 
       // 3. List Patient Reports across active branches
       if (path.endsWith('/reports/list') || path.endsWith('/reports')) {
         const patientToken = typeof body.patientToken === 'string' ? body.patientToken.trim() : '';
         if (!patientToken) {
-          return jsonResponse({ error: 'Verification session is required.' }, 400, corsHeaders);
+          return respond({ error: 'Verification session is required.' }, 400);
         }
 
-        const branchIds = await resolveBranchIds(env);
+        const branchIds = await resolveBranchIds(env, trace);
         const branchResponses = await Promise.all(
           branchIds.map(async (labId) => {
             const res = await fetchWithLabToken(
@@ -515,6 +658,7 @@ export default {
                 method: 'GET',
                 headers: { 'patient-authorization': `Bearer ${patientToken}` },
               },
+              trace,
             );
             return { labId, res };
           }),
@@ -522,19 +666,13 @@ export default {
 
         const unauthorized = branchResponses.find((r) => r.res.status === 401);
         if (unauthorized && branchResponses.every((r) => !r.res.ok)) {
-          return jsonResponse(
-            { error: 'Your report session expired. Please verify your mobile number again.' },
-            401,
-            corsHeaders,
-          );
+          logTrace('warn', 'upstream.reports_unauthorized', trace, { status: 401, upstreamStatus: 401 });
+          return respond({ error: 'Your report session expired. Please verify your mobile number again.' }, 401);
         }
 
         if (branchResponses.every((r) => !r.res.ok)) {
-          return jsonResponse(
-            { error: 'Unable to fetch reports right now. Please contact lab reception on WhatsApp or phone.' },
-            502,
-            corsHeaders,
-          );
+          logTrace('error', 'upstream.reports_failed', trace, { status: 502, upstreamStatus: branchResponses[0]?.res.status });
+          return respond({ error: 'Unable to fetch reports right now. Please contact lab reception on WhatsApp or phone.' }, 502, { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) });
         }
 
         const seenIds = new Set<string>();
@@ -575,65 +713,64 @@ export default {
         }
 
         normalized.sort((a, b) => (b.reportDate || '').localeCompare(a.reportDate || ''));
-        return jsonResponse({ reports: normalized }, 200, corsHeaders);
+        return respond({ reports: normalized }, 200);
       }
 
       // 4. Stream Verified PDF Report via HMAC-signed fileToken
       if (path.endsWith('/reports/file') || path.endsWith('/file')) {
         const fileToken = typeof body.fileToken === 'string' ? body.fileToken.trim() : '';
         if (!fileToken) {
-          return jsonResponse({ error: 'Missing report download token.' }, 400, corsHeaders);
+          return respond({ error: 'Missing report download token.' }, 400);
         }
 
         const reportUrl = await verifyFileToken(fileToken, env.FLABS_CLIENT_SECRET);
         if (!reportUrl || !isAllowedReportUrl(reportUrl, env)) {
-          return jsonResponse(
+          return respond(
             { error: 'Download link expired or invalid. Please refresh your reports list.' },
             401,
-            corsHeaders,
           );
         }
 
-        const pdfRes = await fetch(reportUrl, {
-          method: 'GET',
-          redirect: 'manual',
-          signal: AbortSignal.timeout(15_000),
-        });
+        const pdfRes = await timedFetch(reportUrl, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(15_000) }, trace);
+        const retryAfter = { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) };
         if (!pdfRes.ok) {
-          return jsonResponse(
-            { error: 'Unable to load PDF report from storage. Please contact lab reception.' },
-            502,
-            corsHeaders,
-          );
+          logTrace('error', 'upstream.pdf_failed', trace, { status: 502, upstreamStatus: pdfRes.status });
+          return respond({ error: 'Unable to load PDF report from storage. Please contact lab reception.' }, 502, retryAfter);
         }
 
         const pdfBytes = await pdfRes.arrayBuffer();
         const header = new TextDecoder().decode(new Uint8Array(pdfBytes.slice(0, 5)));
         if (header !== '%PDF-') {
-          return jsonResponse(
-            { error: 'Invalid PDF response from report storage. Please contact lab reception.' },
-            502,
-            corsHeaders,
-          );
+          logTrace('error', 'upstream.pdf_invalid', trace, { status: 502, upstreamStatus: pdfRes.status });
+          return respond({ error: 'Invalid PDF response from report storage. Please contact lab reception.' }, 502, retryAfter);
         }
 
         const filename = sanitizeFilename(body.filename, new Date().toISOString().slice(0, 10));
         return new Response(pdfBytes, {
           status: 200,
-          headers: {
-            ...corsHeaders,
+          headers: withObservabilityHeaders(corsHeaders, trace, {
             'Content-Type': 'application/pdf',
             'Content-Disposition': `attachment; filename="${filename}"`,
-          },
+          }),
         });
       }
 
-      return jsonResponse({ error: 'Unknown report route.' }, 404, corsHeaders);
-    } catch {
-      return jsonResponse(
-        { error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' },
-        502,
-        corsHeaders,
+      return respond({ error: 'Unknown report route.' }, 404);
+    } catch (err) {
+      const timedOut = isTimeoutError(err);
+      const status = timedOut ? 504 : 502;
+      logTrace('error', timedOut ? 'upstream.timeout' : 'upstream.error', trace, {
+        status,
+        errorName: safeErrorName(err),
+      });
+      return respond(
+        {
+          error: timedOut
+            ? 'Lab report service timed out. Please try again shortly or contact our desk on WhatsApp or phone.'
+            : 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.',
+        },
+        status,
+        { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) },
       );
     }
   },
