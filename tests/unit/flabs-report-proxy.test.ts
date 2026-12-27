@@ -44,6 +44,7 @@ describe('Flabs patient report proxy worker contract', () => {
   let localBaseUrl = '';
   const baseUrl = MOCK_HTTPS_ORIGIN;
   const realFetch = globalThis.fetch.bind(globalThis);
+  let globalOtpSeq = 0;
   const state: MockFlabsState = {
     authCalls: 0,
     refreshCalls: 0,
@@ -131,8 +132,9 @@ describe('Flabs patient report proxy worker contract', () => {
           );
           return;
         }
+        globalOtpSeq += 1;
         res.writeHead(200, { 'Content-Type': 'application/json' });
-        res.end(JSON.stringify({ otpToken: `otp-jwt-${state.otpRequests.length}` }));
+        res.end(JSON.stringify({ otpToken: `otp-jwt-${globalOtpSeq}` }));
         return;
       }
 
@@ -250,20 +252,35 @@ describe('Flabs patient report proxy worker contract', () => {
     path: string,
     body: unknown,
     ip = '203.0.113.10',
-    env = makeEnv(),
+    env: Record<string, unknown> = makeEnv(),
     extraHeaders: Record<string, string> = {},
+    method: 'GET' | 'POST' = 'POST',
   ) {
     const req = new Request(`https://sawariyadiagnostics.com${path}`, {
-      method: 'POST',
+      method,
       headers: {
         Origin: 'https://sawariyadiagnostics.com',
-        'Content-Type': 'application/json',
+        ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
         'CF-Connecting-IP': ip,
         ...extraHeaders,
       },
-      body: JSON.stringify(body),
+      ...(method === 'POST' ? { body: JSON.stringify(body) } : {}),
     });
     return worker.fetch(req, env as never);
+  }
+
+  function makeMockKv(throwOnPut = false) {
+    const store = new Map<string, string>();
+    return {
+      store,
+      async get(key: string) {
+        return store.get(key) ?? null;
+      },
+      async put(key: string, value: string) {
+        if (throwOnPut) throw new Error('KV quota exceeded');
+        store.set(key, value);
+      },
+    };
   }
 
   it('sends contact (not phoneNumber) to Flabs getLoginOTP and caches lab authToken', async () => {
@@ -502,6 +519,93 @@ describe('Flabs patient report proxy worker contract', () => {
       }
     } finally {
       errorSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
+  });
+
+  it('serves /api/reports/health, delegates non-API GETs to ASSETS, and enforces KV-backed replay/failure locks', async () => {
+    const kv = makeMockKv();
+    const assetsCalled: string[] = [];
+    const envWithBindings = {
+      ...makeEnv({ FLABS_CLIENT_ID: 'client-id-kv' }),
+      REPORT_STATE: kv,
+      ASSETS: {
+        async fetch(req: Request) {
+          assetsCalled.push(new URL(req.url).pathname);
+          return new Response('<html>Asset OK</html>', { status: 200 });
+        },
+      },
+    };
+
+    // Health endpoint reports configured & kvBound with observability headers and without exposing secrets
+    const healthRes = await callWorker('/api/reports/health', null, '203.0.113.80', envWithBindings, {}, 'GET');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.headers.get('X-Request-ID')).toBeTruthy();
+    expect(healthRes.headers.get('Server-Timing')).toMatch(/^total;dur=\d+\.\d+, upstream;dur=\d+\.\d+$/);
+    const healthJson = (await healthRes.json()) as { ok: boolean; configured: boolean; kvBound: boolean };
+    expect(healthJson).toEqual({ ok: true, configured: true, kvBound: true });
+
+    const healthAliasRes = await callWorker('/health', null, '203.0.113.80', { ...envWithBindings, ASSETS: undefined }, {}, 'GET');
+    expect(healthAliasRes.status).toBe(200);
+    expect(healthAliasRes.headers.get('X-Request-ID')).toBeTruthy();
+    expect(healthAliasRes.headers.get('Server-Timing')).toMatch(/^total;dur=\d+\.\d+, upstream;dur=\d+\.\d+$/);
+
+    // Non-API requests fall through to ASSETS binding cleanly
+    const assetRes = await callWorker('/index.html', null, '203.0.113.80', envWithBindings, {}, 'GET');
+    expect(assetRes.status).toBe(200);
+    expect(await assetRes.text()).toBe('<html>Asset OK</html>');
+    expect(assetsCalled).toEqual(['/index.html']);
+
+    // KV records used token and cooldown keys (hashed, no raw PII)
+    const reqRes = await callWorker('/api/reports/otp/request', { mobile: '9888888881' }, '203.0.113.81', envWithBindings);
+    expect(reqRes.status).toBe(200);
+    const { otpToken } = (await reqRes.json()) as { otpToken: string };
+    expect(kv.store.size).toBeGreaterThan(0);
+    expect([...kv.store.keys()].some((k) => k.startsWith('cool:'))).toBe(true);
+    expect([...kv.store.keys()].some((k) => k.includes('9888888881'))).toBe(false);
+
+    const verRes = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken }, '203.0.113.81', envWithBindings);
+    expect(verRes.status).toBe(200);
+    expect([...kv.store.keys()].some((k) => k.startsWith('used:'))).toBe(true);
+
+    // Multi-edge KV cooldown, replay, and wrong-OTP lockout enforced even without in-memory entries
+    const digest = async (value: string) => {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+      return Array.from(new Uint8Array(buf))
+        .map((b) => b.toString(16).padStart(2, '0'))
+        .join('');
+    };
+    const kvOnly = makeMockKv();
+    kvOnly.store.set(`cool:${await digest(`${baseUrl}:9888888883`)}`, '1');
+    kvOnly.store.set(`used:${await digest('edge-used-token')}`, '1');
+    kvOnly.store.set(`fail:${await digest('edge-locked-token')}`, '5');
+    const edgeEnv = { ...makeEnv({ FLABS_CLIENT_ID: 'client-id-edge' }), REPORT_STATE: kvOnly };
+
+    const kvCoolRes = await callWorker('/api/reports/otp/request', { mobile: '9888888883' }, '203.0.113.83', edgeEnv);
+    expect(kvCoolRes.status).toBe(429);
+    expect(Number(kvCoolRes.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
+
+    const kvReplayRes = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken: 'edge-used-token' }, '203.0.113.83', edgeEnv);
+    expect(kvReplayRes.status).toBe(401);
+
+    const kvLockRes = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken: 'edge-locked-token' }, '203.0.113.83', edgeEnv);
+    expect(kvLockRes.status).toBe(429);
+    expect(Number(kvLockRes.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
+
+    // Graceful degradation + safe structured warning if KV throws quota errors on write
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const flakyEnv = { ...makeEnv({ FLABS_CLIENT_ID: 'client-id-flaky' }), REPORT_STATE: makeMockKv(true) };
+      const reqFlaky = await callWorker('/api/reports/otp/request', { mobile: '9888888882' }, '203.0.113.82', flakyEnv);
+      expect(reqFlaky.status).toBe(200);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      const warnLine = String(warnSpy.mock.calls[0][0]);
+      const parsedWarn = JSON.parse(warnLine) as Record<string, unknown>;
+      expect(parsedWarn.event).toBe('kv.write_failed');
+      expect(parsedWarn.errorName).toBe('Error');
+      expect(warnLine).not.toContain('9888888882');
+      expect(warnLine).not.toContain('cool:');
+    } finally {
       warnSpy.mockRestore();
     }
   });

@@ -234,7 +234,8 @@ export function ReportDownloadModal({
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 10_000);
+      setStatusMsg('PDF downloaded. Check your Downloads folder or tap Share PDF.');
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Unable to download PDF.');
     } finally {

@@ -11,6 +11,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "tsc -b && vite build && tsx scripts/postbuild-seo.mjs && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
+    "build:live": "cross-env VITE_REPORT_PROXY_URL=/api/reports npm run build",
     "stage:pages": "tsx scripts/stage-pages-artifact.ts stage",
     "validate:public-artifact": "tsx scripts/stage-pages-artifact.ts validate",
     "build:dev": "vite build --mode development",
@@ -27,7 +28,7 @@
     "start": "node dist/server.cjs",
     "preview": "vite preview",
     "predeploy": "npm run check",
-    "deploy": "wrangler deploy"
+    "deploy": "npm run build:live && wrangler deploy"
   },
   "dependencies": {
     "@calcom/embed-react": "^1.5.3",
