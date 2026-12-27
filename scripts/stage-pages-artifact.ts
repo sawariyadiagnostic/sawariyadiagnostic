@@ -6,6 +6,35 @@ const SOURCE_DIR = path.resolve(process.cwd(), 'dist');
 const STAGED_DIR = path.resolve(process.cwd(), 'dist-pages');
 const REQUIRED_FILES = ['index.html', '404.html', 'sitemap.xml', 'robots.txt', 'release.json', 'llms.txt', 'catalog.json', 'ai.txt'];
 const FORBIDDEN_FILE = /(?:^|[\\/])server\.cjs(?:\.map)?$|\.map$/i;
+const SCANNABLE_EXTENSION = /\.(?:html|js|css|json|txt)$/i;
+const SECRET_PATTERN = /FLABS_CLIENT_SECRET|BEGIN PRIVATE KEY|sk_live_|ghp_|AIzaSy/;
+
+function collectRelativeFiles(root: string, current = root): string[] {
+  const results: string[] = [];
+  for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+    const fullPath = path.join(current, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...collectRelativeFiles(root, fullPath));
+    } else if (entry.isFile()) {
+      results.push(path.relative(root, fullPath));
+    }
+  }
+  return results;
+}
+
+function assertNoSecretPatterns(directory: string): void {
+  const matches: string[] = [];
+  for (const relPath of collectRelativeFiles(directory)) {
+    if (!SCANNABLE_EXTENSION.test(relPath)) continue;
+    const content = fs.readFileSync(path.join(directory, relPath), 'utf8');
+    if (SECRET_PATTERN.test(content)) {
+      matches.push(relPath);
+    }
+  }
+  if (matches.length) {
+    throw new Error(`Public artifact contains potential secret material in: ${matches.join(', ')}`);
+  }
+}
 
 export function validatePublicArtifact(directory = STAGED_DIR): true {
   if (!fs.existsSync(directory) || !fs.statSync(directory).isDirectory()) {
@@ -37,6 +66,8 @@ export function validatePublicArtifact(directory = STAGED_DIR): true {
   if (forbidden.length) {
     throw new Error(`Public artifact contains forbidden files: ${forbidden.join(', ')}`);
   }
+
+  assertNoSecretPatterns(directory);
 
   return true;
 }

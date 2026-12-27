@@ -13,6 +13,13 @@ dist-pages
 dist-ssr
 *.local
 
+# Secret environment files
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

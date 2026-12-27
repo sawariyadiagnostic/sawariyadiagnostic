@@ -39,6 +39,7 @@ const options = {
   port: 443,
   path: '/IndexNow',
   method: 'POST',
+  timeout: 5000,
   headers: {
     'Content-Type': 'application/json; charset=utf-8',
     'Content-Length': Buffer.byteLength(payload)
@@ -52,6 +53,10 @@ const req = https.request(options, (res) => {
   } else {
     console.warn(`[IndexNow] Search engines returned HTTP ${res.statusCode}. Check if key file is accessible.`);
   }
+});
+
+req.on('timeout', () => {
+  req.destroy(new Error('Request timed out'));
 });
 
 req.on('error', (error) => {
