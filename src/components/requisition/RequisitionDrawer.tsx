@@ -81,8 +81,18 @@ export function RequisitionDrawer() {
     const parts: string[] = [];
     if (selectedPanels.length > 0) parts.push(`${selectedPanels.length} clinical panel${selectedPanels.length === 1 ? '' : 's'}`);
     if (selectedTests.length > 0) parts.push(`${selectedTests.length} individual test${selectedTests.length === 1 ? '' : 's'}`);
-    return `${parts.join(' + ')} selected`;
+    return parts.length > 0 ? `${parts.join(' + ')} selected` : 'No tests selected yet';
   }, [selectedPanels.length, selectedTests.length]);
+
+  const scrollToTestsCatalog = () => {
+    setOpen(false);
+    setTimeout(() => {
+      document.getElementById('tests')?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }, 150);
+  };
 
   return <>
     {totalCount > 0 && <div className="hidden md:block fixed bottom-6 right-[92px] z-[105]">
@@ -215,10 +225,10 @@ export function RequisitionDrawer() {
               </div>
               <div className="h-1.5 w-full rounded-full bg-slate-200/80 overflow-hidden" aria-hidden="true">
                 <div
-                  className={`h-full rounded-full transition-all duration-300 ${
+                  className={`h-full w-full origin-left rounded-full transition-transform duration-300 ${
                     isOutstationEligible ? 'bg-emerald-600' : 'bg-[#155E9A]'
                   }`}
-                  style={{ width: `${outstationProgress}%` }}
+                  style={{ transform: `scaleX(${outstationProgress / 100})` }}
                 />
               </div>
               <p className="text-[11px] text-slate-600 leading-snug">
@@ -227,12 +237,7 @@ export function RequisitionDrawer() {
               {!isOutstationEligible && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    setTimeout(() => {
-                      document.getElementById('tests')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                    }, 150);
-                  }}
+                  onClick={scrollToTestsCatalog}
                   className="mt-1 inline-flex items-center justify-center min-h-11 px-3.5 py-2 rounded-[12px] bg-white border border-blue-200 text-xs font-bold text-[#155E9A] hover:bg-blue-50 transition-colors cursor-pointer"
                 >
                   Add more tests to reach ₹1,000 →
@@ -247,7 +252,17 @@ export function RequisitionDrawer() {
             </div>
             <p className="mt-3 text-xs leading-relaxed text-slate-600">The lab confirms availability and any collection charges; no appointment is booked until confirmed.</p>
           </> : <div className="space-y-4">
-            <p className="rounded-[16px] border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 apple-squircle-inner">No tests selected. Return to the catalog to choose tests.</p>
+            <div className="rounded-[16px] border border-slate-200 bg-slate-50 p-4 space-y-3 text-sm text-slate-600 apple-squircle-inner">
+              <p>No tests selected. Return to the catalog to choose tests.</p>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={scrollToTestsCatalog}
+                className="action-button btn-outline squircle-btn apple-pressable min-h-11 rounded-[14px] px-4 text-xs font-bold text-[#155E9A] border-blue-200 bg-white hover:bg-blue-50 active:scale-[0.96] cursor-pointer"
+              >
+                Browse tests
+              </Button>
+            </div>
             <div className="rounded-[16px] border border-emerald-200 bg-emerald-50/60 p-4 space-y-2 apple-squircle-inner">
               <div className="flex items-center gap-2 text-xs font-bold text-emerald-900">
                 <Camera className="w-4 h-4 text-emerald-700" />

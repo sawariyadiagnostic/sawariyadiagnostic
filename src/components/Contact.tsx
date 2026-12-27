@@ -1,11 +1,14 @@
 'use client';
 
+import { useState } from 'react';
 import { siteConfig, telHref } from '@/config/site';
 import { Clock, PhoneCall, MapPin, Navigation, ExternalLink, Mail, Phone } from 'lucide-react';
 import { Button } from './ui/button';
 import { footer } from '@/data/website-content';
 
 export function Contact() {
+  const [isMapLoaded, setIsMapLoaded] = useState(false);
+
   return (
     <section id="contact" className="relative fluid-section bg-[#F8FAFC] overflow-hidden">
       {/* Liquid Organic Mesh Gradient Background */}
@@ -131,6 +134,15 @@ export function Contact() {
               {/* Embedded Google Map Iframe (7 cols) */}
               <div className="lg:col-span-7">
                 <div className="w-full h-[320px] sm:h-[400px] rounded-[22px] overflow-hidden border border-slate-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.06)] relative bg-slate-50">
+                  <div
+                    aria-hidden="true"
+                    className={`absolute inset-0 z-[5] bg-slate-100 flex flex-col items-center justify-center gap-2 text-slate-500 pointer-events-none transition-opacity duration-300 ${
+                      isMapLoaded ? 'opacity-0' : 'opacity-100 animate-pulse'
+                    }`}
+                  >
+                    <MapPin className="w-7 h-7 text-slate-400" />
+                    <span className="text-xs font-semibold">Loading map…</span>
+                  </div>
                   <div className="absolute top-3 right-3 z-10 pointer-events-auto">
                     <a
                       href={footer.contact.mapsLink}
@@ -153,6 +165,7 @@ export function Contact() {
                     allowFullScreen={true}
                     loading="lazy"
                     referrerPolicy="no-referrer-when-downgrade"
+                    onLoad={() => setIsMapLoaded(true)}
                     className="w-full h-full block"
                   />
                 </div>

@@ -67,7 +67,7 @@ export function MobileBottomDock({
   return (
     <nav
       aria-label="Mobile Quick Actions"
-      className="fixed bottom-3 inset-x-0 z-[120] px-2.5 sm:px-3 md:hidden pointer-events-none"
+      className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] inset-x-0 z-[120] px-2.5 sm:px-3 md:hidden pointer-events-none"
     >
       <div className="mx-auto max-w-md pointer-events-auto">
         <div

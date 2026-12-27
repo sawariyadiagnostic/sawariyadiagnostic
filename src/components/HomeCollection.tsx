@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { m } from 'framer-motion';
 import { Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Coffee, ExternalLink, Home, MessageCircle, Phone, Pill, ShieldCheck, Sparkles, Syringe } from 'lucide-react';
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
@@ -28,6 +28,8 @@ export function HomeCollection() {
   const [showCalendar, setShowCalendar] = useState(false);
   const [calendarError, setCalendarError] = useState(false);
   const [useDirectEmbed, setUseDirectEmbed] = useState(false);
+  const [isCalendarReady, setIsCalendarReady] = useState(false);
+  const calEmbedRef = useRef<HTMLDivElement | null>(null);
   const [activeBentoTab, setActiveBentoTab] = useState<'fasting' | 'opd'>('fasting');
   const [istHomeOpen, setIstHomeOpen] = useState(() => isIstHomeCollectionOpen());
   const { selectedPanels, selectedTests, isOpen: isDrawerOpen, setOpen: setDrawerOpen } = useRequisition();
@@ -81,17 +83,55 @@ export function HomeCollection() {
   }, [showCalendar, useDirectEmbed]);
 
   useEffect(() => {
-    if (showCalendar && !useDirectEmbed) {
-      // If the embed script is blocked by an ad-blocker or hangs, switch cleanly to direct iframe
-      const timer = setTimeout(() => {
-        const calIframe = document.querySelector('#home-collection iframe[src*="cal.com"]');
-        if (!calIframe) {
-          setUseDirectEmbed(true);
-        }
-      }, 6500);
-      return () => clearTimeout(timer);
+    setIsCalendarReady(false);
+    if (showCalendar) {
+      setCalendarError(false);
     }
   }, [showCalendar, useDirectEmbed]);
+
+  useEffect(() => {
+    if (!showCalendar || useDirectEmbed) return;
+    // If the embed script is blocked by an ad-blocker or hangs, switch cleanly to direct iframe
+    const timer = setTimeout(() => {
+      const calIframe = document.querySelector('#home-collection iframe[src*="cal.com"]');
+      if (!calIframe) {
+        setUseDirectEmbed(true);
+      }
+    }, 5000);
+
+    const container = calEmbedRef.current;
+    let boundIframe: HTMLIFrameElement | null = null;
+    const handleLoad = () => setIsCalendarReady(true);
+
+    const attachIframeLoad = () => {
+      const iframe = container?.querySelector<HTMLIFrameElement>('iframe[src*="cal.com"]');
+      if (iframe && iframe !== boundIframe) {
+        boundIframe?.removeEventListener('load', handleLoad);
+        boundIframe = iframe;
+        boundIframe.addEventListener('load', handleLoad, { once: true });
+      }
+    };
+
+    attachIframeLoad();
+    const observer = container ? new MutationObserver(attachIframeLoad) : null;
+    if (observer && container) {
+      observer.observe(container, { childList: true, subtree: true });
+    }
+
+    return () => {
+      clearTimeout(timer);
+      observer?.disconnect();
+      boundIframe?.removeEventListener('load', handleLoad);
+    };
+  }, [showCalendar, useDirectEmbed]);
+
+  useEffect(() => {
+    if (!showCalendar || !useDirectEmbed || isCalendarReady || calendarError) return;
+    const timer = setTimeout(() => {
+      setCalendarError(true);
+    }, 8000);
+    return () => clearTimeout(timer);
+  }, [showCalendar, useDirectEmbed, isCalendarReady, calendarError]);
 
   const whatsappUrl = whatsappHref('Hello Sawariya Diagnostic, I would like to ask about home sample collection.');
 
@@ -287,14 +327,33 @@ export function HomeCollection() {
                           className="w-full h-[560px] sm:h-[620px] min-h-[520px] rounded-[16px] overflow-hidden bg-white shadow-inner relative"
                           style={{ isolation: 'isolate', zIndex: 1 }}
                         >
+                          <div
+                            aria-hidden="true"
+                            className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-50 p-6 text-slate-500 pointer-events-none transition-opacity duration-300 ${
+                              isCalendarReady ? 'opacity-0' : 'opacity-100 animate-pulse'
+                            }`}
+                          >
+                            <Calendar className="w-8 h-8 text-slate-400" />
+                            <span className="text-xs font-semibold">Loading appointment calendar…</span>
+                            <div className="w-full max-w-xs space-y-2 pt-2">
+                              <div className="h-4 w-3/4 mx-auto rounded-full bg-slate-200" />
+                              <div className="grid grid-cols-7 gap-2 pt-2">
+                                {Array.from({ length: 14 }).map((_, idx) => (
+                                  <div key={idx} className="h-7 rounded-md bg-slate-200/80" />
+                                ))}
+                              </div>
+                            </div>
+                          </div>
                           {useDirectEmbed ? (
                             <iframe
                               src={`https://cal.com/${siteConfig.integrations.calLink}?layout=${typeof window !== 'undefined' && window.innerWidth < 768 ? 'column_view' : 'month_view'}`}
+                              loading="lazy"
+                              onLoad={() => setIsCalendarReady(true)}
                               className="w-full h-full min-h-[560px] border-0 bg-white"
                               title="Sawariya Diagnostics Appointment Booking"
                             />
                           ) : (
-                            <div className="w-full h-full min-h-[560px] overflow-auto touch-pan-y bg-white">
+                            <div ref={calEmbedRef} className="w-full h-full min-h-[560px] overflow-auto touch-pan-y bg-white">
                               <Cal
                                 namespace={siteConfig.integrations.calNamespace}
                                 calLink={siteConfig.integrations.calLink}

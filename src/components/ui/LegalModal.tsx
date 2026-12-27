@@ -52,7 +52,7 @@ export function LegalModal({ type, onClose }: LegalModalProps) {
     <Dialog open={Boolean(type)} onOpenChange={(open) => !open && onClose()}>
       {type && policy && Icon && (
         <DialogContent
-          className="w-[calc(100vw-32px)] sm:max-w-2xl bg-white/95 backdrop-blur-2xl rounded-[32px] shadow-[0_32px_80px_rgba(0,0,0,0.2)] border border-white/60 overflow-hidden max-h-[85vh] p-0 flex flex-col"
+          className="w-[calc(100vw-32px)] sm:max-w-2xl bg-white/95 backdrop-blur-2xl rounded-[32px] shadow-[0_32px_80px_rgba(0,0,0,0.2)] border border-white/60 overflow-hidden max-h-[85dvh] p-0 flex flex-col"
           onOpenAutoFocus={() => {
             triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           }}
