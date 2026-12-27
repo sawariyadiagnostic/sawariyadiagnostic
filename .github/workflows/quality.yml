@@ -56,5 +56,12 @@ jobs:
       - name: Browser smoke test against staged Pages artifact
         run: npm run test:e2e:pages
 
+      - name: Additional E2E tests against staged Pages artifact
+        env:
+          PLAYWRIGHT_PAGES_ARTIFACT: '1'
+          PLAYWRIGHT_HEALTH_URL: http://127.0.0.1:4173
+          PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173/
+        run: npx playwright test tests/e2e/coverage-and-ai.spec.ts tests/e2e/legal-pages.spec.ts tests/e2e/mobile-scroll-lock.spec.ts tests/e2e/report-download.spec.ts --config playwright.config.ts
+
       - name: Accessibility test against staged Pages artifact
         run: npm run test:a11y:pages
