@@ -45,7 +45,7 @@ export function Footer({
     <>
       <footer
         id="site-footer"
-        className="relative overflow-hidden bg-[#102A43] text-slate-200 border-t border-white/10 pt-12 pb-28 md:pb-12"
+        className="relative overflow-hidden bg-[#102A43] text-slate-200 border-t border-white/10 pt-12 pb-[calc(7rem+env(safe-area-inset-bottom,0px))] md:pb-12"
       >
         {/* Top Brand Spectrum Specular Hairline */}
         <div
@@ -77,8 +77,11 @@ export function Footer({
                   <img
                     src={dnaMarkSrc}
                     alt="Sawariya Diagnostic Lab DNA Emblem"
+                    width={32}
+                    height={32}
                     className="h-full w-full object-contain"
                     loading="lazy"
+                    decoding="async"
                   />
                 </div>
                 <div>
