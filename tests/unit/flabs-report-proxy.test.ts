@@ -1,6 +1,6 @@
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../../workers/lis-report-proxy';
 
 interface MockFlabsState {
@@ -10,12 +10,18 @@ interface MockFlabsState {
   otpRequests: Array<{ contact?: string; phoneNumber?: string }>;
   verifyRequests: Array<{ otp?: string; otpToken?: string }>;
   reportsCalls: Array<{ labID: string | null; authHeader: string | null; patientAuthHeader: string | null }>;
+  forwardedHeaders: Array<{ path: string; requestId: string | null; traceparent: string | null }>;
   forceAuthFailOnce: boolean;
+  forceOtp500Once: boolean;
+  forceOtpLeakErrorOnce: boolean;
   returnPlainTextVerifyError: boolean;
+  nextFetchError: Error | null;
   reportsByLab: Record<string, unknown[]>;
   pdfBody: Uint8Array;
   pdfContentType: string;
 }
+
+const MOCK_HTTPS_ORIGIN = 'https://mock-flabs.test';
 
 function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown>> {
   return new Promise((resolve, reject) => {
@@ -35,7 +41,9 @@ function readJsonBody(req: http.IncomingMessage): Promise<Record<string, unknown
 
 describe('Flabs patient report proxy worker contract', () => {
   let server: http.Server;
-  let baseUrl = '';
+  let localBaseUrl = '';
+  const baseUrl = MOCK_HTTPS_ORIGIN;
+  const realFetch = globalThis.fetch.bind(globalThis);
   const state: MockFlabsState = {
     authCalls: 0,
     refreshCalls: 0,
@@ -43,8 +51,12 @@ describe('Flabs patient report proxy worker contract', () => {
     otpRequests: [],
     verifyRequests: [],
     reportsCalls: [],
+    forwardedHeaders: [],
     forceAuthFailOnce: false,
+    forceOtp500Once: false,
+    forceOtpLeakErrorOnce: false,
     returnPlainTextVerifyError: false,
+    nextFetchError: null,
     reportsByLab: {},
     pdfBody: new TextEncoder().encode('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF'),
     pdfContentType: 'application/pdf',
@@ -53,6 +65,11 @@ describe('Flabs patient report proxy worker contract', () => {
   beforeAll(async () => {
     server = http.createServer(async (req, res) => {
       const url = new URL(req.url || '/', 'http://127.0.0.1');
+      state.forwardedHeaders.push({
+        path: url.pathname,
+        requestId: (req.headers['x-request-id'] as string | undefined) || null,
+        traceparent: (req.headers.traceparent as string | undefined) || null,
+      });
       if (req.method === 'POST' && url.pathname === '/client/auth/token') {
         state.authCalls += 1;
         res.writeHead(200, { 'Content-Type': 'application/json' });
@@ -82,6 +99,18 @@ describe('Flabs patient report proxy worker contract', () => {
       }
 
       if (req.method === 'POST' && url.pathname === '/client/patient/getLoginOTP') {
+        if (state.forceOtp500Once) {
+          state.forceOtp500Once = false;
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ message: 'Internal upstream error' }));
+          return;
+        }
+        if (state.forceOtpLeakErrorOnce) {
+          state.forceOtpLeakErrorOnce = false;
+          res.writeHead(400, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ error: { details: 'Bearer secret-token https://flabs-lab.s3.ap-south-1.amazonaws.com/report/x.pdf' } }));
+          return;
+        }
         if (state.forceAuthFailOnce) {
           state.forceAuthFailOnce = false;
           res.writeHead(401, { 'Content-Type': 'application/json' });
@@ -157,10 +186,23 @@ describe('Flabs patient report proxy worker contract', () => {
 
     await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
     const addr = server.address() as AddressInfo;
-    baseUrl = `http://127.0.0.1:${addr.port}`;
+    localBaseUrl = `http://127.0.0.1:${addr.port}`;
+    globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+      if (state.nextFetchError) {
+        const err = state.nextFetchError;
+        state.nextFetchError = null;
+        return Promise.reject(err);
+      }
+      const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (rawUrl.startsWith(MOCK_HTTPS_ORIGIN)) {
+        return realFetch(rawUrl.replace(MOCK_HTTPS_ORIGIN, localBaseUrl), init);
+      }
+      return realFetch(input, init);
+    };
   });
 
   afterAll(async () => {
+    globalThis.fetch = realFetch;
     await new Promise<void>((resolve, reject) => server.close((err) => (err ? reject(err) : resolve())));
   });
 
@@ -171,8 +213,12 @@ describe('Flabs patient report proxy worker contract', () => {
     state.otpRequests = [];
     state.verifyRequests = [];
     state.reportsCalls = [];
+    state.forwardedHeaders = [];
     state.forceAuthFailOnce = false;
+    state.forceOtp500Once = false;
+    state.forceOtpLeakErrorOnce = false;
     state.returnPlainTextVerifyError = false;
+    state.nextFetchError = null;
     state.pdfBody = new TextEncoder().encode('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF');
     state.pdfContentType = 'application/pdf';
     state.reportsByLab = {
@@ -200,13 +246,20 @@ describe('Flabs patient report proxy worker contract', () => {
     };
   }
 
-  async function callWorker(path: string, body: unknown, ip = '203.0.113.10', env = makeEnv()) {
+  async function callWorker(
+    path: string,
+    body: unknown,
+    ip = '203.0.113.10',
+    env = makeEnv(),
+    extraHeaders: Record<string, string> = {},
+  ) {
     const req = new Request(`https://sawariyadiagnostics.com${path}`, {
       method: 'POST',
       headers: {
         Origin: 'https://sawariyadiagnostics.com',
         'Content-Type': 'application/json',
         'CF-Connecting-IP': ip,
+        ...extraHeaders,
       },
       body: JSON.stringify(body),
     });
@@ -221,9 +274,10 @@ describe('Flabs patient report proxy worker contract', () => {
     expect(state.otpRequests[0]).toEqual({ contact: '8307633852' });
     expect(state.otpRequests[0]).not.toHaveProperty('phoneNumber');
 
-    // Cooldown on same mobile blocks immediate repeat
+    // Cooldown on same mobile blocks immediate repeat and includes Retry-After >= 1
     const resCooldown = await callWorker('/api/reports/otp/request', { mobile: '8307633852' }, '203.0.113.12');
     expect(resCooldown.status).toBe(429);
+    expect(Number(resCooldown.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
 
     // Different mobile reuses cached lab authToken
     const res2 = await callWorker('/api/reports/otp/request', { mobile: '9991941207' }, '203.0.113.13');
@@ -250,6 +304,7 @@ describe('Flabs patient report proxy worker contract', () => {
     const verifyCountBeforeLock = state.verifyRequests.length;
     const locked = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken }, '203.0.113.22');
     expect(locked.status).toBe(429);
+    expect(Number(locked.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
     expect(state.verifyRequests.length).toBe(verifyCountBeforeLock);
 
     // Fresh otpToken succeeds once, then replay is blocked locally
@@ -318,5 +373,136 @@ describe('Flabs patient report proxy worker contract', () => {
     const { reports } = (await listRes.json()) as { reports: Array<{ fileToken: string }> };
     const badPdfRes = await callWorker('/api/reports/file', { fileToken: reports[0].fileToken }, '203.0.113.43');
     expect(badPdfRes.status).toBe(502);
+  });
+
+  it('rejects non-https and malformed FLABS_BASE_URL with 503 without calling upstream', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      for (const badBase of ['http://v2.flabs.in', localBaseUrl, 'ftp://v2.flabs.in', 'not-a-url']) {
+        const res = await callWorker(
+          '/api/reports/otp/request',
+          { mobile: '9444444444' },
+          '203.0.113.50',
+          makeEnv({ FLABS_BASE_URL: badBase }),
+        );
+        expect(res.status).toBe(503);
+        expect(res.headers.get('X-Request-ID')).toBeTruthy();
+        expect(res.headers.get('Server-Timing')).toMatch(/^total;dur=\d+\.\d+, upstream;dur=\d+\.\d+$/);
+      }
+      expect(state.authCalls).toBe(0);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('echoes and forwards X-Request-ID, valid traceparent, and Server-Timing headers', async () => {
+    const traceparent = '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01';
+    const res = await callWorker(
+      '/api/reports/otp/request',
+      { mobile: '9555555555' },
+      '203.0.113.51',
+      makeEnv({ FLABS_CLIENT_ID: 'client-id-trace' }),
+      { 'X-Request-ID': 'req-trace-123', traceparent },
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Request-ID')).toBe('req-trace-123');
+    expect(res.headers.get('Server-Timing')).toMatch(/^total;dur=\d+\.\d+, upstream;dur=\d+\.\d+$/);
+    expect(state.forwardedHeaders.every((h) => h.requestId === 'req-trace-123' && h.traceparent === traceparent)).toBe(true);
+
+    // Invalid traceparent is dropped and unsafe request ID is replaced with UUID
+    state.forwardedHeaders = [];
+    const res2 = await callWorker(
+      '/api/reports/otp/request',
+      { mobile: '9666666666' },
+      '203.0.113.52',
+      makeEnv({ FLABS_CLIENT_ID: 'client-id-trace' }),
+      { 'X-Request-ID': 'bad id with spaces', traceparent: '00-00000000000000000000000000000000-0000000000000000-01' },
+    );
+    expect(res2.status).toBe(200);
+    const generatedId = res2.headers.get('X-Request-ID');
+    expect(generatedId).toMatch(/^[0-9a-f-]{36}$/i);
+    expect(state.forwardedHeaders[0]?.requestId).toBe(generatedId);
+    expect(state.forwardedHeaders[0]?.traceparent).toBeNull();
+  });
+
+  it('classifies upstream timeouts as 504, network errors as 502 with Retry-After, and malformed JSON as 400', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const badJsonReq = new Request('https://sawariyadiagnostics.com/api/reports/otp/request', {
+        method: 'POST',
+        headers: { Origin: 'https://sawariyadiagnostics.com', 'Content-Type': 'application/json', 'CF-Connecting-IP': '203.0.113.60' },
+        body: '{not-json',
+      });
+      const badJsonRes = await worker.fetch(badJsonReq, makeEnv() as never);
+      expect(badJsonRes.status).toBe(400);
+
+      const nullJsonRes = await callWorker('/api/reports/otp/request', null, '203.0.113.60');
+      expect(nullJsonRes.status).toBe(400);
+
+      const timeoutEnv = makeEnv({ FLABS_CLIENT_ID: 'client-id-timeout' });
+      const timeoutErr = new Error('timed out');
+      timeoutErr.name = 'TimeoutError';
+      state.nextFetchError = timeoutErr;
+      const res504 = await callWorker('/api/reports/otp/request', { mobile: '9777777771' }, '203.0.113.61', timeoutEnv);
+      expect(res504.status).toBe(504);
+      expect(res504.headers.get('Retry-After')).toBe('5');
+
+      const abortErr = new Error('aborted');
+      abortErr.name = 'AbortError';
+      state.nextFetchError = abortErr;
+      const resAbort = await callWorker('/api/reports/otp/request', { mobile: '9777777772' }, '203.0.113.62', timeoutEnv);
+      expect(resAbort.status).toBe(504);
+      expect(resAbort.headers.get('Retry-After')).toBe('5');
+
+      state.nextFetchError = new TypeError('fetch failed: internal secret-value');
+      const res502 = await callWorker('/api/reports/otp/request', { mobile: '9777777773' }, '203.0.113.63', timeoutEnv);
+      expect(res502.status).toBe(502);
+      expect(res502.headers.get('Retry-After')).toBe('5');
+      const body502 = await res502.text();
+      expect(body502).not.toContain('secret-value');
+      expect(body502).not.toContain('stack');
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('emits zero-PII structured JSON logs and scrubs Bearer/S3 leaks from upstream errors', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    try {
+      const logEnv = makeEnv({ FLABS_CLIENT_ID: 'client-id-logs', FLABS_CLIENT_SECRET: 'super-secret-xyz' });
+      state.forceOtp500Once = true;
+      const res500 = await callWorker('/api/reports/otp/request', { mobile: '8307699999' }, '203.0.113.70', logEnv);
+      expect(res500.status).toBe(502);
+      expect(res500.headers.get('Retry-After')).toBe('5');
+
+      state.forceOtpLeakErrorOnce = true;
+      const resLeak = await callWorker('/api/reports/otp/request', { mobile: '8307699998' }, '203.0.113.71', logEnv);
+      expect(resLeak.status).toBe(400);
+      const leakBody = (await resLeak.json()) as { error: string };
+      expect(leakBody.error).not.toContain('Bearer');
+      expect(leakBody.error).not.toContain('amazonaws.com');
+
+      const lines = [
+        ...errorSpy.mock.calls.map((c) => String(c[0])),
+        ...warnSpy.mock.calls.map((c) => String(c[0])),
+      ];
+      expect(lines.length).toBeGreaterThanOrEqual(2);
+      for (const line of lines) {
+        const parsed = JSON.parse(line) as Record<string, unknown>;
+        expect(parsed.service).toBe('lis-report-proxy');
+        expect(typeof parsed.ts).toBe('string');
+        expect(typeof parsed.event).toBe('string');
+        expect(typeof parsed.requestId).toBe('string');
+        expect(parsed.route).toBe('/api/reports/otp/request');
+        expect(line).not.toMatch(/\b[6-9]\d{9}\b/);
+        expect(line).not.toContain('Bearer');
+        expect(line).not.toContain('super-secret-xyz');
+        expect(line).not.toContain('203.0.113.');
+      }
+    } finally {
+      errorSpy.mockRestore();
+      warnSpy.mockRestore();
+    }
   });
 });
