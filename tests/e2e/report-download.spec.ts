@@ -51,6 +51,7 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
   let flabsServer: http.Server;
   let appServer: http.Server;
   let flabsUrl = '';
+  const mockHttpsBase = 'https://flabs.e2e.test';
   let appUrl = '';
   let mode: 'runa' | 'empty' | 'outage' = 'runa';
   let phoneCounter = 0;
@@ -129,7 +130,7 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
           JSON.stringify([
             {
               _id: '6b28f0b1c14a1d82c8c0ff01',
-              reportUrl: `${flabsUrl}/report/6b28f0b1c14a1d82c8c0ff01.pdf`,
+              reportUrl: `${mockHttpsBase}/report/6b28f0b1c14a1d82c8c0ff01.pdf`,
               reportDate: '2026-12-21T18:56:11.222Z',
               labName: 'Sawariya Diagnostic Lab',
               patientName: 'RUNA DEVI ',
@@ -166,12 +167,26 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
           },
           body: rawBody,
         });
-        const workerRes = await worker.fetch(workerReq, {
-          FLABS_CLIENT_ID: 'e2e-client',
-          FLABS_CLIENT_SECRET: 'e2e-secret',
-          FLABS_BASE_URL: flabsUrl,
-          ALLOWED_REPORT_PREFIXES: `${flabsUrl}/report/`,
-        } as never);
+        const realFetch = globalThis.fetch;
+        globalThis.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+          const target = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+          if (target.startsWith(`${mockHttpsBase}/`)) {
+            const rewritten = `${flabsUrl}${target.slice(mockHttpsBase.length)}`;
+            return realFetch(rewritten, init);
+          }
+          return realFetch(input, init);
+        };
+        let workerRes: Response;
+        try {
+          workerRes = await worker.fetch(workerReq, {
+            FLABS_CLIENT_ID: 'e2e-client',
+            FLABS_CLIENT_SECRET: 'e2e-secret',
+            FLABS_BASE_URL: mockHttpsBase,
+            ALLOWED_REPORT_PREFIXES: `${mockHttpsBase}/report/`,
+          } as never);
+        } finally {
+          globalThis.fetch = realFetch;
+        }
         const outHeaders: Record<string, string> = {};
         workerRes.headers.forEach((v, k) => {
           outHeaders[k] = v;
