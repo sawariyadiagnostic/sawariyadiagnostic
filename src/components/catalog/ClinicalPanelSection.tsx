@@ -1,14 +1,20 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Check, Clock, Plus } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { Check, Clock, MessageSquare, Plus, Search } from 'lucide-react';
 import { clinicalPanels, matchesPanelCategory, matchesPanelSearch, type ClinicalPanel } from '@/data/clinicalPanelManifest';
 import { expandSearchTerms } from '@/lib/search-fuse';
 import { useRequisition } from '../requisition/RequisitionContext';
+import { whatsappHref } from '@/config/site';
 import { formatInr } from '@/lib/utils';
 import { Button } from '../ui/button';
 import { MetricDisplay } from '../ui/MetricDisplay';
 import { ClinicalPanelDetailModal } from './ClinicalPanelDetailModal';
+
+const getScrollBehavior = (): ScrollBehavior =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth';
 
 export interface ClinicalPanelSectionProps {
   searchQuery?: string;
@@ -17,6 +23,7 @@ export interface ClinicalPanelSectionProps {
   onClearTargetPanel?: () => void;
   matchingTestsCount?: number;
   onSwitchToTests?: () => void;
+  onClearFilters?: () => void;
 }
 
 export function ClinicalPanelSection({
@@ -26,6 +33,7 @@ export function ClinicalPanelSection({
   onClearTargetPanel,
   matchingTestsCount = 0,
   onSwitchToTests,
+  onClearFilters,
 }: ClinicalPanelSectionProps = {}) {
   const [highlightedPanelId, setHighlightedPanelId] = useState<string | null>(null);
   const [detailPanel, setDetailPanel] = useState<ClinicalPanel | null>(null);
@@ -38,12 +46,13 @@ export function ClinicalPanelSection({
     setHighlightedPanelId(targetId);
 
     const timer = setTimeout(() => {
+      const behavior = getScrollBehavior();
       const el = document.getElementById(`panel-${targetId}`);
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+        el.scrollIntoView({ behavior, block: 'center', inline: 'center' });
       } else {
         const catalog = document.getElementById('tests');
-        catalog?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        catalog?.scrollIntoView({ behavior, block: 'start' });
       }
     }, 120);
 
@@ -64,12 +73,22 @@ export function ClinicalPanelSection({
     togglePanel(panel.id);
   };
 
-  const searchTerms = searchQuery.trim() ? expandSearchTerms(searchQuery) : [];
-  const filteredPanels = clinicalPanels.filter(
-    (panel) =>
-      (searchTerms.length === 0 || searchTerms.some((term) => matchesPanelSearch(panel, term))) &&
-      matchesPanelCategory(panel, selectedCategory),
-  );
+  const filteredPanels = useMemo(() => {
+    const searchTerms = searchQuery.trim() ? expandSearchTerms(searchQuery) : [];
+    return clinicalPanels.filter(
+      (panel) =>
+        (searchTerms.length === 0 || searchTerms.some((term) => matchesPanelSearch(panel, term))) &&
+        matchesPanelCategory(panel, selectedCategory),
+    );
+  }, [searchQuery, selectedCategory]);
+
+  const handleClearFilters = () => {
+    if (onClearFilters) {
+      onClearFilters();
+    } else if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('sawariya:search', { detail: { query: '' } }));
+    }
+  };
 
   return (
     <div className="mb-8 sm:mb-12">
@@ -98,13 +117,15 @@ export function ClinicalPanelSection({
       )}
 
       {/* Mobile Sideways Swipe Indicator */}
-      <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2 px-1 md:hidden">
-        <span>Showing {filteredPanels.length} test panels</span>
-        <span className="inline-flex items-center gap-1 text-[#155E9A] font-bold">
-          <span>Swipe sideways</span>
-          <span>➔</span>
-        </span>
-      </div>
+      {filteredPanels.length > 0 && (
+        <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2 px-1 md:hidden">
+          <span>Showing {filteredPanels.length} test panels</span>
+          <span className="inline-flex items-center gap-1 text-[#155E9A] font-bold">
+            <span>Swipe sideways</span>
+            <span>➔</span>
+          </span>
+        </div>
+      )}
 
       {/* Panels Track: Sideways on Mobile, Responsive Grid on Desktop */}
       {filteredPanels.length === 0 ? (
@@ -129,9 +150,28 @@ export function ClinicalPanelSection({
             )}
           </div>
         ) : (
-          <div role="status" className="rounded-[24px] border border-slate-200 bg-white p-8 text-center shadow-sm max-w-xl mx-auto">
-            <h4 className="text-base font-bold text-[#102A43]">No test panels match &quot;{searchQuery}&quot;</h4>
-            <p className="mt-1 text-xs sm:text-sm text-slate-600">Try switching to Individual Tests tab to search across all individual lab tests.</p>
+          <div role="status" aria-live="polite" className="rounded-[24px] border border-slate-200 bg-white p-6 sm:p-8 text-center shadow-sm max-w-xl mx-auto space-y-4">
+            <div className="w-12 h-12 rounded-full bg-blue-50 text-[#155E9A] mx-auto flex items-center justify-center border border-blue-200/80">
+              <Search className="w-5 h-5" />
+            </div>
+            <div className="text-center">
+              <h4 className="text-base font-bold text-[#102A43]">No test panels match &quot;{searchQuery}&quot;</h4>
+              <p className="mt-1 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                Looking for a specific profile or investigation not listed? Ask our desk on WhatsApp for direct price confirmation or reset your filters.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+              <a
+                href={whatsappHref(`Hello Sawariya Diagnostic, I searched for "${searchQuery}" and would like to confirm panel availability and price.`)}
+                className="action-button btn-whatsapp squircle-btn apple-pressable min-h-11 px-5 rounded-[16px] font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 text-white shadow-sm hover:shadow active:scale-[0.96]"
+              >
+                <MessageSquare className="w-4 h-4" />
+                <span>Ask Desk on WhatsApp</span>
+              </a>
+              <Button type="button" variant="outline" onClick={handleClearFilters} className="action-button btn-outline squircle-btn apple-pressable min-h-11 px-5 rounded-[16px] font-bold text-xs sm:text-sm cursor-pointer">
+                Clear filters
+              </Button>
+            </div>
           </div>
         )
       ) : (
