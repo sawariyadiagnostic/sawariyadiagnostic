@@ -1,0 +1,4 @@
+Contact: mailto:info@sawariyadiagnostics.com
+Expires: 2027-12-28T00:00:00Z
+Preferred-Languages: en, hi
+Canonical: https://sawariyadiagnostics.com/.well-known/security.txt

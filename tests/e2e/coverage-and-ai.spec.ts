@@ -167,8 +167,11 @@ test('verifies Hero search fallback, Cal.com stacking/errors, Google Maps URL, a
   const homeSection = page.locator('#home-collection');
   await homeSection.scrollIntoViewIfNeeded();
   await homeSection.getByRole('button', { name: /Open appointment calendar/i }).click();
-  await expect(homeSection.locator('iframe[src*="cal.com"]').first()).toBeVisible({ timeout: 20_000 });
-  await page.waitForTimeout(1500);
+  const calFrame = homeSection.locator('iframe[src*="cal.com"]').first();
+  await expect(calFrame).toBeVisible({ timeout: 20_000 });
+  await expect(calFrame).toHaveAttribute('src', /^https:\/\/(?:app\.)?cal\.com\//);
+  const calLoadingOverlay = homeSection.locator('[aria-hidden="true"]').filter({ hasText: 'Loading appointment calendar…' });
+  await expect(calLoadingOverlay).toHaveCSS('opacity', '0', { timeout: 20_000 });
   expect(pageErrors.filter((e) => e.includes('Unhandled Action'))).toEqual([]);
   expect(deniedErrors).toEqual([]);
 });

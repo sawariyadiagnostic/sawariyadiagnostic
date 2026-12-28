@@ -25,7 +25,7 @@ Current policy:
 - Block production releases on high/critical production dependencies.
 - Keep the full-tree audit visible in maintenance work.
 - Do not use `npm audit fix --force` without a compatibility branch and complete lint/type/unit/browser/build verification.
-- Upgrade Vite/Vitest together because the current application is on Vite 5 and latest Vitest requires a newer Vite major.
+- Upgrade Vite/Vitest together to maintain compatibility across major toolchain releases (the application is currently on `vite@8.3.0` and `vitest@5.0.0`).
 - Prefer a planned major-toolchain task over a forced lockfile rewrite.
 - Review Dependabot pull requests with the full quality workflow before merge.
 
