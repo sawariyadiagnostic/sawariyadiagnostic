@@ -7,9 +7,10 @@ import { Input } from './ui/input';
 import { Navbar } from './layout/Navbar';
 import { MobileMenu } from './layout/MobileMenu';
 import { ReportDownloadModal } from './ui/ReportDownloadModal';
+import { ClinicalPanelDetailModal } from './catalog/ClinicalPanelDetailModal';
 import { whatsappHref } from '@/config/site';
 import { dispatchCatalogSearch } from '@/lib/catalog-events';
-import { clinicalPanels, panelsById } from '@/data/clinicalPanelManifest';
+import { clinicalPanels, panelsById, type ClinicalPanel } from '@/data/clinicalPanelManifest';
 import { testsById } from '@/data/publishedCatalog';
 import { useRequisition } from './requisition/RequisitionContext';
 import type { SemanticSearchResult } from '@/lib/search-fuse';
@@ -27,10 +28,27 @@ function formatReportTurnaround(raw: string): string {
   return /^Report in\b/i.test(cleaned) ? cleaned : `Report in ${cleaned}`;
 }
 
+function getPanelSummaryLabel(panel: ClinicalPanel): string {
+  if (panel.id === 'panel-thyroid' && panel.shortCode) {
+    return panel.shortCode;
+  }
+  if (panel.id === 'panel-diabetes' && panel.parameters.length > 2) {
+    return `FBS, HbA1c + ${panel.parameters.length - 2}`;
+  }
+  return `${panel.parameters.length} parameters`;
+}
+
+function getPanelFastingLabel(panel: ClinicalPanel): string | null {
+  if (!panel.fastingHours || panel.fastingHours <= 0) return null;
+  if (/preferred/i.test(panel.fastingNote)) return 'Fasting preferred';
+  return 'Fasting required';
+}
+
 export function Hero() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isReportModalOpen, setIsReportModalOpen] = useState(false);
+  const [activeDetailPanel, setActiveDetailPanel] = useState<ClinicalPanel | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
@@ -38,7 +56,12 @@ export function Hero() {
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchModuleRef = useRef<Promise<SearchFuseModule> | null>(null);
-  const { isPanelSelected, togglePanel } = useRequisition();
+  const { isPanelSelected, togglePanel, selectedPanels, selectedTests, clearRequest } = useRequisition();
+
+  const selectedCount = selectedPanels.length + selectedTests.length;
+  const selectedTotal =
+    selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
+    selectedTests.reduce((sum, test) => sum + test.price, 0);
 
   const loadSearchModule = () => {
     if (!searchModuleRef.current) {
@@ -626,24 +649,29 @@ export function Hero() {
             {/* Interactive Featured Clinical Panels Quick-Pick */}
             <div className="lg:col-span-5 relative flex items-center justify-center mt-6 lg:mt-0 w-full min-w-0">
               <div className="relative w-full max-w-2xl lg:max-w-[460px] mx-auto min-w-0">
-                <div className="absolute -inset-1.5 bg-gradient-to-tr from-[#155E9A]/20 via-[#C62828]/15 to-[#C62828]/15 rounded-[34px] blur-2xl opacity-70 pointer-events-none" />
-
-                <div className="relative bg-white/95 backdrop-blur-2xl rounded-[22px] sm:rounded-[27px] border border-slate-200/80 shadow-[0_20px_50px_rgba(0,0,0,0.08)] p-4 sm:p-5 space-y-3 overflow-hidden">
-                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                <section
+                  aria-labelledby="most-booked-tests-heading"
+                  className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(15,23,42,0.06)] p-5 sm:p-6"
+                >
+                  <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
                     <div className="min-w-0">
-                      <h2 className="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">
+                      <h2
+                        id="most-booked-tests-heading"
+                        className="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight"
+                      >
                         Most Booked Tests
                       </h2>
-                      <p className="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">
+                      <p className="text-xs font-medium text-slate-600 mt-0.5">
                         Published in-house rates
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-800 text-[10px] font-bold px-2.5 py-1 rounded-full border border-blue-200 shrink-0">
-                      <CheckCircle2 className="w-3 h-3 text-blue-700 shrink-0" /> Transparent Pricing
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50/80 border-0 px-2.5 py-1 text-xs font-medium text-blue-700 shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" aria-hidden="true" />
+                      Transparent Pricing
                     </span>
                   </div>
 
-                  <div className="space-y-2">
+                  <ul className="divide-y divide-slate-100">
                     {HERO_FEATURED_PANEL_IDS.map((panelId) => {
                       const panel = panelsById.get(panelId);
                       if (!panel) return null;
@@ -652,83 +680,138 @@ export function Hero() {
                         panel.id === 'panel-hemogram' && panel.shortCode
                           ? `${panel.name} (${panel.shortCode})`
                           : panel.name;
+                      const summaryLabel = getPanelSummaryLabel(panel);
+                      const fastingLabel = getPanelFastingLabel(panel);
                       return (
-                        <div
+                        <li
                           key={panel.id}
-                          className="apple-squircle-inner rounded-[16px] bg-slate-50/90 border border-slate-200/80 p-3 flex items-center justify-between gap-3 transition-colors hover:border-[#155E9A]/40"
+                          className="py-3.5 px-2 -mx-2 rounded-xl hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3"
                         >
-                          <div className="min-w-0 flex-1">
-                            <button
-                              type="button"
-                              onClick={() => {
-                                dispatchCatalogSearch({ query: '', tab: 'panels', panelId: panel.id });
-                                scrollToSection('tests');
-                              }}
-                              className="text-left group cursor-pointer block w-full min-w-0"
-                            >
-                              <span className="font-bold text-[#102A43] group-hover:text-[#155E9A] text-xs sm:text-sm block truncate transition-colors">
-                                {displayName}
-                              </span>
-                            </button>
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 text-[11px] text-slate-600 mt-0.5">
-                              <span className="font-semibold text-slate-700">{panel.parameters.length} parameters</span>
-                              <span className="hidden sm:inline text-slate-300" aria-hidden="true">•</span>
-                              <span>{formatReportTurnaround(panel.turnaroundEstimate)}</span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="font-heading text-sm sm:text-base font-black text-[#102A43] tabular-nums">
-                              {formatInr(panel.transparentPrice)}
+                          <button
+                            type="button"
+                            onClick={() => setActiveDetailPanel(panel)}
+                            className="text-left group cursor-pointer flex-1 min-w-0 min-h-[44px] py-0.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                          >
+                            <span className="block text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-blue-700 transition-colors">
+                              {displayName}
                             </span>
+                            <span className="mt-1 flex flex-col sm:flex-row sm:items-center sm:gap-1.5 text-[13px] font-medium text-slate-600">
+                              <span>{summaryLabel}</span>
+                              <span className="hidden sm:inline text-slate-400" aria-hidden="true">•</span>
+                              <span>{formatReportTurnaround(panel.turnaroundEstimate)}</span>
+                            </span>
+                            {fastingLabel && (
+                              <span className="inline-flex items-center mt-1.5 text-[11px] font-medium text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded">
+                                {fastingLabel}
+                              </span>
+                            )}
+                          </button>
+
+                          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+                            <div className="tabular-nums text-right min-w-[68px] shrink-0">
+                              <span className="text-[0.85em] font-medium text-slate-500 mr-0.5" aria-hidden="true">₹</span>
+                              <span className="text-[17px] font-bold text-slate-900">
+                                {panel.transparentPrice.toLocaleString('en-IN')}
+                              </span>
+                              <span className="sr-only">{panel.transparentPrice} rupees</span>
+                            </div>
                             <button
                               type="button"
                               onClick={() => togglePanel(panel.id)}
-                              aria-label={added ? `Remove ${displayName} from request` : `Add ${displayName} to request`}
-                              className={`ui-button squircle-btn apple-pressable min-h-11 min-w-11 px-3 rounded-[12px] text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 transition-colors ${
+                              aria-pressed={added}
+                              aria-label={
                                 added
-                                  ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
-                                  : 'bg-white border border-slate-300 text-slate-800 hover:border-slate-900 hover:bg-slate-50 shadow-2xs'
+                                  ? `Remove ${displayName} from booking`
+                                  : `Add ${displayName}, ${panel.transparentPrice} rupees`
+                              }
+                              className={`squircle-btn apple-pressable inline-flex items-center justify-center gap-1 min-w-[88px] min-h-[44px] sm:min-h-[38px] px-3 rounded-lg text-sm font-semibold transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
+                                added
+                                  ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70'
+                                  : 'border border-slate-300 bg-white text-slate-800 hover:border-blue-600 hover:text-blue-700 hover:bg-blue-50/50'
                               }`}
                             >
                               {added ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 shrink-0" />
+                                  <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
                                   <span>Added</span>
                                 </>
                               ) : (
                                 <>
-                                  <Plus className="w-3.5 h-3.5 shrink-0" />
+                                  <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
                                   <span>Add</span>
                                 </>
                               )}
                             </button>
                           </div>
-                        </div>
+                        </li>
                       );
                     })}
-                  </div>
+                  </ul>
 
-                  <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] flex-wrap">
-                    <span className="text-slate-500 font-medium leading-snug">
-                      In-house testing • Verified WhatsApp reports
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => scrollToSection('tests')}
-                      className="text-[#155E9A] hover:underline font-bold inline-flex items-center gap-1 cursor-pointer min-h-11 px-1 shrink-0 ml-auto"
-                    >
-                      <span>All 12 panels</span>
-                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                    </button>
+                  <div className="mt-3 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
+                    {selectedCount === 0 ? (
+                      <>
+                        <p className="text-xs font-medium text-slate-600 leading-snug" aria-live="polite">
+                          No hidden visit fees <span className="text-slate-400" aria-hidden="true">•</span> Verified WhatsApp PDF
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection('tests')}
+                          className="inline-flex items-center gap-1 min-h-[44px] px-1 text-sm font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                        >
+                          <span>All 12 panels</span>
+                          <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <div className="min-w-0 flex flex-col gap-0.5" aria-live="polite">
+                          <span className="text-sm font-semibold text-slate-900 tabular-nums leading-tight">
+                            {selectedCount} {selectedCount === 1 ? 'test' : 'tests'} · {formatInr(selectedTotal)}
+                          </span>
+                          <div className="flex items-center gap-2 text-xs">
+                            <button
+                              type="button"
+                              onClick={() => scrollToSection('tests')}
+                              className="font-medium text-blue-700 hover:text-blue-800 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
+                            >
+                              All panels
+                            </button>
+                            <span className="text-slate-400" aria-hidden="true">•</span>
+                            <button
+                              type="button"
+                              onClick={clearRequest}
+                              className="font-medium text-slate-600 hover:text-slate-900 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
+                            >
+                              Clear
+                            </button>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => scrollToSection('home-collection')}
+                          className="squircle-btn apple-pressable inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-[var(--brand-red-600)] hover:bg-[var(--brand-red-700)] px-3.5 py-2 text-sm font-semibold text-white shadow-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C62828] focus-visible:ring-offset-2"
+                        >
+                          <span>Book Selected</span>
+                          <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+                        </button>
+                      </>
+                    )}
                   </div>
-                </div>
+                </section>
               </div>
             </div>
 
           </div>
         </div>
       </div>
+
+      {/* Panel Parameter Breakdown Modal */}
+      <ClinicalPanelDetailModal
+        panel={activeDetailPanel}
+        isOpen={activeDetailPanel !== null}
+        onClose={() => setActiveDetailPanel(null)}
+      />
     </div>
   );
 }
