@@ -17,8 +17,12 @@ interface MockFlabsState {
   returnPlainTextVerifyError: boolean;
   nextFetchError: Error | null;
   reportsByLab: Record<string, unknown[]>;
+  failReportsLabs: Set<string>;
+  error500ReportsLabs: Set<string>;
+  fastMockVerify: boolean;
   pdfBody: Uint8Array;
   pdfContentType: string;
+  nextPdfResponse: (() => Response) | null;
 }
 
 const MOCK_HTTPS_ORIGIN = 'https://mock-flabs.test';
@@ -59,8 +63,12 @@ describe('Flabs patient report proxy worker contract', () => {
     returnPlainTextVerifyError: false,
     nextFetchError: null,
     reportsByLab: {},
+    failReportsLabs: new Set(),
+    error500ReportsLabs: new Set(),
+    fastMockVerify: false,
     pdfBody: new TextEncoder().encode('%PDF-1.4\n1 0 obj\n<<>>\nendobj\ntrailer\n<<>>\n%%EOF'),
     pdfContentType: 'application/pdf',
+    nextPdfResponse: null,
   };
 
   beforeAll(async () => {
@@ -171,6 +179,11 @@ describe('Flabs patient report proxy worker contract', () => {
           res.end(JSON.stringify({ success: false, status: 401, error: { details: 'Invalid token, please login again' } }));
           return;
         }
+        if (state.error500ReportsLabs.has(labID)) {
+          res.writeHead(500, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ message: 'Branch unavailable' }));
+          return;
+        }
         res.writeHead(200, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify(state.reportsByLab[labID] || []));
         return;
@@ -196,6 +209,26 @@ describe('Flabs patient report proxy worker contract', () => {
         return Promise.reject(err);
       }
       const rawUrl = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (rawUrl.includes('/client/patient/getReports')) {
+        const parsed = new URL(rawUrl);
+        const labId = parsed.searchParams.get('labID') || '';
+        if (state.failReportsLabs.has(labId)) {
+          return Promise.reject(new TypeError('branch network failure'));
+        }
+      }
+      if (state.fastMockVerify && rawUrl.includes('/client/patient/verifyLoginOTP')) {
+        return Promise.resolve(
+          new Response(JSON.stringify({ patientToken: 'pat-fifo-ok' }), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' },
+          }),
+        );
+      }
+      if (state.nextPdfResponse && rawUrl.includes('/report/')) {
+        const factory = state.nextPdfResponse;
+        state.nextPdfResponse = null;
+        return Promise.resolve(factory());
+      }
       if (rawUrl.startsWith(MOCK_HTTPS_ORIGIN)) {
         return realFetch(rawUrl.replace(MOCK_HTTPS_ORIGIN, localBaseUrl), init);
       }
@@ -221,8 +254,12 @@ describe('Flabs patient report proxy worker contract', () => {
     state.forceOtpLeakErrorOnce = false;
     state.returnPlainTextVerifyError = false;
     state.nextFetchError = null;
+    state.failReportsLabs.clear();
+    state.error500ReportsLabs.clear();
+    state.fastMockVerify = false;
     state.pdfBody = new TextEncoder().encode('%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF');
     state.pdfContentType = 'application/pdf';
+    state.nextPdfResponse = null;
     state.reportsByLab = {
       '68c2b27bef5480d06eccd24d': [
         {
@@ -254,7 +291,7 @@ describe('Flabs patient report proxy worker contract', () => {
     ip = '203.0.113.10',
     env: Record<string, unknown> = makeEnv(),
     extraHeaders: Record<string, string> = {},
-    method: 'GET' | 'POST' = 'POST',
+    method: 'GET' | 'HEAD' | 'POST' = 'POST',
   ) {
     const req = new Request(`https://sawariyadiagnostics.com${path}`, {
       method,
@@ -608,5 +645,259 @@ describe('Flabs patient report proxy worker contract', () => {
     } finally {
       warnSpy.mockRestore();
     }
+  });
+
+  it('supports HEAD on health endpoints with empty body and hardened API headers only', async () => {
+    const envWithAssets = {
+      ...makeEnv({ FLABS_CLIENT_ID: 'client-id-head' }),
+      ASSETS: {
+        async fetch() {
+          return new Response('<html>Asset OK</html>', { status: 200 });
+        },
+      },
+    };
+
+    const headRes = await callWorker('/api/reports/health', null, '203.0.113.90', envWithAssets, {}, 'HEAD');
+    expect(headRes.status).toBe(200);
+    expect(await headRes.text()).toBe('');
+    expect(headRes.headers.get('Content-Type')).toBe('application/json');
+    expect(headRes.headers.get('X-Request-ID')).toBeTruthy();
+    expect(headRes.headers.get('Server-Timing')).toMatch(/^total;dur=\d+\.\d+, upstream;dur=\d+\.\d+$/);
+    expect(headRes.headers.get('Access-Control-Allow-Methods')).toContain('HEAD');
+    expect(headRes.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
+    expect(headRes.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(headRes.headers.get('Content-Security-Policy')).toBe("default-src 'none'; frame-ancestors 'none'");
+    expect(headRes.headers.get('Referrer-Policy')).toBe('no-referrer');
+    expect(headRes.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+
+    const headAliasRes = await callWorker('/health', null, '203.0.113.90', { ...envWithAssets, ASSETS: undefined }, {}, 'HEAD');
+    expect(headAliasRes.status).toBe(200);
+    expect(await headAliasRes.text()).toBe('');
+    expect(headAliasRes.headers.get('Content-Type')).toBe('application/json');
+
+    // PDF responses also carry hardening headers
+    const listRes = await callWorker('/api/reports/list', { patientToken: 'pat-jwt-valid' }, '203.0.113.90');
+    const { reports } = (await listRes.json()) as { reports: Array<{ fileToken: string }> };
+    const pdfRes = await callWorker('/api/reports/file', { fileToken: reports[0].fileToken }, '203.0.113.90');
+    expect(pdfRes.status).toBe(200);
+    expect(pdfRes.headers.get('Content-Security-Policy')).toBe("default-src 'none'; frame-ancestors 'none'");
+    expect(pdfRes.headers.get('X-Frame-Options')).toBe('DENY');
+    expect(pdfRes.headers.get('Referrer-Policy')).toBe('no-referrer');
+    expect(pdfRes.headers.get('Cross-Origin-Resource-Policy')).toBe('same-origin');
+    expect(pdfRes.headers.get('Strict-Transport-Security')).toBe('max-age=31536000; includeSubDomains');
+
+    // ASSETS passthrough responses are not overridden with API hardening headers
+    const assetRes = await callWorker('/index.html', null, '203.0.113.90', envWithAssets, {}, 'GET');
+    expect(assetRes.status).toBe(200);
+    expect(assetRes.headers.get('Content-Security-Policy')).toBeNull();
+    expect(assetRes.headers.get('X-Frame-Options')).toBeNull();
+    expect(assetRes.headers.get('Cross-Origin-Resource-Policy')).toBeNull();
+  });
+
+  it('gates localhost CORS behind ALLOW_LOCAL_ORIGINS while keeping same-origin requests working', async () => {
+    const deniedRes = await callWorker(
+      '/api/reports/health',
+      null,
+      '203.0.113.91',
+      makeEnv(),
+      { Origin: 'http://localhost:5173' },
+      'GET',
+    );
+    expect(deniedRes.headers.get('Access-Control-Allow-Origin')).toBe('https://sawariyadiagnostics.com');
+
+    const deniedFalseRes = await callWorker(
+      '/api/reports/health',
+      null,
+      '203.0.113.91',
+      makeEnv({ ALLOW_LOCAL_ORIGINS: 'false' }),
+      { Origin: 'http://localhost:5173' },
+      'GET',
+    );
+    expect(deniedFalseRes.headers.get('Access-Control-Allow-Origin')).toBe('https://sawariyadiagnostics.com');
+
+    const allowedRes = await callWorker(
+      '/api/reports/health',
+      null,
+      '203.0.113.91',
+      makeEnv({ ALLOW_LOCAL_ORIGINS: 'true' }),
+      { Origin: 'http://localhost:5173' },
+      'GET',
+    );
+    expect(allowedRes.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173');
+
+    const sameOriginLocalReq = new Request('http://localhost:5173/api/reports/health', {
+      method: 'GET',
+      headers: { Origin: 'http://localhost:5173', 'CF-Connecting-IP': '203.0.113.91' },
+    });
+    const sameOriginRes = await worker.fetch(sameOriginLocalReq, makeEnv() as never);
+    expect(sameOriginRes.headers.get('Access-Control-Allow-Origin')).toBe('http://localhost:5173');
+  });
+
+  it('rejects oversized PDF responses (>10 MB) with 502 via Content-Length and streaming cap', async () => {
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const listRes = await callWorker('/api/reports/list', { patientToken: 'pat-jwt-valid' }, '203.0.113.92');
+      const { reports } = (await listRes.json()) as { reports: Array<{ fileToken: string }> };
+
+      // Declared Content-Length > 10 MB cancels body and returns 502
+      let clCancelled = false;
+      state.nextPdfResponse = () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.enqueue(new TextEncoder().encode('%PDF-1.4'));
+            },
+            cancel() {
+              clCancelled = true;
+            },
+          }),
+          {
+            status: 200,
+            headers: {
+              'Content-Type': 'application/pdf',
+              'Content-Length': String(10 * 1024 * 1024 + 1),
+            },
+          },
+        );
+      const clRes = await callWorker('/api/reports/file', { fileToken: reports[0].fileToken }, '203.0.113.92');
+      expect(clRes.status).toBe(502);
+      expect(clRes.headers.get('Retry-After')).toBe('5');
+      expect(clCancelled).toBe(true);
+
+      // Streamed body exceeding 10 MB without Content-Length cancels stream and returns 502
+      let streamCancelled = false;
+      state.nextPdfResponse = () => {
+        let emitted = 0;
+        const chunk = new Uint8Array(1024 * 1024);
+        chunk.set(new TextEncoder().encode('%PDF-'), 0);
+        return new Response(
+          new ReadableStream<Uint8Array>({
+            pull(controller) {
+              if (emitted < 20) {
+                emitted += 1;
+                controller.enqueue(chunk);
+              } else {
+                controller.close();
+              }
+            },
+            cancel() {
+              streamCancelled = true;
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/pdf' } },
+        );
+      };
+      const streamRes = await callWorker('/api/reports/file', { fileToken: reports[0].fileToken }, '203.0.113.92');
+      expect(streamRes.status).toBe(502);
+      expect(streamRes.headers.get('Retry-After')).toBe('5');
+      expect(streamCancelled).toBe(true);
+    } finally {
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('rejects non-https report URLs even when ALLOWED_REPORT_PREFIXES is configured', async () => {
+    state.reportsByLab['68c2b27bef5480d06eccd24d'] = [
+      {
+        _id: 'http-report-1',
+        reportUrl: 'http://insecure.example/report/1.pdf',
+        reportDate: '2026-12-21T18:56:11.222Z',
+        labName: 'Sawariya Diagnostic Lab',
+        patientName: 'TEST',
+        tests: ['CBC'],
+      },
+      {
+        _id: 'https-report-1',
+        reportUrl: `${baseUrl}/report/ok.pdf`,
+        reportDate: '2026-12-21T18:56:11.222Z',
+        labName: 'Sawariya Diagnostic Lab',
+        patientName: 'TEST',
+        tests: ['CBC'],
+      },
+    ];
+    const env = makeEnv({
+      ALLOWED_REPORT_PREFIXES: `http://insecure.example/report/,${baseUrl}/report/`,
+    });
+    const listRes = await callWorker('/api/reports/list', { patientToken: 'pat-jwt-valid' }, '203.0.113.93', env);
+    expect(listRes.status).toBe(200);
+    const { reports } = (await listRes.json()) as { reports: Array<{ id: string }> };
+    expect(reports.map((r) => r.id)).toEqual(['https-report-1']);
+  });
+
+  it('returns healthy branch reports via Promise.allSettled when one branch fails and 502 if all fail', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      state.reportsByLab['69d3ce248ab0cfd527d04f08'] = [
+        {
+          _id: 'branch2-report',
+          reportUrl: `${baseUrl}/report/branch2.pdf`,
+          reportDate: '2026-12-22T10:00:00.000Z',
+          labName: 'ADAMPUR DADHI',
+          patientName: 'ANITA',
+          tests: ['TSH'],
+        },
+      ];
+      state.failReportsLabs.add('68c2b27bef5480d06eccd24d');
+
+      const partialRes = await callWorker('/api/reports/list', { patientToken: 'pat-jwt-valid' }, '203.0.113.94');
+      expect(partialRes.status).toBe(200);
+      const partialJson = (await partialRes.json()) as { reports: Array<{ id: string }> };
+      expect(partialJson.reports.map((r) => r.id)).toEqual(['branch2-report']);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+      const warnLine = String(warnSpy.mock.calls[0][0]);
+      const parsedWarn = JSON.parse(warnLine) as Record<string, unknown>;
+      expect(parsedWarn.event).toBe('upstream.branch_reports_error');
+      expect(warnLine).not.toContain('pat-jwt-valid');
+
+      // All branches failing returns 502
+      state.error500ReportsLabs.add('69d3ce248ab0cfd527d04f08');
+      const allFailRes = await callWorker('/api/reports/list', { patientToken: 'pat-jwt-valid' }, '203.0.113.94');
+      expect(allFailRes.status).toBe(502);
+      expect(allFailRes.headers.get('Retry-After')).toBe('5');
+    } finally {
+      warnSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+
+  it('rejects multi-byte UTF-8 request body exceeding 2048 bytes with 413', async () => {
+    // 800 Devanagari chars = 819 UTF-16 code units (< 2048), but > 2400 UTF-8 bytes (> 2048)
+    const multiByteBody = JSON.stringify({ mobile: '8307633852', note: 'अ'.repeat(800) });
+    expect(multiByteBody.length).toBeLessThan(2048);
+    expect(new TextEncoder().encode(multiByteBody).byteLength).toBeGreaterThan(2048);
+
+    const req = new Request('https://sawariyadiagnostics.com/api/reports/otp/request', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://sawariyadiagnostics.com',
+        'Content-Type': 'application/json',
+        'CF-Connecting-IP': '203.0.113.95',
+      },
+      body: multiByteBody,
+    });
+    const res = await worker.fetch(req, makeEnv() as never);
+    expect(res.status).toBe(413);
+  });
+
+  it('evicts oldest used OTP tokens via FIFO instead of clearing all replay locks', async () => {
+    state.fastMockVerify = true;
+    const fifoEnv = makeEnv({ FLABS_CLIENT_ID: 'client-id-fifo' });
+    // Fill 1001 unique OTP tokens (MAX_MAP_ENTRIES = 1000 triggers FIFO eviction of oldest 10%)
+    for (let i = 0; i <= 1000; i += 1) {
+      const ip = `192.0.2.${Math.floor(i / 20)}`;
+      const res = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken: `fifo-tok-${i}` }, ip, fifoEnv);
+      expect(res.status).toBe(200);
+    }
+
+    // Recent tokens (e.g. #500 and #1000) remain locked against replay
+    const replayRecent = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken: 'fifo-tok-1000' }, '192.0.2.200', fifoEnv);
+    expect(replayRecent.status).toBe(401);
+    const replayMid = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken: 'fifo-tok-500' }, '192.0.2.200', fifoEnv);
+    expect(replayMid.status).toBe(401);
+
+    // Oldest token (#0) was evicted to bound memory
+    const evictedRes = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken: 'fifo-tok-0' }, '192.0.2.200', fifoEnv);
+    expect(evictedRes.status).toBe(200);
   });
 });
