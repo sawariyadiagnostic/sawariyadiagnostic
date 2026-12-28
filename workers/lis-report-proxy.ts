@@ -421,6 +421,23 @@ function getFlabsBaseUrl(env: Env): string {
   return base;
 }
 
+async function cancelUnreadBody(res: Response): Promise<void> {
+  try {
+    await res.body?.cancel();
+  } catch {
+    // Ignore stream cancellation failures on already-closed upstream responses
+  }
+}
+
+async function safeReadJson<T>(res: Response, trace: RequestTrace): Promise<T | null> {
+  try {
+    return (await res.json()) as T;
+  } catch {
+    logTrace('warn', 'upstream.invalid_json', trace, { status: 502, upstreamStatus: res.status });
+    return null;
+  }
+}
+
 async function getFlabsLabToken(env: Env, trace: RequestTrace, forceRefresh = false): Promise<string> {
   const base = getFlabsBaseUrl(env);
   const cacheKey = `${base}:${env.FLABS_CLIENT_ID}`;
@@ -433,10 +450,12 @@ async function getFlabsLabToken(env: Env, trace: RequestTrace, forceRefresh = fa
     signal: AbortSignal.timeout(10_000),
   }, trace);
   if (!res.ok) {
+    await cancelUnreadBody(res);
     logTrace('error', 'upstream.auth_failed', trace, { upstreamStatus: res.status });
     throw new Error(`Lab auth failed (${res.status})`);
   }
-  const data = (await res.json()) as { authToken?: string; token?: string; expiresIn?: number };
+  const data = await safeReadJson<{ authToken?: string; token?: string; expiresIn?: number }>(res, trace);
+  if (!data) throw new Error('Invalid JSON from Flabs auth');
   const token = data.authToken || data.token;
   if (!token) throw new Error('Missing Flabs authToken');
   const ttlMs = Math.max(60_000, ((data.expiresIn || 600) - 60) * 1000);
@@ -487,10 +506,12 @@ async function resolveBranchIds(env: Env, trace: RequestTrace): Promise<string[]
 
   const res = await fetchWithLabToken(env, '/client/labs', { method: 'GET' }, trace);
   if (!res.ok) {
+    await cancelUnreadBody(res);
     logTrace('error', 'upstream.labs_failed', trace, { upstreamStatus: res.status });
     throw new Error('Unable to fetch lab branches');
   }
-  const data = (await res.json()) as { branches?: Array<{ branchID?: string }> };
+  const data = await safeReadJson<{ branches?: Array<{ branchID?: string }> }>(res, trace);
+  if (!data) throw new Error('Invalid JSON from Flabs branches');
   const ids = (data.branches || [])
     .map((b) => (typeof b.branchID === 'string' ? b.branchID.trim() : ''))
     .filter(Boolean);
@@ -700,8 +721,8 @@ export default {
           return respond({ error: detail || 'Could not send verification OTP for this mobile number.' }, status, status === 502 ? retryAfter : undefined);
         }
 
-        const data = (await upstream.json()) as { otpToken?: string };
-        if (!data.otpToken) {
+        const data = await safeReadJson<{ otpToken?: string }>(upstream, trace);
+        if (!data?.otpToken) {
           logTrace('error', 'upstream.otp_missing_token', trace, { status: 502, upstreamStatus: upstream.status });
           return respond({ error: 'Upstream service returned an incomplete OTP response.' }, 502, retryAfter);
         }
@@ -771,8 +792,8 @@ export default {
           return respond({ error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' }, 502, retryAfter);
         }
 
-        const data = (await upstream.json()) as { patientToken?: string };
-        if (!data.patientToken) {
+        const data = await safeReadJson<{ patientToken?: string }>(upstream, trace);
+        if (!data?.patientToken) {
           logTrace('error', 'upstream.verify_missing_token', trace, { status: 502, upstreamStatus: upstream.status });
           return respond({ error: 'Missing patient verification token from lab system.' }, 502, retryAfter);
         }
@@ -847,8 +868,12 @@ export default {
         }> = [];
 
         for (const { res } of branchResponses) {
-          if (!res.ok) continue;
-          const payload = await res.json();
+          if (!res.ok) {
+            await cancelUnreadBody(res);
+            continue;
+          }
+          const payload = await safeReadJson<unknown>(res, trace);
+          if (!payload) continue;
           const items = extractReportArray(payload);
           for (const item of items) {
             const id = typeof item._id === 'string' ? item._id.trim() : '';
@@ -895,6 +920,7 @@ export default {
         const pdfRes = await timedFetch(reportUrl, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(15_000) }, trace);
         const retryAfter = { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) };
         if (!pdfRes.ok) {
+          await cancelUnreadBody(pdfRes);
           logTrace('error', 'upstream.pdf_failed', trace, { status: 502, upstreamStatus: pdfRes.status });
           return respond({ error: 'Unable to load PDF report from storage. Please contact lab reception.' }, 502, retryAfter);
         }

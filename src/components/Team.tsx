@@ -106,11 +106,11 @@ export function Team() {
           </div>
           
           <h2 id="team-heading" className="text-[clamp(1.35rem,1rem+1.8vw,2rem)] font-black leading-tight tracking-tight text-[#0A1128]">
-            A Quality System Built Around Accountable Roles
+            Who Handles Your Tests
           </h2>
           
           <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
-            Clinical oversight, quality ownership, technical control, and coordinated collection working together across the diagnostic journey.
+            Doctor sign-off, quality checks, lab machines, and home sample collection each have a clear role.
           </p>
 
           <div className="pt-2">
@@ -126,7 +126,7 @@ export function Team() {
         </header>
 
         {isExpanded && (
-          <div className="pt-4 animate-fade-in">
+          <div className="pt-4 animate-in fade-in">
 
         {/* Space-Saving Segmented Filter Tabs */}
         <div className="mx-auto mb-6 flex flex-wrap items-center justify-center gap-2">

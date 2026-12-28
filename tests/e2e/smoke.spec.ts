@@ -3,10 +3,10 @@ import { expect, test } from '@playwright/test';
 test('renders the public homepage and core trust sections', async ({ page }) => {
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
 
-  await expect(page.getByRole('heading', { name: /Precision Pathology/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Blood & Lab Tests/i })).toBeVisible();
   await expect(page.locator('#home-collection')).toBeVisible();
   await expect(page.locator('#team')).toBeVisible();
-  await expect(page.getByRole('heading', { name: /quality system built around accountable roles/i })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Who Handles Your Tests/i })).toBeVisible();
 
   const logo = page.locator('img[src*="sawariya-dna-mark"]').first();
   await expect(logo).toBeVisible();

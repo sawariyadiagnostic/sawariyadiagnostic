@@ -49,7 +49,7 @@ export const about = {
     {
       icon: FileCheck,
       title: 'Report Assistance',
-      description: 'Contact the lab through configured channels for report assistance',
+      description: 'Call or WhatsApp the lab desk for help with your report',
       color: 'accent-purple',
     },
   ],
@@ -80,7 +80,7 @@ export const contact = {
     {
       icon: Clock,
       title: 'Report assistance',
-      description: 'Receive report assistance through the configured lab workflow',
+      description: 'Call or WhatsApp the lab desk for help with your report',
       color: 'accent-emerald',
     },
   ]
@@ -90,7 +90,7 @@ export const hero = {
   trustIndicators: [
     {
       icon: Clock,
-      title: 'Current scope',
+      title: 'Home Collection Hours',
       subtitle: 'Home collection 07:00 AM–07:00 PM',
       color: 'accent-emerald'
     },

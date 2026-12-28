@@ -135,10 +135,10 @@ export function RequisitionDrawer() {
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-[#102A43] inline-flex items-center gap-1.5">
                     <Syringe className="w-3.5 h-3.5 text-amber-600" />
-                    <span>Physical Vacutainer Tube Dock:</span>
+                    <span>Sample Tubes Needed:</span>
                   </span>
                   <span className="text-[10.5px] font-bold text-slate-700 bg-slate-100 px-2 py-0.5 rounded-full border border-slate-200">
-                    Consolidated Vacuum Draw
+                    Combined into Fewer Tubes
                   </span>
                 </div>
 
@@ -176,7 +176,7 @@ export function RequisitionDrawer() {
                 </div>
 
                 <p className="text-[10.5px] text-slate-500 leading-normal">
-                  Multi-sample vacuum adapter needles are used to minimize vein entries where clinically viable. Timed, serial (e.g. PPBS), or separate collections require independent draws.
+                  Multi-sample needles help avoid extra needle pricks where clinically suitable. Timed tests (like PPBS) or separate samples need their own draw.
                 </p>
               </div>
             )}
@@ -207,7 +207,7 @@ export function RequisitionDrawer() {
                 size="md"
                 value={formatInr(subtotal)}
                 label="Published test-price subtotal"
-                sublabel="Official tariffs confirmed on reception billing register"
+                sublabel="Final bill is confirmed at the lab desk."
               />
             </div>
 

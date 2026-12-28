@@ -48,10 +48,10 @@ export const SymptomFilterBar: React.FC<Props> = ({ activeFilter: propActiveFilt
         <div className="flex items-center justify-between">
           <h2 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-700 flex items-center gap-2">
             <span className="w-2 h-2 rounded-full bg-[#00686B] animate-pulse" />
-            Filter by Health Goal or Symptom
+            Filter by Symptom or Organ
           </h2>
           <span className="text-[11px] font-medium text-slate-500 hidden sm:inline">
-            Click to filter tests instantly
+            Tap a category to filter
           </span>
         </div>
         <div className="flex gap-2.5 overflow-x-auto pb-1 no-scrollbar">
@@ -103,11 +103,11 @@ export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> =
           </div>
           <div>
             <div className="mb-1 inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider text-[#155E9A] bg-blue-50 border border-blue-200/70 rounded-full px-2 py-0.5">
-              <span>Central Hub Moat</span>
+              <span>Tested In-House</span>
             </div>
             <h3 className="font-bold text-[#0A1128] text-sm">Processed In-House</h3>
             <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-              Zero out-of-town transit delay. Samples tested directly at our central Loharu Road hub.
+              No out-of-town shipping delay. Samples are tested directly at our Loharu Road lab.
             </p>
           </div>
         </div>

@@ -275,14 +275,14 @@ export function Hero() {
               {/* Display Headline */}
               <div className="space-y-2 sm:space-y-3">
                 <h1 className="text-[clamp(1.85rem,1.25rem+3vw,3.35rem)] font-black text-[#1D1D1F] tracking-tight leading-[1.08] break-words">
-                  Precision Pathology.
+                  Blood &amp; Lab Tests
                   <br />
                   <span className="bg-clip-text text-transparent bg-[image:var(--brand-spectrum)]">
-                    Trusted Diagnostics in Charkhi Dadri.
+                    Tested On-Site in Charkhi Dadri.
                   </span>
                 </h1>
                 <p className="text-sm sm:text-base md:text-lg text-slate-700 max-w-xl font-medium leading-relaxed">
-                  Transparent test pricing, home sample collection across Charkhi Dadri &amp; 185+ towns &amp; villages (07:00 AM–07:00 PM), and reports verified within 12 hours.
+                  Published test prices, home sample collection across Charkhi Dadri &amp; 185+ towns &amp; villages (07:00 AM–07:00 PM), and reports verified within 12 hours.
                 </p>
               </div>
 

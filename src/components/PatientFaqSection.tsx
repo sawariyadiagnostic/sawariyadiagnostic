@@ -31,13 +31,13 @@ const PATIENT_FAQS: FaqItem[] = [
     id: 'prescription-whatsapp',
     question: 'Can I send a doctor prescription photo to confirm test rates?',
     answer:
-      'Yes. Tap "Send prescription photo" to share your doctor slip directly on WhatsApp. Our lab desk confirms the test list, transparent published pricing, preparation steps, and preferred home collection timing.',
+      'Yes. Tap "Send prescription photo" to share your doctor slip directly on WhatsApp. Our lab desk confirms the test list, published test prices, preparation steps, and preferred home collection timing.',
   },
   {
     id: 'single-prick',
     question: 'Can multiple tests be collected in a single home visit?',
     answer:
-      'Yes. Multiple tests and multi-analyte clinical panels are consolidated into the required single-use vacuum tubes during one doorstep visit and transported in temperature-monitored cold-chain carriers to our Loharu Road central lab.',
+      'Yes. Multiple tests in a panel are taken using the required single-use vacuum tubes during one doorstep visit and carried in temperature-monitored cold-chain boxes to our Loharu Road central lab.',
   },
   {
     id: 'extended-corridors',

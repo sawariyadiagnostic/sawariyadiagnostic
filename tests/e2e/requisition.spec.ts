@@ -161,6 +161,6 @@ test('clinical panel bundle pricing, category filters, Services CTA tab switch, 
   await expect(request).toContainText('₹450');
   await request.getByRole('button', { name: 'Close' }).click();
 
-  await page.locator('#services').getByRole('button', { name: /Explore All 74 Individual Diagnostic Tests/i }).click();
+  await page.locator('#services').getByRole('button', { name: /Explore All \d+ Individual Lab Tests/i }).click();
   await expect(catalog.locator('.fluid-grid-cards-sm > div').first()).toBeVisible({ timeout: 15_000 });
 });

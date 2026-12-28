@@ -2,6 +2,7 @@
 
 import { m } from 'framer-motion';
 import { Activity, ArrowRight, ShieldCheck } from 'lucide-react';
+import { publishedTests } from '@/data/publishedCatalog';
 import { services } from '@/data/website-content';
 import { dispatchCatalogSearch } from '@/lib/catalog-events';
 
@@ -43,11 +44,11 @@ export function Services() {
           </div>
           
           <h2 className="text-[clamp(1.75rem,1.2rem+2.5vw,2.75rem)] font-black text-[#0A1128] tracking-tight leading-tight">
-            Comprehensive Diagnostic Care
+            Lab Tests We Run Here
           </h2>
           
           <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
-            From routine preventive health monitoring to specialized hormonal chemiluminescence, all investigations are performed directly on our central analyzers opposite R.S. Sangwan Hospital.
+            Routine blood counts, thyroid, and hormone tests are run on our own machines opposite R.S. Sangwan Hospital.
           </p>
         </div>
 
@@ -139,7 +140,7 @@ export function Services() {
             className="action-button btn-specular-sapphire squircle-btn apple-pressable px-6 py-3.5 text-xs sm:text-sm font-bold active:scale-[0.96] shadow-md inline-flex items-center gap-2 cursor-pointer"
           >
             <Activity className="w-4 h-4 text-cyan-200" />
-            <span>Explore All 74 Individual Diagnostic Tests</span>
+            <span>Explore All {publishedTests.length} Individual Lab Tests</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

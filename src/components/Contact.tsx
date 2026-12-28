@@ -26,11 +26,11 @@ export function Contact() {
           </div>
           
           <h2 className="text-[clamp(1.75rem,1.2rem+2.5vw,2.75rem)] font-black text-[#102A43] tracking-tight leading-tight">
-            Visit Our Central Diagnostic Facility
+            Visit Our Lab
           </h2>
           
           <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
-            Conveniently situated on Loharu Road for diagnostic sampling, clinical queries, and laboratory services.
+            Walk in on Loharu Road for blood tests, report help, or sample drop-off.
           </p>
         </div>
 
@@ -51,10 +51,10 @@ export function Contact() {
                   </div>
 
                   <h3 className="text-xl sm:text-2xl font-black text-[#102A43] tracking-tight">
-                    Facility Access &amp; Inquiries
+                    Lab Desk &amp; Directions
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-500 leading-relaxed font-normal">
-                    In-house pathology testing on Loharu Road with zero out-of-town sample transit delay.
+                    In-house blood testing on Loharu Road with no out-of-town shipping delay.
                   </p>
                 </div>
 

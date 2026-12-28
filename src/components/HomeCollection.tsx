@@ -279,7 +279,7 @@ export function HomeCollection() {
                 </Button>
 
                 {showCalendar && (
-                  <div className="pt-2 animate-fade-in space-y-2">
+                  <div className="pt-2 animate-in fade-in space-y-2">
                     <div className="rounded-[20px] bg-slate-50 border border-slate-200/90 p-2 sm:p-3 shadow-inner overflow-hidden">
                       <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-200/60 mb-2 gap-2 flex-wrap">
                         <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
@@ -430,10 +430,10 @@ export function HomeCollection() {
               </span>
               <div>
                 <h4 className="text-sm sm:text-base font-bold text-white">
-                  Caregiver Clarity: &quot;Can Dad Drink Chai or Take His BP Pill?&quot;
+                  &quot;Can Dad Drink Chai or Take His BP Pill?&quot;
                 </h4>
                 <p className="text-[11px] text-slate-300">
-                  Pre-analytical morning guidance for fasting blood draws
+                  Morning fasting tips before your blood test
                 </p>
               </div>
             </div>
@@ -519,9 +519,9 @@ export function HomeCollection() {
               <div className="relative">
                 <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-blue-400 ring-4 ring-slate-900" />
                 <div className="text-xs">
-                  <span className="font-extrabold text-blue-300">11:00 AM • Central Laboratory Accession</span>
+                  <span className="font-extrabold text-blue-300">11:00 AM • Sample Reaches Our Lab</span>
                   <p className="text-slate-300 text-[11px] mt-0.5">
-                    Centrifuged and processed on calibrated in-house analyzers under documented standard operating protocols.
+                    Your sample is logged, spun, and tested on our own lab machines.
                   </p>
                 </div>
               </div>
@@ -549,7 +549,7 @@ export function HomeCollection() {
 
             <div className="p-2.5 rounded-[12px] bg-white/5 border border-white/10 text-[11px] text-slate-300 flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span>Single-prick multi-analyte panels save elderly patients from repeated venipunctures.</span>
+              <span>One blood draw covers multiple tests, sparing elders extra needle pricks.</span>
             </div>
           </div>
         </div>

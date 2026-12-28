@@ -51,7 +51,7 @@ export function Footer({
         {/* Top Brand Spectrum Specular Hairline */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#155E9A]/70 via-[#C62828]/50 to-transparent"
+          className="pointer-events-none absolute top-0 inset-x-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#155E9A]/60 to-transparent"
         />
 
         {/* Ambient Hero-Synchronized Organic Mesh Background Glows */}
@@ -103,8 +103,7 @@ export function Footer({
               </div>
 
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                Charkhi Dadri's central pathology hub. In-house CLIA hormone assays,
-                5-part hematology & biochemistry on Loharu Road with zero out-of-town sample transit degradation.
+                In-house blood, hormone, and biochemistry lab on Loharu Road, Charkhi Dadri. Samples are tested here without out-of-town shipping.
               </p>
 
               {/* Primary Action Pills (Hero-Aligned Frosted Glass Style) */}
@@ -151,10 +150,10 @@ export function Footer({
               <div className="rounded-xl bg-white/[0.04] border border-white/10 p-3.5 text-xs text-slate-300 space-y-1">
                 <div className="flex items-center gap-2 font-bold text-slate-200">
                   <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0" />
-                  <span>On-Site Specimen Preservation</span>
+                  <span>Tested On-Site</span>
                 </div>
                 <p className="text-[11.5px] text-slate-400 leading-relaxed">
-                  All routine blood and hormone samples are processed directly at our Loharu Road facility. Zero long-distance transit preserves sample stability and test accuracy.
+                  Routine blood and hormone samples are tested at our Loharu Road lab without long-distance travel.
                 </p>
               </div>
             </div>
@@ -162,7 +161,7 @@ export function Footer({
             {/* COLUMN 2: Contact & Availability Bento Cards (6 Cols on Desktop) */}
             <div className="lg:col-span-6 space-y-3">
               <h3 className="text-xs font-extrabold uppercase tracking-wider text-white">
-                Contact & Central Hub Availability
+                Contact &amp; Lab Hours
               </h3>
 
               {/* 2-Column Phone Cards with Hero Theme Synergy */}
