@@ -31,6 +31,15 @@ function unlockBodyScroll() {
   bodyLockStyles = null;
 }
 
+function getBaseHistoryState(state: unknown): Record<string, unknown> {
+  return typeof state === "object" && state !== null ? (state as Record<string, unknown>) : {};
+}
+
+function getDialogHistoryId(state: unknown): string | null {
+  const value = getBaseHistoryState(state)[DIALOG_HISTORY_KEY];
+  return typeof value === "string" ? value : null;
+}
+
 function Dialog({ open: controlledOpen, defaultOpen = false, onOpenChange, ...props }: DialogProps) {
   const id = React.useRef(`dialog-${++nextDialogId}`).current;
   const isControlled = controlledOpen !== undefined;
@@ -38,6 +47,8 @@ function Dialog({ open: controlledOpen, defaultOpen = false, onOpenChange, ...pr
   const open = isControlled ? controlledOpen : uncontrolledOpen;
   const previousOpen = React.useRef(false);
   const suppressHistoryClose = React.useRef(false);
+  const pushedHistory = React.useRef(false);
+  const pendingHistoryBack = React.useRef(false);
 
   const setOpen = React.useCallback((nextOpen: boolean) => {
     if (!isControlled) setUncontrolledOpen(nextOpen);
@@ -54,21 +65,46 @@ function Dialog({ open: controlledOpen, defaultOpen = false, onOpenChange, ...pr
   React.useEffect(() => {
     const wasOpen = previousOpen.current;
     previousOpen.current = Boolean(open);
+    const currentDialogId = getDialogHistoryId(window.history.state);
 
-    if (open && !wasOpen && window.history.state?.[DIALOG_HISTORY_KEY] !== id) {
-      window.history.pushState({ ...window.history.state, [DIALOG_HISTORY_KEY]: id }, "", window.location.href);
+    if (open && !wasOpen && currentDialogId !== id) {
+      window.history.pushState(
+        { ...getBaseHistoryState(window.history.state), [DIALOG_HISTORY_KEY]: id },
+        "",
+        window.location.href,
+      );
+      pushedHistory.current = true;
+      pendingHistoryBack.current = false;
       return;
     }
 
-    if (!open && wasOpen && !suppressHistoryClose.current && window.history.state?.[DIALOG_HISTORY_KEY] === id) {
+    if (
+      !open &&
+      wasOpen &&
+      !suppressHistoryClose.current &&
+      pushedHistory.current &&
+      !pendingHistoryBack.current &&
+      currentDialogId === id
+    ) {
+      pushedHistory.current = false;
+      pendingHistoryBack.current = true;
       window.history.back();
+    } else if (!open && currentDialogId !== id) {
+      pushedHistory.current = false;
     }
     suppressHistoryClose.current = false;
   }, [id, open]);
 
   React.useEffect(() => {
     const handlePopState = () => {
-      if (!open || window.history.state?.[DIALOG_HISTORY_KEY] === id) return;
+      if (pendingHistoryBack.current) {
+        pendingHistoryBack.current = false;
+        pushedHistory.current = false;
+        return;
+      }
+      if (getDialogHistoryId(window.history.state) === id) return;
+      pushedHistory.current = false;
+      if (!open) return;
       suppressHistoryClose.current = true;
       setOpen(false);
     };

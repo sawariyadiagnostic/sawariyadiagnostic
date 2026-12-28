@@ -76,7 +76,9 @@ describe('public copy claim boundary', () => {
   it('uses base-relative manifest URLs for the GitHub Pages project path', () => {
     const manifest = JSON.parse(readFileSync(resolve(process.cwd(), 'public/manifest.webmanifest'), 'utf8'));
     expect(manifest.start_url).toBe('./');
-    expect(manifest.icons[0].src).toBe('./brand/sawariya-dna-original.svg');
+    expect(manifest.icons[0].src).toBe('./brand/icon-192.png');
+    expect(manifest.icons[1].src).toBe('./brand/icon-512.png');
+    expect(manifest.icons.some((icon: { src: string }) => icon.src.includes('sawariya-dna-original.svg'))).toBe(false);
   });
 
   it('uses approved operational copy instead of repetitive fallback disclaimers', () => {
