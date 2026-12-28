@@ -4,6 +4,7 @@
   "version": "0.0.0",
   "homepage": "https://sawariyadiagnostics.com/",
   "type": "module",
+  "sideEffects": ["*.css"],
   "engines": {
     "node": ">=20 <25",
     "npm": ">=10"

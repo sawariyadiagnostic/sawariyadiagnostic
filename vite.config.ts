@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
 // https://vitejs.dev/config/
-export default defineConfig(({ mode }) => ({
+export default defineConfig({
   base: "./",
   server: {
     host: "0.0.0.0",
@@ -15,17 +15,36 @@ export default defineConfig(({ mode }) => ({
   build: {
     rollupOptions: {
       output: {
-         manualChunks: (id) => {
-           if (id.includes('framer-motion')) return 'framer-motion';
-           if (id.includes('@calcom')) return 'cal-embed';
-           if (id.includes('fuse.js')) return 'search-fuse';
-         },
+        codeSplitting: {
+          groups: [
+            {
+              name: "react-vendor",
+              test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+              priority: 30,
+            },
+            {
+              name: "framer-motion",
+              test: /[\\/]node_modules[\\/]framer-motion[\\/]/,
+              priority: 20,
+            },
+            {
+              name: "cal-embed",
+              test: /[\\/]node_modules[\\/]@calcom[\\/]/,
+              priority: 20,
+            },
+            {
+              name: "fuse-vendor",
+              test: /[\\/]node_modules[\\/]fuse\.js[\\/]/,
+              priority: 20,
+            },
+          ],
+        },
       },
     },
   },
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
-}));
+});
