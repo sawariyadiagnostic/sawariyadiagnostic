@@ -8,6 +8,12 @@ import { OUTSTATION_COLLECTION_POLICY } from '@/data/serviceCoverage';
 import { formatInr } from '@/lib/utils';
 import { useRequisition } from './RequisitionContext';
 
+const CITRATE_TUBE_REGEX = /\b(?:pt|inr|aptt|coagulation|d-dimer|prothrombin(?:\s+time)?)\b/i;
+
+export function needsCitrateTube(text: string): boolean {
+  return CITRATE_TUBE_REGEX.test(text);
+}
+
 export function RequisitionDrawer() {
   const { selectedTests, selectedPanels, clearRequest, toggleTest, togglePanel, isOpen, setOpen } = useRequisition();
   const totalCount = selectedPanels.length + selectedTests.length;
@@ -43,7 +49,7 @@ export function RequisitionDrawer() {
         hasFluoride = true;
       } else if (combined.includes('cbc') || combined.includes('esr') || combined.includes('platelet') || combined.includes('hemoglobin') || combined.includes('blood count') || combined.includes('hba1c')) {
         hasEdta = true;
-      } else if (combined.includes('pt') || combined.includes('inr') || combined.includes('aptt') || combined.includes('coagulation') || combined.includes('d-dimer')) {
+      } else if (needsCitrateTube(combined)) {
         hasCitrate = true;
       } else {
         hasSerum = true;
@@ -106,6 +112,7 @@ export function RequisitionDrawer() {
     <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogContent
         aria-label="Test request"
+        aria-modal="true"
         data-requisition-count={totalCount}
         data-requisition-subtotal-inr={subtotal}
         data-outstation-eligible={isOutstationEligible ? 'true' : 'false'}
