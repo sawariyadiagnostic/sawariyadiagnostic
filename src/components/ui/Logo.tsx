@@ -10,6 +10,11 @@ interface LogoProps {
   taglineClassName?: string;
 }
 
+const DNA_MARK_NATURAL_WIDTH = 800;
+const DNA_MARK_NATURAL_HEIGHT = 1501;
+const getDnaMarkWidth = (height: number) =>
+  Math.round((height * DNA_MARK_NATURAL_WIDTH) / DNA_MARK_NATURAL_HEIGHT);
+
 /**
  * Premium Logo for Sawariya Diagnostic
  * Uses sophisticated typography and the new Teal/Emerald theme.
@@ -36,42 +41,42 @@ export function Logo({
       brand: 'text-base sm:text-lg font-black tracking-tight leading-none',
       diag: 'text-xs sm:text-sm font-bold tracking-widest leading-none',
       tagline: 'text-[8px] xs:text-[9px]',
-      icon: 'w-[42px] h-[42px] sm:w-[48px] sm:h-[48px]',
+      icon: 'h-[42px] w-auto sm:h-[48px]',
       iconPx: 48,
     },
     sm: {
       brand: 'text-lg sm:text-xl md:text-2xl font-black tracking-tight leading-none',
       diag: 'text-xs sm:text-sm md:text-base font-bold tracking-widest leading-none',
       tagline: 'text-[8.5px] xs:text-[9.5px] sm:text-[10.5px]',
-      icon: 'w-[48px] h-[48px] sm:w-[54px] sm:h-[54px] md:w-[60px] md:h-[60px]',
+      icon: 'h-[48px] w-auto sm:h-[54px] md:h-[60px]',
       iconPx: 60,
     },
     md: {
       brand: 'text-xl sm:text-2xl md:text-[26px] font-black tracking-tight leading-none',
       diag: 'text-sm sm:text-base md:text-[17px] font-bold tracking-widest leading-tight',
       tagline: 'text-[10px] sm:text-xs',
-      icon: 'w-[54px] h-[54px] sm:w-[60px] sm:h-[60px] md:w-[66px] md:h-[66px]',
+      icon: 'h-[54px] w-auto sm:h-[60px] md:h-[66px]',
       iconPx: 66,
     },
     lg: {
       brand: 'text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight leading-none',
       diag: 'text-base sm:text-xl lg:text-2xl font-bold tracking-widest leading-none',
       tagline: 'text-xs sm:text-sm',
-      icon: 'w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] md:w-[96px] md:h-[96px]',
+      icon: 'h-[72px] w-auto sm:h-[84px] md:h-[96px]',
       iconPx: 96,
     },
     xl: {
       brand: 'text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-none',
       diag: 'text-xl sm:text-2xl lg:text-3xl font-bold tracking-widest leading-none',
       tagline: 'text-sm sm:text-base',
-      icon: 'w-[84px] h-[84px] sm:w-[96px] sm:h-[96px] md:w-[108px] md:h-[108px]',
+      icon: 'h-[84px] w-auto sm:h-[96px] md:h-[108px]',
       iconPx: 108,
     },
   };
 
   const cfg = sizeConfigs[size];
   const dnaMarkSrc = `${import.meta.env.BASE_URL}brand/sawariya-dna-original.svg`;
-  const horizontalMarkClass = 'w-[42px] h-[42px] sm:w-[54px] sm:h-[54px] md:w-[60px] md:h-[60px]';
+  const horizontalMarkClass = 'h-[42px] w-auto sm:h-[54px] md:h-[60px]';
 
   // Compact variant for narrow spaces
   if (variant === 'compact') {
@@ -95,7 +100,7 @@ export function Logo({
           <img
             src={dnaMarkSrc}
             alt=""
-            width={cfg.iconPx}
+            width={getDnaMarkWidth(cfg.iconPx)}
             height={cfg.iconPx}
             fetchPriority="high"
             className={`${cfg.icon} mb-2 object-contain`}
@@ -151,7 +156,7 @@ export function Logo({
         <img
           src={dnaMarkSrc}
           alt=""
-          width={60}
+          width={getDnaMarkWidth(60)}
           height={60}
           fetchPriority="high"
           className={`${horizontalMarkClass} flex-shrink-0 object-contain`}
