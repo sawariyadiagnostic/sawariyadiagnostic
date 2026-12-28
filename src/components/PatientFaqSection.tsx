@@ -25,7 +25,7 @@ const PATIENT_FAQS: FaqItem[] = [
     id: 'fasting-prep',
     question: 'Do I need to fast before my blood test?',
     answer:
-      'Fasting depends on the investigation. Lipid Profile and Fasting Glucose require 8–12 hours of overnight fasting with plain water allowed, while tests like Complete Hemogram (CBC + ESR) and Thyroid Profile do not require strict fasting.',
+      'Fasting depends on the investigation. Lipid Profile and Fasting Glucose require 8–12 hours of overnight fasting with plain water allowed. Fasting is preferred for Thyroid Profile (take daily thyroid medicine after the morning draw), while Complete Hemogram (CBC + ESR) does not require fasting.',
   },
   {
     id: 'prescription-whatsapp',
@@ -59,7 +59,7 @@ export function PatientFaqSection() {
         <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10 space-y-2">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-50 px-3.5 py-1 shadow-2xs">
             <HelpCircle className="h-3.5 w-3.5 text-[#155E9A]" aria-hidden="true" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-800">Patient Questions</span>
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-800">Patient Questions</span>
           </div>
           <h2 id="faq-heading" className="text-[clamp(1.5rem,1.1rem+2vw,2.25rem)] font-black text-[#0A1128] tracking-tight leading-tight">
             Before You Request a Test

@@ -85,7 +85,7 @@ export function Contact() {
                       href={telHref(siteConfig.contact.phone)}
                       className="p-2.5 rounded-[14px] bg-slate-50 hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-300 transition-colors group block cursor-pointer"
                     >
-                      <div className="flex items-center gap-1.5 text-slate-500 text-[10.5px] font-semibold uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 text-slate-500 text-xs font-semibold uppercase tracking-wider">
                         <PhoneCall className="w-3.5 h-3.5 text-[#155E9A]" />
                         <span>Lab Desk</span>
                       </div>
@@ -98,9 +98,9 @@ export function Contact() {
                       href={telHref(siteConfig.contact.emergencyPhone)}
                       className="p-2.5 rounded-[14px] bg-slate-50 hover:bg-amber-50/70 border border-slate-200/80 hover:border-amber-300 transition-colors group block cursor-pointer"
                     >
-                      <div className="flex items-center gap-1.5 text-slate-500 text-[10.5px] font-semibold uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 text-slate-500 text-xs font-semibold uppercase tracking-wider">
                         <Phone className="w-3.5 h-3.5 text-[#7A4B2A]" />
-                        <span>Emergency Line</span>
+                        <span>Lab Reception Desk</span>
                       </div>
                       <div className="font-bold text-slate-900 group-hover:text-[#7A4B2A] text-xs sm:text-sm mt-0.5 tabular-nums">
                         {siteConfig.contact.emergencyPhone}

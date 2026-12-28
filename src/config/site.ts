@@ -5,7 +5,7 @@ export const siteConfig = {
   publicBasePath: '/',
   legalReviewStatus: 'owner-review-required',
   location: {
-    address: 'Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306',
+    address: '1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306',
     city: 'Charkhi Dadri',
     region: 'Haryana',
     postalCode: '127306',

@@ -75,7 +75,8 @@ export function Logo({
   };
 
   const cfg = sizeConfigs[size];
-  const dnaMarkSrc = `${import.meta.env.BASE_URL}brand/sawariya-dna-original.svg`;
+  const dnaMarkWebp = `${import.meta.env.BASE_URL}brand/sawariya-dna-mark.webp`;
+  const dnaMarkPng = `${import.meta.env.BASE_URL}brand/sawariya-dna-mark.png`;
   const horizontalMarkClass = 'h-[42px] w-auto sm:h-[54px] md:h-[60px]';
 
   // Compact variant for narrow spaces
@@ -97,15 +98,18 @@ export function Logo({
     return (
       <div className={`flex flex-col items-center text-center select-none ${className}`}>
         <div className="flex flex-col items-center leading-none space-y-1">
-          <img
-            src={dnaMarkSrc}
-            alt=""
-            width={getDnaMarkWidth(cfg.iconPx)}
-            height={cfg.iconPx}
-            fetchPriority="high"
-            className={`${cfg.icon} mb-2 object-contain`}
-            aria-hidden="true"
-          />
+          <picture className="contents">
+            <source srcSet={dnaMarkWebp} type="image/webp" />
+            <img
+              src={dnaMarkPng}
+              alt=""
+              width={getDnaMarkWidth(cfg.iconPx)}
+              height={cfg.iconPx}
+              fetchPriority="high"
+              className={`${cfg.icon} mb-2 object-contain`}
+              aria-hidden="true"
+            />
+          </picture>
           <span className={`font-black tracking-tight font-sans text-2xl sm:text-3xl lg:text-4xl ${brandColor}`}>
             SAWARIYA
           </span>
@@ -153,15 +157,18 @@ export function Logo({
   return (
     <div className={`inline-flex flex-col text-left leading-none select-none ${className}`}>
       <div className="flex items-center gap-[6px] sm:gap-2 flex-nowrap">
-        <img
-          src={dnaMarkSrc}
-          alt=""
-          width={getDnaMarkWidth(60)}
-          height={60}
-          fetchPriority="high"
-          className={`${horizontalMarkClass} flex-shrink-0 object-contain`}
-          aria-hidden="true"
-        />
+        <picture className="contents">
+          <source srcSet={dnaMarkWebp} type="image/webp" />
+          <img
+            src={dnaMarkPng}
+            alt=""
+            width={getDnaMarkWidth(60)}
+            height={60}
+            fetchPriority="high"
+            className={`${horizontalMarkClass} flex-shrink-0 object-contain`}
+            aria-hidden="true"
+          />
+        </picture>
         <div className="min-w-0 flex flex-col items-start justify-center leading-none">
           <span className={`font-sans tracking-tight ${brandColor} ${cfg.brand}`}>SAWARIYA</span>
           <span className={`mt-0.5 font-sans uppercase ${diagColor} ${cfg.diag}`}>DIAGNOSTIC LAB</span>

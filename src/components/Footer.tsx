@@ -31,7 +31,8 @@ export function Footer({
   onOpenLegalModal,
 }: FooterProps) {
   const [internalLegalModal, setInternalLegalModal] = useState<PolicyType>(null);
-  const dnaMarkSrc = `${import.meta.env.BASE_URL}brand/sawariya-dna-original.svg`;
+  const dnaMarkWebp = `${import.meta.env.BASE_URL}brand/sawariya-dna-mark.webp`;
+  const dnaMarkPng = `${import.meta.env.BASE_URL}brand/sawariya-dna-mark.png`;
 
   const handleLegalClick = (section: 'privacy' | 'terms' | 'charter') => {
     if (onOpenLegalModal) {
@@ -74,15 +75,18 @@ export function Footer({
             <div className="lg:col-span-6 space-y-5">
               <div className="flex items-center gap-3.5">
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/10 border border-white/20 p-2 shadow-inner">
-                  <img
-                    src={dnaMarkSrc}
-                    alt="Sawariya Diagnostic Lab DNA Emblem"
-                    width={32}
-                    height={32}
-                    className="h-full w-full object-contain"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                  <picture className="contents">
+                    <source srcSet={dnaMarkWebp} type="image/webp" />
+                    <img
+                      src={dnaMarkPng}
+                      alt="Sawariya Diagnostic Lab DNA Emblem"
+                      width={17}
+                      height={32}
+                      className="h-full w-auto object-contain"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
                 </div>
                 <div>
                   <div className="font-heading text-xl font-black tracking-tight text-white">

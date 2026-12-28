@@ -500,8 +500,8 @@ export const clinicalPanels: ClinicalPanel[] = [
   {
     id: "panel-arthritis",
     name: "Arthritis & Inflammation Panel",
-    shortCode: "RA + hs-CRP + Uric",
-    subtitle: "RA Factor, hs-CRP, Uric Acid & Calcium",
+    shortCode: "RA + CRP + Uric + ESR",
+    subtitle: "RA Factor, Quantitative CRP, Uric Acid & ESR",
     hindiName: "गठिया एवं जोड़ों के दर्द की जांच (आरए फैक्टर व सीआरपी)",
     clusterRef: "Cluster 2.5 — Master Rheumatology & Serology",
     department: "Biochemistry",
@@ -516,11 +516,15 @@ export const clinicalPanels: ClinicalPanel[] = [
     doctorAnswer: "Accurately quantifies circulating rheumatoid autoantibodies alongside active systemic inflammation to differentiate rheumatoid arthritis from non-inflammatory joint wear.",
     parameters: [
       "Rheumatoid Factor (RA Factor - Quantitative)",
-      "C-Reactive Protein (CRP - Quantitative)"
+      "C-Reactive Protein (CRP - Quantitative)",
+      "Uric Acid",
+      "Erythrocyte Sedimentation Rate (ESR)"
     ],
     measuredAnalytes: [
       "Quantitative Rheumatoid Factor (Automated Immunoturbidimetry)",
-      "Quantitative C-Reactive Protein (High-Sensitivity Immunoturbidimetry)"
+      "Quantitative C-Reactive Protein (Automated Immunoturbidimetry)",
+      "Uric Acid (Enzymatic Biochemistry)",
+      "Erythrocyte Sedimentation Rate (ESR)"
     ],
     calculatedRatios: [],
     fastingHours: 0,

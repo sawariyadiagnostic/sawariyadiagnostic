@@ -8,9 +8,9 @@ test('renders the public homepage and core trust sections', async ({ page }) => 
   await expect(page.locator('#team')).toBeVisible();
   await expect(page.getByRole('heading', { name: /quality system built around accountable roles/i })).toBeVisible();
 
-  const logo = page.locator('img[src*="sawariya-dna-original.svg"]').first();
+  const logo = page.locator('img[src*="sawariya-dna-mark"]').first();
   await expect(logo).toBeVisible();
-  await expect(logo).toHaveAttribute('src', /brand\/sawariya-dna-original\.svg/);
+  await expect(logo).toHaveAttribute('src', /brand\/sawariya-dna-mark\.png/);
   expect(await logo.evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
 
   const bodyText = (await page.locator('body').innerText()).toLowerCase();
