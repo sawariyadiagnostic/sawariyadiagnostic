@@ -1,26 +1,42 @@
 /**
- * Cloudflare Worker: Flabs Patient OTP Report Proxy
- *
- * Keeps FLABS_CLIENT_ID and FLABS_CLIENT_SECRET strictly server-side.
- * Production multi-edge deployments should bind Cloudflare Rate Limiting or KV
- * to share OTP attempt and IP throttling state across edge PoPs.
+ * Cloudflare Worker: Sawariya Diagnostic Flabs API Proxy & Webhook Router.
+ * Keeps all Flabs credentials, Turnstile secrets, and webhook tokens strictly server-side.
  */
 
-export interface ReportKvStore {
-  get(key: string): Promise<string | null>;
-  put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
-}
+import {
+  type Env,
+  type RequestTrace,
+  UPSTREAM_RETRY_AFTER_SEC,
+  cancelUnreadBody,
+  checkWindowLimit,
+  fetchWithLabToken,
+  getValidatedFlabsBaseUrl,
+  isTimeoutError,
+  logTrace,
+  normalizeIndianMobile,
+  nowMs,
+  parseJsonBody,
+  pruneMap,
+  pruneSet,
+  resolveBranchIds,
+  safeErrorName,
+  safeKvGet,
+  safeKvPut,
+  safeReadErrorDetail,
+  safeReadJson,
+  sanitizeRequestId,
+  sanitizeTraceparent,
+  sha256Hex,
+  signHmacPayload,
+  timedFetch,
+  verifyHmacPayload,
+  withObservabilityHeaders,
+} from './flabs-shared';
+import { handleCrmRequest } from './flabs-crm';
+import { handleFlabsWebhook } from './flabs-webhooks';
+import { verifyTurnstileToken } from './turnstile';
 
-export interface Env {
-  FLABS_CLIENT_ID: string;
-  FLABS_CLIENT_SECRET: string;
-  FLABS_BASE_URL?: string;
-  FLABS_LAB_IDS?: string;
-  ALLOWED_REPORT_PREFIXES?: string;
-  ALLOW_LOCAL_ORIGINS?: string;
-  ASSETS?: { fetch(request: Request): Promise<Response> };
-  REPORT_STATE?: ReportKvStore;
-}
+export type { Env, ReportKvStore } from './flabs-shared';
 
 interface RawFlabsReport {
   _id?: unknown;
@@ -45,8 +61,8 @@ const LOCAL_ALLOWED_ORIGINS = new Set([
   'http://localhost:3000',
 ]);
 
-const DEFAULT_FLABS_BASE_URL = 'https://v2.flabs.in';
 const DEFAULT_REPORT_PREFIX = 'https://flabs-lab.s3.ap-south-1.amazonaws.com/report/';
+const REPORT_FILE_PURPOSE = 'sawariya-report-file-v1';
 const MAX_BODY_BYTES = 2048;
 const MAX_PDF_BYTES = 10 * 1024 * 1024;
 const OTP_COOLDOWN_MS = 60_000;
@@ -55,281 +71,13 @@ const MAX_IP_OTP_REQUESTS = 5;
 const MAX_IP_REQUESTS = 30;
 const MAX_WRONG_OTP_ATTEMPTS = 5;
 const FILE_TOKEN_TTL_MS = 15 * 60_000;
-const UPSTREAM_RETRY_AFTER_SEC = 5;
 const OTP_LOCKOUT_RETRY_AFTER_SEC = 600;
-const REQUEST_ID_RE = /^[A-Za-z0-9._:-]{1,64}$/;
-const TRACEPARENT_RE = /^(?!00-0{32}-)(?!.*-0{16}-)00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$/i;
-
-type LogLevel = 'info' | 'warn' | 'error';
-
-interface LogMeta {
-  requestId: string;
-  route: string;
-  status?: number;
-  upstreamStatus?: number;
-  durationMs?: number;
-  errorName?: string;
-}
-
-interface RequestTrace {
-  requestId: string;
-  traceparent: string | null;
-  route: string;
-  startedAt: number;
-  upstreamMs: number;
-}
-
-function nowMs(): number {
-  return typeof performance !== 'undefined' && typeof performance.now === 'function' ? performance.now() : Date.now();
-}
-
-function sanitizeRequestId(raw: string | null): string {
-  const trimmed = raw?.trim() || '';
-  return REQUEST_ID_RE.test(trimmed) ? trimmed : crypto.randomUUID();
-}
-
-function sanitizeTraceparent(raw: string | null): string | null {
-  const trimmed = raw?.trim() || '';
-  return TRACEPARENT_RE.test(trimmed) ? trimmed.toLowerCase() : null;
-}
-
-function safeErrorName(err: unknown): string {
-  if (err instanceof Error && err.name) return err.name.slice(0, 64);
-  if (err && typeof err === 'object' && typeof (err as { name?: unknown }).name === 'string') {
-    return ((err as { name: string }).name || 'Error').slice(0, 64);
-  }
-  return 'UnknownError';
-}
-
-function isTimeoutError(err: unknown): boolean {
-  const name = safeErrorName(err);
-  return name === 'TimeoutError' || name === 'AbortError';
-}
-
-function logJson(level: LogLevel, event: string, meta: LogMeta): void {
-  const line = JSON.stringify({
-    ts: new Date().toISOString(),
-    level,
-    service: 'lis-report-proxy',
-    event,
-    requestId: meta.requestId,
-    route: meta.route,
-    ...(meta.status !== undefined ? { status: meta.status } : {}),
-    ...(meta.upstreamStatus !== undefined ? { upstreamStatus: meta.upstreamStatus } : {}),
-    ...(meta.durationMs !== undefined ? { durationMs: Math.round(meta.durationMs) } : {}),
-    ...(meta.errorName !== undefined ? { errorName: meta.errorName } : {}),
-  });
-  if (level === 'error') console.error(line);
-  else if (level === 'warn') console.warn(line);
-  else console.info(line);
-}
-
-function logTrace(
-  level: LogLevel,
-  event: string,
-  trace: RequestTrace,
-  extra?: { status?: number; upstreamStatus?: number; errorName?: string },
-): void {
-  logJson(level, event, {
-    requestId: trace.requestId,
-    route: trace.route,
-    durationMs: nowMs() - trace.startedAt,
-    ...extra,
-  });
-}
-
-function buildTraceHeaders(trace: RequestTrace): Record<string, string> {
-  return trace.traceparent
-    ? { 'X-Request-ID': trace.requestId, traceparent: trace.traceparent }
-    : { 'X-Request-ID': trace.requestId };
-}
-
-function withObservabilityHeaders(
-  headers: Record<string, string>,
-  trace: RequestTrace,
-  extra?: Record<string, string>,
-): Record<string, string> {
-  const totalMs = Math.max(0, nowMs() - trace.startedAt);
-  const upstreamMs = Math.max(0, trace.upstreamMs);
-  return {
-    ...headers,
-    ...extra,
-    'X-Request-ID': trace.requestId,
-    'Server-Timing': `total;dur=${totalMs.toFixed(1)}, upstream;dur=${upstreamMs.toFixed(1)}`,
-  };
-}
-
-async function timedFetch(input: string, init: RequestInit, trace: RequestTrace): Promise<Response> {
-  const t0 = nowMs();
-  try {
-    return await fetch(input, init);
-  } finally {
-    trace.upstreamMs += Math.max(0, nowMs() - t0);
-  }
-}
 
 const ipGeneralAttempts = new Map<string, { count: number; resetAt: number }>();
 const ipOtpAttempts = new Map<string, { count: number; resetAt: number }>();
 const mobileCooldowns = new Map<string, number>();
 const otpFailureCounts = new Map<string, number>();
 const usedOtpTokens = new Set<string>();
-const labTokenCache = new Map<string, { token: string; expiresAt: number }>();
-const branchCache = new Map<string, { ids: string[]; expiresAt: number }>();
-const MAX_MAP_ENTRIES = 1000;
-
-function pruneMap<K, V>(map: Map<K, V>): void {
-  if (map.size < MAX_MAP_ENTRIES) return;
-  const oldestKey = map.keys().next().value;
-  if (oldestKey !== undefined) map.delete(oldestKey);
-}
-
-function pruneSet<T>(set: Set<T>): void {
-  if (set.size < MAX_MAP_ENTRIES) return;
-  const evictCount = Math.max(1, Math.floor(MAX_MAP_ENTRIES * 0.1));
-  let removed = 0;
-  for (const key of set) {
-    set.delete(key);
-    removed += 1;
-    if (removed >= evictCount) break;
-  }
-}
-
-function checkWindowLimit(
-  store: Map<string, { count: number; resetAt: number }>,
-  key: string,
-  limit: number,
-  windowMs: number,
-): { allowed: boolean; retryAfterSec: number } {
-  const now = Date.now();
-  const record = store.get(key);
-  if (!record || now > record.resetAt) {
-    pruneMap(store);
-    store.set(key, { count: 1, resetAt: now + windowMs });
-    return { allowed: true, retryAfterSec: 0 };
-  }
-  if (record.count >= limit) {
-    return { allowed: false, retryAfterSec: Math.max(1, Math.ceil((record.resetAt - now) / 1000)) };
-  }
-  record.count += 1;
-  return { allowed: true, retryAfterSec: 0 };
-}
-
-function normalizeIndianMobile(raw: string): string {
-  const digits = (raw || '').replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
-  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
-  return digits.slice(-10);
-}
-
-function toBase64Url(bytes: Uint8Array): string {
-  let binary = '';
-  for (let i = 0; i < bytes.length; i += 1) {
-    binary += String.fromCharCode(bytes[i]);
-  }
-  return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-}
-
-async function sha256Hex(value: string): Promise<string> {
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
-  return Array.from(new Uint8Array(digest))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
-}
-
-async function safeKvGet(
-  kv: ReportKvStore | undefined,
-  key: string,
-  trace: RequestTrace,
-): Promise<string | null> {
-  if (!kv) return null;
-  try {
-    return await kv.get(key);
-  } catch (err) {
-    logTrace('warn', 'kv.read_failed', trace, { errorName: safeErrorName(err) });
-    return null;
-  }
-}
-
-async function safeKvPut(
-  kv: ReportKvStore | undefined,
-  key: string,
-  value: string,
-  expirationTtl: number,
-  trace: RequestTrace,
-): Promise<void> {
-  if (!kv) return;
-  try {
-    await kv.put(key, value, { expirationTtl });
-  } catch (err) {
-    // Degrade gracefully to in-memory state if KV quota or transient write fails
-    logTrace('warn', 'kv.write_failed', trace, { errorName: safeErrorName(err) });
-  }
-}
-
-function fromBase64Url(input: string): Uint8Array {
-  const padded = input.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (input.length % 4)) % 4);
-  const binary = atob(padded);
-  const out = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i += 1) {
-    out[i] = binary.charCodeAt(i);
-  }
-  return out;
-}
-
-async function getSigningKey(secret: string): Promise<CryptoKey> {
-  const enc = new TextEncoder();
-  return crypto.subtle.importKey(
-    'raw',
-    enc.encode(`sawariya-report-file-v1:${secret}`),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign', 'verify'],
-  );
-}
-
-async function signFileToken(reportUrl: string, secret: string): Promise<string> {
-  const payload = JSON.stringify({ u: reportUrl, exp: Date.now() + FILE_TOKEN_TTL_MS });
-  const payloadB64 = toBase64Url(new TextEncoder().encode(payload));
-  const key = await getSigningKey(secret);
-  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(payloadB64));
-  return `${payloadB64}.${toBase64Url(new Uint8Array(sig))}`;
-}
-
-async function verifyFileToken(token: string, secret: string): Promise<string | null> {
-  const parts = token.split('.');
-  if (parts.length !== 2) return null;
-  const [payloadB64, sigB64] = parts;
-  if (!payloadB64 || !sigB64) return null;
-  try {
-    const key = await getSigningKey(secret);
-    const sigBytes = fromBase64Url(sigB64);
-    const ok = await crypto.subtle.verify(
-      'HMAC',
-      key,
-      sigBytes as BufferSource,
-      new TextEncoder().encode(payloadB64),
-    );
-    if (!ok) return null;
-    const decoded = JSON.parse(new TextDecoder().decode(fromBase64Url(payloadB64))) as {
-      u?: unknown;
-      exp?: unknown;
-    };
-    if (typeof decoded.u !== 'string' || typeof decoded.exp !== 'number') return null;
-    if (Date.now() > decoded.exp) return null;
-    return decoded.u;
-  } catch {
-    return null;
-  }
-}
-
-function getAllowedPrefixes(env: Env): string[] {
-  const raw = env.ALLOWED_REPORT_PREFIXES?.trim();
-  if (!raw) return [DEFAULT_REPORT_PREFIX];
-  return raw
-    .split(',')
-    .map((p) => p.trim())
-    .filter(Boolean);
-}
 
 function isAllowedReportUrl(rawUrl: string, env: Env): boolean {
   let parsed: URL;
@@ -339,7 +87,13 @@ function isAllowedReportUrl(rawUrl: string, env: Env): boolean {
     return false;
   }
   if (parsed.protocol !== 'https:') return false;
-  const prefixes = getAllowedPrefixes(env);
+  const raw = env.ALLOWED_REPORT_PREFIXES?.trim();
+  const prefixes = raw
+    ? raw
+        .split(',')
+        .map((p) => p.trim())
+        .filter(Boolean)
+    : [DEFAULT_REPORT_PREFIX];
   return prefixes.some((prefix) => rawUrl.startsWith(prefix));
 }
 
@@ -348,7 +102,7 @@ async function readPdfBytesCapped(pdfRes: Response, maxBytes: number): Promise<A
   if (rawLength !== null && rawLength.trim() !== '') {
     const declared = Number(rawLength);
     if (Number.isFinite(declared) && declared > maxBytes) {
-      await pdfRes.body?.cancel().catch(() => undefined);
+      await cancelUnreadBody(pdfRes);
       return null;
     }
   }
@@ -384,143 +138,6 @@ async function readPdfBytesCapped(pdfRes: Response, maxBytes: number): Promise<A
   return merged.buffer;
 }
 
-async function safeReadErrorDetail(res: Response): Promise<string> {
-  const text = await res.text();
-  if (!text) return '';
-  let detail = '';
-  try {
-    const parsed = JSON.parse(text) as {
-      error?: { details?: string } | string;
-      message?: string;
-    };
-    if (typeof parsed.error === 'object' && parsed.error?.details) detail = parsed.error.details;
-    else if (typeof parsed.error === 'string' && parsed.error) detail = parsed.error;
-    else if (typeof parsed.message === 'string' && parsed.message) detail = parsed.message;
-  } catch {
-    if (!text.trimStart().startsWith('<')) detail = text.trim().slice(0, 160);
-  }
-  if (detail && /Bearer\s+|amazonaws\.com|https?:\/\//i.test(detail)) return '';
-  return detail;
-}
-
-function getValidatedFlabsBaseUrl(env: Env): string | null {
-  const raw = env.FLABS_BASE_URL?.trim() || DEFAULT_FLABS_BASE_URL;
-  let parsed: URL;
-  try {
-    parsed = new URL(raw);
-  } catch {
-    return null;
-  }
-  if (parsed.protocol !== 'https:') return null;
-  return `${parsed.origin}${parsed.pathname}`.replace(/\/+$/, '');
-}
-
-function getFlabsBaseUrl(env: Env): string {
-  const base = getValidatedFlabsBaseUrl(env);
-  if (!base) throw new Error('Invalid FLABS_BASE_URL');
-  return base;
-}
-
-async function cancelUnreadBody(res: Response): Promise<void> {
-  try {
-    await res.body?.cancel();
-  } catch {
-    // Ignore stream cancellation failures on already-closed upstream responses
-  }
-}
-
-async function safeReadJson<T>(res: Response, trace: RequestTrace): Promise<T | null> {
-  try {
-    return (await res.json()) as T;
-  } catch {
-    logTrace('warn', 'upstream.invalid_json', trace, { status: 502, upstreamStatus: res.status });
-    return null;
-  }
-}
-
-async function getFlabsLabToken(env: Env, trace: RequestTrace, forceRefresh = false): Promise<string> {
-  const base = getFlabsBaseUrl(env);
-  const cacheKey = `${base}:${env.FLABS_CLIENT_ID}`;
-  const cached = labTokenCache.get(cacheKey);
-  if (!forceRefresh && cached && Date.now() < cached.expiresAt) return cached.token;
-  const res = await timedFetch(`${base}/client/auth/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...buildTraceHeaders(trace) },
-    body: JSON.stringify({ clientID: env.FLABS_CLIENT_ID, clientSecret: env.FLABS_CLIENT_SECRET }),
-    signal: AbortSignal.timeout(10_000),
-  }, trace);
-  if (!res.ok) {
-    await cancelUnreadBody(res);
-    logTrace('error', 'upstream.auth_failed', trace, { upstreamStatus: res.status });
-    throw new Error(`Lab auth failed (${res.status})`);
-  }
-  const data = await safeReadJson<{ authToken?: string; token?: string; expiresIn?: number }>(res, trace);
-  if (!data) throw new Error('Invalid JSON from Flabs auth');
-  const token = data.authToken || data.token;
-  if (!token) throw new Error('Missing Flabs authToken');
-  const ttlMs = Math.max(60_000, ((data.expiresIn || 600) - 60) * 1000);
-  pruneMap(labTokenCache);
-  labTokenCache.set(cacheKey, { token, expiresAt: Date.now() + ttlMs });
-  return token;
-}
-
-async function fetchWithLabToken(
-  env: Env,
-  path: string,
-  init: { method: 'GET' | 'POST'; headers?: Record<string, string>; body?: string },
-  trace: RequestTrace,
-): Promise<Response> {
-  const base = getFlabsBaseUrl(env);
-  let labToken = await getFlabsLabToken(env, trace, false);
-  let res = await timedFetch(`${base}${path}`, {
-    method: init.method,
-    headers: { Authorization: `Bearer ${labToken}`, ...buildTraceHeaders(trace), ...(init.headers || {}) },
-    body: init.body,
-    redirect: 'manual',
-    signal: AbortSignal.timeout(10_000),
-  }, trace);
-  if (res.status === 401) {
-    await res.body?.cancel().catch(() => undefined);
-    labToken = await getFlabsLabToken(env, trace, true);
-    res = await timedFetch(`${base}${path}`, {
-      method: init.method,
-      headers: { Authorization: `Bearer ${labToken}`, ...buildTraceHeaders(trace), ...(init.headers || {}) },
-      body: init.body,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(10_000),
-    }, trace);
-  }
-  return res;
-}
-
-async function resolveBranchIds(env: Env, trace: RequestTrace): Promise<string[]> {
-  if (env.FLABS_LAB_IDS?.trim()) {
-    return env.FLABS_LAB_IDS.split(',')
-      .map((s) => s.trim())
-      .filter(Boolean);
-  }
-  const base = getFlabsBaseUrl(env);
-  const cacheKey = `${base}:${env.FLABS_CLIENT_ID}`;
-  const cached = branchCache.get(cacheKey);
-  if (cached && Date.now() < cached.expiresAt) return cached.ids;
-
-  const res = await fetchWithLabToken(env, '/client/labs', { method: 'GET' }, trace);
-  if (!res.ok) {
-    await cancelUnreadBody(res);
-    logTrace('error', 'upstream.labs_failed', trace, { upstreamStatus: res.status });
-    throw new Error('Unable to fetch lab branches');
-  }
-  const data = await safeReadJson<{ branches?: Array<{ branchID?: string }> }>(res, trace);
-  if (!data) throw new Error('Invalid JSON from Flabs branches');
-  const ids = (data.branches || [])
-    .map((b) => (typeof b.branchID === 'string' ? b.branchID.trim() : ''))
-    .filter(Boolean);
-  if (!ids.length) throw new Error('No active lab branches returned');
-  pruneMap(branchCache);
-  branchCache.set(cacheKey, { ids, expiresAt: Date.now() + 15 * 60_000 });
-  return ids;
-}
-
 function sanitizeFilename(raw: unknown, fallbackDate: string): string {
   if (typeof raw === 'string' && raw.trim()) {
     const cleaned = raw.trim().replace(/[^A-Za-z0-9._-]/g, '-');
@@ -539,11 +156,27 @@ function extractReportArray(payload: unknown): RawFlabsReport[] {
   return [];
 }
 
-function jsonResponse(payload: unknown, status: number, corsHeaders: Record<string, string>): Response {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  });
+function buildSecurityHeaders(request: Request, requestUrl: URL, env: Env): Record<string, string> {
+  const origin = request.headers.get('Origin') || '';
+  const isAllowedOrigin =
+    origin === requestUrl.origin ||
+    DEFAULT_ALLOWED_ORIGINS.has(origin) ||
+    (env.ALLOW_LOCAL_ORIGINS === 'true' && LOCAL_ALLOWED_ORIGINS.has(origin));
+  const corsOrigin = isAllowedOrigin ? origin : 'https://sawariyadiagnostics.com';
+
+  return {
+    'Access-Control-Allow-Origin': corsOrigin,
+    'Access-Control-Allow-Methods': 'GET, HEAD, POST, PUT, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    Vary: 'Origin',
+    'X-Content-Type-Options': 'nosniff',
+    'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+    'X-Frame-Options': 'DENY',
+    'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+    'Referrer-Policy': 'no-referrer',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+  };
 }
 
 export default {
@@ -551,7 +184,7 @@ export default {
     const requestUrl = new URL(request.url);
     const path = requestUrl.pathname;
 
-    if (env.ASSETS && !path.startsWith('/api/reports')) {
+    if (env.ASSETS && !path.startsWith('/api/')) {
       return env.ASSETS.fetch(request);
     }
 
@@ -562,29 +195,16 @@ export default {
       startedAt: nowMs(),
       upstreamMs: 0,
     };
-    const origin = request.headers.get('Origin') || '';
-    const isAllowedOrigin =
-      origin === requestUrl.origin ||
-      DEFAULT_ALLOWED_ORIGINS.has(origin) ||
-      (env.ALLOW_LOCAL_ORIGINS === 'true' && LOCAL_ALLOWED_ORIGINS.has(origin));
-    const corsOrigin = isAllowedOrigin ? origin : 'https://sawariyadiagnostics.com';
 
-    const corsHeaders: Record<string, string> = {
-      'Access-Control-Allow-Origin': corsOrigin,
-      'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
-      'Access-Control-Allow-Headers': 'Content-Type',
-      Vary: 'Origin',
-      'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': 'private, no-store, no-cache, must-revalidate',
-      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
-      'X-Frame-Options': 'DENY',
-      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
-      'Referrer-Policy': 'no-referrer',
-      'Cross-Origin-Resource-Policy': 'same-origin',
-    };
-
+    const corsHeaders = buildSecurityHeaders(request, requestUrl, env);
     const respond = (payload: unknown, status: number, extraHeaders?: Record<string, string>) =>
-      jsonResponse(payload, status, withObservabilityHeaders(corsHeaders, trace, extraHeaders));
+      new Response(JSON.stringify(payload), {
+        status,
+        headers: {
+          ...withObservabilityHeaders(corsHeaders, trace, extraHeaders),
+          'Content-Type': 'application/json',
+        },
+      });
 
     if (request.method === 'OPTIONS') {
       return new Response(null, { status: 204, headers: withObservabilityHeaders(corsHeaders, trace) });
@@ -610,67 +230,65 @@ export default {
       );
     }
 
-    if (request.method !== 'POST') {
-      return respond({ error: 'Method not allowed.' }, 405);
-    }
-
-    const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
-    const ipLimit = checkWindowLimit(ipGeneralAttempts, clientIp, MAX_IP_REQUESTS, IP_WINDOW_MS);
-    if (!ipLimit.allowed) {
-      return respond(
-        { error: 'Too many requests. Please wait 10 minutes or contact lab reception on WhatsApp.' },
-        429,
-        { 'Retry-After': String(ipLimit.retryAfterSec) },
-      );
-    }
-
-    if (!env.FLABS_CLIENT_ID || !env.FLABS_CLIENT_SECRET) {
-      return respond(
-        { error: 'Online report service is not configured. Please contact lab reception directly.' },
-        503,
-      );
-    }
-
-    const base = getValidatedFlabsBaseUrl(env);
-    if (!base) {
-      logTrace('error', 'config.invalid_base_url', trace, { status: 503 });
-      return respond(
-        { error: 'Online report service is not configured. Please contact lab reception directly.' },
-        503,
-      );
-    }
-
-    const contentType = (request.headers.get('Content-Type') || '').toLowerCase();
-    if (!contentType.includes('application/json')) {
-      return respond({ error: 'Content-Type must be application/json.' }, 415);
-    }
-
-    const contentLength = Number(request.headers.get('Content-Length') || '0');
-    if (contentLength > MAX_BODY_BYTES) {
-      return respond({ error: 'Request payload too large.' }, 413);
-    }
-
-    let body: Record<string, unknown>;
     try {
-      const rawBody = await request.text();
-      if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-        return respond({ error: 'Request payload too large.' }, 413);
+      // Server-to-server Flabs webhooks authenticate via shared secret instead of browser IP throttling
+      if (path.startsWith('/api/webhooks/flabs')) {
+        return await handleFlabsWebhook({ request, requestUrl, env, trace, respond });
       }
-      const parsed: unknown = rawBody ? JSON.parse(rawBody) : {};
-      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-        return respond({ error: 'Invalid JSON request payload.' }, 400);
-      }
-      body = parsed as Record<string, unknown>;
-    } catch {
-      return respond({ error: 'Invalid JSON request payload.' }, 400);
-    }
 
-    try {
-      // 1. Request OTP
+      const clientIp = request.headers.get('CF-Connecting-IP') || 'unknown';
+      const ipLimit = checkWindowLimit(ipGeneralAttempts, clientIp, MAX_IP_REQUESTS, IP_WINDOW_MS);
+      if (!ipLimit.allowed) {
+        return respond(
+          { error: 'Too many requests. Please wait 10 minutes or contact lab reception on WhatsApp.' },
+          429,
+          { 'Retry-After': String(ipLimit.retryAfterSec) },
+        );
+      }
+
+      if (!env.FLABS_CLIENT_ID || !env.FLABS_CLIENT_SECRET || !getValidatedFlabsBaseUrl(env)) {
+        if (!env.FLABS_CLIENT_ID || !env.FLABS_CLIENT_SECRET) {
+          logTrace('error', 'config.missing_credentials', trace, { status: 503 });
+        } else {
+          logTrace('error', 'config.invalid_base_url', trace, { status: 503 });
+        }
+        return respond(
+          { error: 'Online report service is not configured. Please contact lab reception directly.' },
+          503,
+        );
+      }
+
+      if (path.startsWith('/api/crm/')) {
+        return await handleCrmRequest({ request, requestUrl, env, trace, clientIp, respond });
+      }
+
+      if (request.method !== 'POST') {
+        return respond({ error: 'Method not allowed.' }, 405);
+      }
+
+      const parsedBody = await parseJsonBody(request, MAX_BODY_BYTES);
+      if (!parsedBody.body) {
+        return respond({ error: parsedBody.errorMessage }, parsedBody.errorStatus || 400);
+      }
+      const body = parsedBody.body;
+      const base = getValidatedFlabsBaseUrl(env)!;
+
+      // 1. Request OTP (protected by Turnstile when TURNSTILE_SECRET is configured)
       if (path.endsWith('/otp/request')) {
         const mobile = normalizeIndianMobile(typeof body.mobile === 'string' ? body.mobile : '');
         if (!/^[6-9]\d{9}$/.test(mobile)) {
           return respond({ error: 'Please enter a valid 10-digit Indian mobile number.' }, 400);
+        }
+
+        const turnstile = await verifyTurnstileToken({
+          token: body.turnstileToken,
+          expectedAction: 'otp_request',
+          clientIp,
+          env,
+          trace,
+        });
+        if (!turnstile.verified) {
+          return respond({ error: turnstile.error || 'Verification failed.' }, 403);
         }
 
         const cooldownKey = `${base}:${mobile}`;
@@ -714,11 +332,22 @@ export default {
         if (!upstream.ok) {
           const detail = await safeReadErrorDetail(upstream);
           const status = upstream.status === 400 ? 400 : 502;
-          logTrace(upstream.status >= 500 ? 'error' : 'warn', 'upstream.otp_request_failed', trace, { status, upstreamStatus: upstream.status });
+          logTrace(upstream.status >= 500 ? 'error' : 'warn', 'upstream.otp_request_failed', trace, {
+            status,
+            upstreamStatus: upstream.status,
+          });
           if (upstream.status >= 500) {
-            return respond({ error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' }, 502, retryAfter);
+            return respond(
+              { error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' },
+              502,
+              retryAfter,
+            );
           }
-          return respond({ error: detail || 'Could not send verification OTP for this mobile number.' }, status, status === 502 ? retryAfter : undefined);
+          return respond(
+            { error: detail || 'Could not send verification OTP for this mobile number.' },
+            status,
+            status === 502 ? retryAfter : undefined,
+          );
         }
 
         const data = await safeReadJson<{ otpToken?: string }>(upstream, trace);
@@ -746,10 +375,7 @@ export default {
         const kvFailKey = `fail:${tokenDigest}`;
 
         if (usedOtpTokens.has(otpToken) || (await safeKvGet(env.REPORT_STATE, kvUsedKey, trace)) === '1') {
-          return respond(
-            { error: 'This OTP session has already been used. Please request a new OTP.' },
-            401,
-          );
+          return respond({ error: 'This OTP session has already been used. Please request a new OTP.' }, 401);
         }
 
         const kvFails = Number((await safeKvGet(env.REPORT_STATE, kvFailKey, trace)) || '0');
@@ -789,7 +415,11 @@ export default {
             return respond({ error: detail || 'Invalid OTP. Please check the code and try again.' }, 400);
           }
           logTrace('error', 'upstream.otp_verify_failed', trace, { status: 502, upstreamStatus: upstream.status });
-          return respond({ error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' }, 502, retryAfter);
+          return respond(
+            { error: 'Lab report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.' },
+            502,
+            retryAfter,
+          );
         }
 
         const data = await safeReadJson<{ patientToken?: string }>(upstream, trace);
@@ -815,8 +445,9 @@ export default {
 
         const branchIds = await resolveBranchIds(env, trace);
         const settledBranches = await Promise.allSettled(
-          branchIds.map(async (labId) => {
-            const res = await fetchWithLabToken(
+          branchIds.map(async (labId) => ({
+            labId,
+            res: await fetchWithLabToken(
               env,
               `/client/patient/getReports?labID=${encodeURIComponent(labId)}`,
               {
@@ -824,9 +455,8 @@ export default {
                 headers: { 'patient-authorization': `Bearer ${patientToken}` },
               },
               trace,
-            );
-            return { labId, res };
-          }),
+            ),
+          })),
         );
 
         const branchResponses: Array<{ labId: string; res: Response }> = [];
@@ -853,8 +483,15 @@ export default {
         }
 
         if (allFailed) {
-          logTrace('error', 'upstream.reports_failed', trace, { status: 502, upstreamStatus: branchResponses[0]?.res.status });
-          return respond({ error: 'Unable to fetch reports right now. Please contact lab reception on WhatsApp or phone.' }, 502, { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) });
+          logTrace('error', 'upstream.reports_failed', trace, {
+            status: 502,
+            upstreamStatus: branchResponses[0]?.res.status,
+          });
+          return respond(
+            { error: 'Unable to fetch reports right now. Please contact lab reception on WhatsApp or phone.' },
+            502,
+            { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) },
+          );
         }
 
         const seenIds = new Set<string>();
@@ -874,8 +511,7 @@ export default {
           }
           const payload = await safeReadJson<unknown>(res, trace);
           if (!payload) continue;
-          const items = extractReportArray(payload);
-          for (const item of items) {
+          for (const item of extractReportArray(payload)) {
             const id = typeof item._id === 'string' ? item._id.trim() : '';
             const reportUrl = typeof item.reportUrl === 'string' ? item.reportUrl.trim() : '';
             if (!reportUrl || !isAllowedReportUrl(reportUrl, env)) continue;
@@ -883,17 +519,20 @@ export default {
             if (seenIds.has(dedupeKey)) continue;
             seenIds.add(dedupeKey);
 
-            const tests = Array.isArray(item.tests)
-              ? item.tests.map((t) => (typeof t === 'string' ? t.trim() : '')).filter(Boolean)
-              : [];
-
             normalized.push({
               id: dedupeKey,
               patientName: typeof item.patientName === 'string' ? item.patientName.trim() : '',
               labName: typeof item.labName === 'string' ? item.labName.trim() : 'Sawariya Diagnostic Lab',
               reportDate: typeof item.reportDate === 'string' ? item.reportDate.trim() : '',
-              tests,
-              fileToken: await signFileToken(reportUrl, env.FLABS_CLIENT_SECRET),
+              tests: Array.isArray(item.tests)
+                ? item.tests.map((t) => (typeof t === 'string' ? t.trim() : '')).filter(Boolean)
+                : [],
+              fileToken: await signHmacPayload(
+                REPORT_FILE_PURPOSE,
+                { u: reportUrl },
+                env.FLABS_CLIENT_SECRET,
+                FILE_TOKEN_TTL_MS,
+              ),
             });
           }
         }
@@ -909,31 +548,49 @@ export default {
           return respond({ error: 'Missing report download token.' }, 400);
         }
 
-        const reportUrl = await verifyFileToken(fileToken, env.FLABS_CLIENT_SECRET);
+        const verified = await verifyHmacPayload<{ u?: unknown }>(
+          REPORT_FILE_PURPOSE,
+          fileToken,
+          env.FLABS_CLIENT_SECRET,
+        );
+        const reportUrl = typeof verified?.u === 'string' ? verified.u : '';
         if (!reportUrl || !isAllowedReportUrl(reportUrl, env)) {
-          return respond(
-            { error: 'Download link expired or invalid. Please refresh your reports list.' },
-            401,
-          );
+          return respond({ error: 'Download link expired or invalid. Please refresh your reports list.' }, 401);
         }
 
-        const pdfRes = await timedFetch(reportUrl, { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(15_000) }, trace);
+        const pdfRes = await timedFetch(
+          reportUrl,
+          { method: 'GET', redirect: 'manual', signal: AbortSignal.timeout(15_000) },
+          trace,
+        );
         const retryAfter = { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) };
         if (!pdfRes.ok) {
           await cancelUnreadBody(pdfRes);
           logTrace('error', 'upstream.pdf_failed', trace, { status: 502, upstreamStatus: pdfRes.status });
-          return respond({ error: 'Unable to load PDF report from storage. Please contact lab reception.' }, 502, retryAfter);
+          return respond(
+            { error: 'Unable to load PDF report from storage. Please contact lab reception.' },
+            502,
+            retryAfter,
+          );
         }
 
         const pdfBytes = await readPdfBytesCapped(pdfRes, MAX_PDF_BYTES);
         if (!pdfBytes) {
           logTrace('error', 'upstream.pdf_too_large', trace, { status: 502, upstreamStatus: pdfRes.status });
-          return respond({ error: 'PDF report exceeds maximum allowed size. Please contact lab reception.' }, 502, retryAfter);
+          return respond(
+            { error: 'PDF report exceeds maximum allowed size. Please contact lab reception.' },
+            502,
+            retryAfter,
+          );
         }
         const header = new TextDecoder().decode(new Uint8Array(pdfBytes, 0, Math.min(5, pdfBytes.byteLength)));
         if (header !== '%PDF-') {
           logTrace('error', 'upstream.pdf_invalid', trace, { status: 502, upstreamStatus: pdfRes.status });
-          return respond({ error: 'Invalid PDF response from report storage. Please contact lab reception.' }, 502, retryAfter);
+          return respond(
+            { error: 'Invalid PDF response from report storage. Please contact lab reception.' },
+            502,
+            retryAfter,
+          );
         }
 
         const filename = sanitizeFilename(body.filename, new Date().toISOString().slice(0, 10));
