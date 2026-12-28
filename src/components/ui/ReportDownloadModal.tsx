@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  Clock,
   Download,
+  Eye,
+  EyeOff,
   FileDown,
   Loader2,
   Mail,
@@ -15,6 +18,9 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { Button } from '@/components/ui/button';
 
 const REPORT_PROXY_BASE = (import.meta.env.VITE_REPORT_PROXY_URL || '').replace(/\/$/, '');
+export const REPORT_FETCH_TIMEOUT_MS = 12_000;
+export const REPORT_IDLE_LOCK_MS = 15 * 60_000;
+export const REPORT_SESSION_CHANNEL = 'sawariya-report-session';
 
 interface PatientReportItem {
   id: string;
@@ -23,6 +29,60 @@ interface PatientReportItem {
   reportDate: string;
   tests: string[];
   fileToken: string;
+}
+
+export function createTimeoutSignal(timeoutMs = REPORT_FETCH_TIMEOUT_MS): {
+  signal: AbortSignal;
+  cleanup: () => void;
+} {
+  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
+    return { signal: AbortSignal.timeout(timeoutMs), cleanup: () => undefined };
+  }
+  const controller = new AbortController();
+  const timer = globalThis.setTimeout(() => {
+    const timeoutError = new Error('Request timed out');
+    timeoutError.name = 'TimeoutError';
+    controller.abort(timeoutError);
+  }, timeoutMs);
+  return {
+    signal: controller.signal,
+    cleanup: () => globalThis.clearTimeout(timer),
+  };
+}
+
+function isTimeoutError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const name = (err as { name?: unknown }).name;
+  return name === 'TimeoutError' || name === 'AbortError';
+}
+
+export function formatReportFetchError(err: unknown, fallback: string): string {
+  if (isTimeoutError(err)) {
+    return 'Request timed out. Please check your connection and try again, or contact the lab desk.';
+  }
+  return err instanceof Error ? err.message : fallback;
+}
+
+export function maskMobileNumber(raw: string): string {
+  const digits = normalizeMobileInput(raw);
+  if (digits.length < 4) return '+91 ••••••••••';
+  return `+91 ••••••${digits.slice(-4)}`;
+}
+
+export function maskPatientName(name: string): string {
+  const trimmed = name.trim();
+  if (!trimmed) return 'Patient';
+  return trimmed
+    .split(/\s+/)
+    .map((part) => (part.length <= 1 ? '•' : `${part[0]}${'•'.repeat(Math.min(3, part.length - 1))}`))
+    .join(' ');
+}
+
+export function formatRemainingTime(totalSec: number): string {
+  const safe = Math.max(0, Math.floor(totalSec));
+  const mins = Math.floor(safe / 60);
+  const secs = safe % 60;
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
 }
 
 function normalizeMobileInput(raw: string): string {
@@ -76,6 +136,13 @@ export function ReportDownloadModal({
   const [errorMsg, setErrorMsg] = useState('');
   const [statusMsg, setStatusMsg] = useState('');
   const [resendSec, setResendSec] = useState(0);
+  const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
+  const [remainingSec, setRemainingSec] = useState(0);
+  const [maskDetails, setMaskDetails] = useState(false);
+
+  const channelRef = useRef<BroadcastChannel | null>(null);
+  const stepRef = useRef(step);
+  stepRef.current = step;
 
   const whatsappUrl = whatsappHref('Hello Sawariya Diagnostic, I need help accessing a laboratory report.');
   const canShareFile = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
@@ -86,7 +153,7 @@ export function ReportDownloadModal({
     return () => window.clearTimeout(timer);
   }, [resendSec]);
 
-  const resetSessionState = () => {
+  const resetSessionState = useCallback((options?: { broadcast?: boolean; statusMessage?: string }) => {
     setStep('mobile');
     setMobile('');
     setOtp('');
@@ -95,9 +162,61 @@ export function ReportDownloadModal({
     setBusy(false);
     setDownloadingId(null);
     setErrorMsg('');
-    setStatusMsg('');
+    setStatusMsg(options?.statusMessage ?? '');
     setResendSec(0);
-  };
+    setSessionExpiresAt(null);
+    setRemainingSec(0);
+    setMaskDetails(false);
+    if (options?.broadcast !== false) {
+      try {
+        channelRef.current?.postMessage({ type: 'lock' });
+      } catch {
+        // Ignore closed/unavailable BroadcastChannel
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!REPORT_PROXY_BASE || typeof BroadcastChannel === 'undefined') return;
+    let channel: BroadcastChannel | null = null;
+    try {
+      channel = new BroadcastChannel(REPORT_SESSION_CHANNEL);
+      channelRef.current = channel;
+      channel.onmessage = (event: MessageEvent<{ type?: unknown }>) => {
+        if (event.data?.type !== 'lock') return;
+        resetSessionState({
+          broadcast: false,
+          statusMessage:
+            stepRef.current === 'mobile'
+              ? ''
+              : 'Session locked from another tab for your privacy.',
+        });
+      };
+    } catch {
+      return;
+    }
+    return () => {
+      if (channelRef.current === channel) channelRef.current = null;
+      channel?.close();
+    };
+  }, [resetSessionState]);
+
+  useEffect(() => {
+    if (step !== 'reports' || !sessionExpiresAt) return;
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((sessionExpiresAt - Date.now()) / 1000));
+      setRemainingSec(left);
+      if (left <= 0) {
+        resetSessionState({
+          broadcast: true,
+          statusMessage: 'Session locked for your privacy. Verify your mobile number again to view reports.',
+        });
+      }
+    };
+    tick();
+    const interval = window.setInterval(tick, 1000);
+    return () => window.clearInterval(interval);
+  }, [step, sessionExpiresAt, resetSessionState]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) {
@@ -119,11 +238,13 @@ export function ReportDownloadModal({
     setBusy(true);
     setErrorMsg('');
     setStatusMsg('');
+    const timeout = createTimeoutSignal();
     try {
       const res = await fetch(`${REPORT_PROXY_BASE}/otp/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mobile: clean }),
+        signal: timeout.signal,
       });
       const data = (await res.json().catch(() => ({}))) as {
         otpToken?: string;
@@ -137,14 +258,16 @@ export function ReportDownloadModal({
       setOtp('');
       setStep('otp');
       setResendSec(data.cooldownSec || 60);
-      setStatusMsg(`4-digit OTP sent to +91 ${clean}.`);
+      setStatusMsg(`4-digit OTP sent to ${maskMobileNumber(clean)}.`);
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'Report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.',
+        formatReportFetchError(
+          err,
+          'Report service is temporarily unavailable. Please contact our desk on WhatsApp or phone.',
+        ),
       );
     } finally {
+      timeout.cleanup();
       setBusy(false);
     }
   };
@@ -160,28 +283,38 @@ export function ReportDownloadModal({
     if (!REPORT_PROXY_BASE || !otpToken) return;
     const cleanOtp = otp.replace(/\D/g, '');
     if (!/^\d{4,6}$/.test(cleanOtp)) {
-      setErrorMsg('Please enter the 4-digit OTP sent to your mobile.');
+      setErrorMsg('Please enter the 4-digit OTP sent to your mobile (4–6 digits).');
       return;
     }
 
     setBusy(true);
     setErrorMsg('');
     setStatusMsg('');
+    const verifyTimeout = createTimeoutSignal();
+    let listTimeout: ReturnType<typeof createTimeoutSignal> | null = null;
     try {
       const verRes = await fetch(`${REPORT_PROXY_BASE}/otp/verify`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ otp: cleanOtp, otpToken }),
+        signal: verifyTimeout.signal,
       });
-      const verData = (await verRes.json().catch(() => ({}))) as { patientToken?: string; error?: string };
+      verifyTimeout.cleanup();
+      const verData = (await verRes.json().catch(() => ({}))) as {
+        patientToken?: string;
+        expiresInSec?: number;
+        error?: string;
+      };
       if (!verRes.ok || !verData.patientToken) {
         throw new Error(verData.error || 'Invalid OTP. Please check the code and try again.');
       }
 
+      listTimeout = createTimeoutSignal();
       const listRes = await fetch(`${REPORT_PROXY_BASE}/reports/list`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ patientToken: verData.patientToken }),
+        signal: listTimeout.signal,
       });
       const listData = (await listRes.json().catch(() => ({}))) as {
         reports?: PatientReportItem[];
@@ -191,17 +324,28 @@ export function ReportDownloadModal({
         throw new Error(listData.error || 'Could not load reports right now. Please contact the lab desk.');
       }
 
+      const serverTtlMs =
+        typeof verData.expiresInSec === 'number' && verData.expiresInSec > 0
+          ? verData.expiresInSec * 1000
+          : REPORT_IDLE_LOCK_MS;
+      const lockMs = Math.min(serverTtlMs, REPORT_IDLE_LOCK_MS);
+      setSessionExpiresAt(Date.now() + lockMs);
+      setRemainingSec(Math.ceil(lockMs / 1000));
+      setMaskDetails(false);
       setReports(Array.isArray(listData.reports) ? listData.reports : []);
       setOtp('');
       setOtpToken('');
       setStep('reports');
     } catch (err) {
       setErrorMsg(
-        err instanceof Error
-          ? err.message
-          : 'Unable to complete OTP check. Please contact our desk on WhatsApp or phone.',
+        formatReportFetchError(
+          err,
+          'Unable to complete OTP check. Please contact our desk on WhatsApp or phone.',
+        ),
       );
     } finally {
+      verifyTimeout.cleanup();
+      listTimeout?.cleanup();
       setBusy(false);
     }
   };
@@ -209,17 +353,28 @@ export function ReportDownloadModal({
   const fetchPdfBlob = async (report: PatientReportItem): Promise<{ blob: Blob; filename: string }> => {
     const { fileDate } = formatReportDate(report.reportDate);
     const filename = `Sawariya-Report-${fileDate}.pdf`;
-    const res = await fetch(`${REPORT_PROXY_BASE}/reports/file`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ fileToken: report.fileToken, filename }),
-    });
-    if (!res.ok) {
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      throw new Error(data.error || 'Unable to download PDF right now.');
+    const timeout = createTimeoutSignal();
+    try {
+      const res = await fetch(`${REPORT_PROXY_BASE}/reports/file`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileToken: report.fileToken, filename }),
+        signal: timeout.signal,
+      });
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || 'Unable to download PDF right now.');
+      }
+      const blob = await res.blob();
+      return { blob, filename };
+    } catch (err) {
+      if (isTimeoutError(err)) {
+        throw new Error('Download timed out. Please check your connection and try again.');
+      }
+      throw err;
+    } finally {
+      timeout.cleanup();
     }
-    const blob = await res.blob();
-    return { blob, filename };
   };
 
   const handleDownloadPdf = async (report: PatientReportItem) => {
@@ -237,7 +392,7 @@ export function ReportDownloadModal({
       setStatusMsg('PDF downloaded. Check your Downloads folder or tap Share PDF.');
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to download PDF.');
+      setErrorMsg(formatReportFetchError(err, 'Unable to download PDF.'));
     } finally {
       setDownloadingId(null);
     }
@@ -245,6 +400,11 @@ export function ReportDownloadModal({
 
   const handleSharePdf = async (report: PatientReportItem) => {
     if (!canShareFile) return;
+    const confirmed =
+      typeof window === 'undefined' ||
+      window.confirm('This will send the PDF lab report to another app you choose. Continue?');
+    if (!confirmed) return;
+
     setDownloadingId(report.id);
     setErrorMsg('');
     try {
@@ -256,7 +416,11 @@ export function ReportDownloadModal({
       });
     } catch (err) {
       if (err instanceof Error && err.name !== 'AbortError') {
-        setErrorMsg('Sharing is unavailable on this browser. Use Download PDF instead.');
+        setErrorMsg(
+          err.message.includes('timed out')
+            ? err.message
+            : 'Sharing is unavailable on this browser. Use Download PDF instead.',
+        );
       }
     } finally {
       setDownloadingId(null);
@@ -298,7 +462,7 @@ export function ReportDownloadModal({
                         value={mobile}
                         onChange={(e) => setMobile(e.target.value)}
                         placeholder="e.g. 9991941207"
-                        className="w-full min-h-11 px-3 py-2 text-sm text-[#102A43] bg-transparent outline-none"
+                        className="w-full min-h-11 px-3 py-2 text-sm text-[#102A43] bg-transparent focus-visible:outline-none"
                         required
                       />
                     </div>
@@ -325,13 +489,17 @@ export function ReportDownloadModal({
                       type="text"
                       inputMode="numeric"
                       autoComplete="one-time-code"
+                      aria-describedby="report-otp-hint"
                       maxLength={6}
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder="4-digit SMS code"
-                      className="w-full min-h-11 px-3 py-2 rounded-[14px] border border-slate-300 text-sm text-[#102A43] tracking-widest font-semibold focus:border-[#155E9A] focus:outline-none"
+                      className="w-full min-h-11 px-3 py-2 rounded-[14px] border border-slate-300 text-sm text-[#102A43] tracking-widest font-semibold focus-visible:border-[#155E9A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
                       required
                     />
+                    <p id="report-otp-hint" className="text-[11px] text-slate-500">
+                      Usually 4 digits (accepts 4–6 digits if your SMS code is longer).
+                    </p>
                   </div>
                   <Button
                     type="submit"
@@ -349,7 +517,7 @@ export function ReportDownloadModal({
                         setOtp('');
                         setErrorMsg('');
                       }}
-                      className="min-h-11 px-2 inline-flex items-center gap-1 font-semibold text-slate-600 hover:text-[#102A43] cursor-pointer"
+                      className="min-h-11 px-2 inline-flex items-center gap-1 rounded-[10px] font-semibold text-slate-600 hover:text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/40 cursor-pointer"
                     >
                       <ArrowLeft className="w-3.5 h-3.5" />
                       <span>Change number</span>
@@ -358,7 +526,7 @@ export function ReportDownloadModal({
                       type="button"
                       disabled={busy || resendSec > 0}
                       onClick={() => requestOtp(mobile)}
-                      className="min-h-11 px-2 font-bold text-[#155E9A] disabled:text-slate-400 cursor-pointer disabled:cursor-not-allowed"
+                      className="min-h-11 px-2 rounded-[10px] font-bold text-[#155E9A] disabled:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/40 cursor-pointer disabled:cursor-not-allowed"
                     >
                       {resendSec > 0 ? `Resend in ${resendSec}s` : 'Resend OTP'}
                     </button>
@@ -368,11 +536,33 @@ export function ReportDownloadModal({
 
               {step === 'reports' && (
                 <div className="space-y-3 min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-[12px] border border-slate-200 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-600">
+                    <div className="inline-flex items-center gap-1.5 font-medium min-w-0">
+                      <Clock className="w-3.5 h-3.5 shrink-0 text-[#155E9A]" />
+                      <span className="truncate">
+                        {mobile ? `${maskMobileNumber(mobile)} • ` : ''}
+                        Auto-locks in <strong className="tabular-nums text-[#102A43]">{formatRemainingTime(remainingSec)}</strong>
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      aria-pressed={maskDetails}
+                      onClick={() => setMaskDetails((prev) => !prev)}
+                      className="inline-flex items-center gap-1 min-h-8 px-2 rounded-[8px] font-bold text-[#155E9A] hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/40 cursor-pointer shrink-0"
+                    >
+                      {maskDetails ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                      <span>{maskDetails ? 'Show details' : 'Hide details'}</span>
+                    </button>
+                  </div>
+
                   {reports.length > 0 ? (
                     <ul className="space-y-2.5">
                       {reports.map((report) => {
                         const { display } = formatReportDate(report.reportDate);
                         const isBusy = downloadingId === report.id;
+                        const displayPatientName = maskDetails
+                          ? maskPatientName(report.patientName || '')
+                          : report.patientName || 'Patient Report';
                         return (
                           <li
                             key={report.id}
@@ -381,7 +571,7 @@ export function ReportDownloadModal({
                             <div className="flex items-start justify-between gap-2 min-w-0">
                               <div className="min-w-0">
                                 <p className="text-sm font-extrabold text-[#102A43] truncate">
-                                  {report.patientName || 'Patient Report'}
+                                  {displayPatientName}
                                 </p>
                                 <p className="text-[11px] font-medium text-slate-600 truncate">
                                   {report.labName} • {display}
@@ -394,8 +584,9 @@ export function ReportDownloadModal({
 
                             {report.tests.length > 0 && (
                               <p className="text-[11px] text-slate-600 leading-relaxed break-words">
-                                {report.tests.slice(0, 6).join(', ')}
-                                {report.tests.length > 6 ? ` +${report.tests.length - 6} more` : ''}
+                                {maskDetails
+                                  ? 'Test details hidden for privacy.'
+                                  : `${report.tests.slice(0, 6).join(', ')}${report.tests.length > 6 ? ` +${report.tests.length - 6} more` : ''}`}
                               </p>
                             )}
 
@@ -422,6 +613,11 @@ export function ReportDownloadModal({
                                 </Button>
                               )}
                             </div>
+                            {canShareFile && (
+                              <p className="text-[10.5px] text-slate-500">
+                                Sharing sends a copy of the PDF outside this browser.
+                              </p>
+                            )}
                           </li>
                         );
                       })}
@@ -438,7 +634,7 @@ export function ReportDownloadModal({
                   <button
                     type="button"
                     onClick={() => handleOpenChange(false)}
-                    className="w-full min-h-11 rounded-[12px] border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
+                    className="w-full min-h-11 rounded-[12px] border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/40 transition-colors cursor-pointer"
                   >
                     Clear &amp; Close
                   </button>
