@@ -101,14 +101,14 @@ export const TestCard = memo(function TestCard({ test, isSelected, onToggleReque
         data-test-category={test.category}
         data-home-collection={test.homeCollection ? 'true' : 'false'}
         data-selected={isSelected}
-        className={`w-[85vw] sm:w-[320px] md:w-auto shrink-0 snap-center md:shrink peacock-test-card glass-card ui-card apple-squircle-card p-3.5 sm:p-4 flex flex-col justify-between h-full group bg-white/95 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 relative overflow-hidden rounded-[22px] border border-slate-200/80 scroll-mt-28 shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_-2px_rgba(10,17,40,0.05)] hover:shadow-[inset_0_1px_0_0_#FFFFFF,0_8px_20px_-4px_rgba(10,108,130,0.14)] ${getDepartmentSpine(test.category, test.name)} ${className ?? ''}`}
+        className={`w-[85vw] sm:w-[320px] md:w-auto max-w-full min-w-0 shrink-0 snap-center md:shrink peacock-test-card glass-card ui-card apple-squircle-card p-3.5 sm:p-4 flex flex-col justify-between h-full group bg-white/95 backdrop-blur-xl transition-all duration-200 hover:-translate-y-0.5 relative overflow-hidden rounded-[22px] border border-slate-200/80 scroll-mt-28 shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_-2px_rgba(10,17,40,0.05)] hover:shadow-[inset_0_1px_0_0_#FFFFFF,0_8px_20px_-4px_rgba(10,108,130,0.14)] ${getDepartmentSpine(test.category, test.name)} ${className ?? ''}`}
       >
         {/* Subtle hover gradient */}
         <div className="absolute inset-0 bg-gradient-to-br from-[#0A6C82]/0 to-[#0B6E66]/0 group-hover:from-[#0A6C82]/[0.03] group-hover:to-[#0B6E66]/[0.03] transition-colors duration-300 pointer-events-none" />
         
-        <div className="flex-1 flex flex-col">
+        <div className="flex-1 flex flex-col min-w-0">
           {/* Top Badges Row */}
-          <div className="flex items-center justify-between gap-1.5 mb-2">
+          <div className="flex items-center justify-between gap-1.5 mb-2 flex-wrap min-w-0">
             <div className="flex items-center gap-1.5 min-w-0">
               <span className={`text-[10px] sm:text-[10.5px] font-bold px-2 py-0.5 rounded-[8px] border shrink-0 inline-flex items-center gap-1.5 ${dept.badgeClass}`}>
                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${vac.colorClass}`} title={vac.label} />
@@ -203,8 +203,8 @@ export const TestCard = memo(function TestCard({ test, isSelected, onToggleReque
         </div>
         
         {/* Price & Action Section */}
-        <div className="pt-2.5 mt-auto border-t border-slate-100/90 flex flex-col gap-2">
-          <div className="flex items-center justify-between gap-2">
+        <div className="pt-2.5 mt-auto border-t border-slate-100/90 flex flex-col gap-2 min-w-0 max-w-full">
+          <div className="flex items-center justify-between gap-2 min-w-0 flex-wrap">
             <div className="flex items-baseline gap-1.5 flex-wrap">
               <span className="font-heading text-xl sm:text-2xl font-black text-[#102A43] tracking-tight tabular-nums">
                 {formatInr(test.price)}

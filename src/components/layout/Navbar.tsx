@@ -23,7 +23,7 @@ export function Navbar({
   return (
     <header className="fixed top-0 left-0 right-0 w-full z-[110] transition-surface duration-300 pt-[env(safe-area-inset-top,0px)]">
       {/* Top Clinical Trust & Operational Status Strip */}
-      <div className="bg-[#0A1128] text-slate-200 text-[11px] sm:text-xs py-1 px-3 sm:px-4 border-b border-[#0A6C82]/30">
+      <div className="bg-[#0A1128] text-slate-200 text-[11px] sm:text-xs py-0 sm:py-0.5 px-3 sm:px-4 border-b border-[#0A6C82]/30">
         <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-1.5 sm:gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             <span className="inline-flex items-center gap-1.5 text-white font-bold min-w-0 truncate">
@@ -39,10 +39,10 @@ export function Navbar({
               Opp. R.S. Sangwan Hospital, Loharu Rd • Lab open 24*7
             </span>
           </div>
-          <div className="flex items-center gap-2 min-[380px]:gap-3 shrink-0 text-[10.5px] sm:text-xs">
+          <div className="flex items-center gap-1 min-[380px]:gap-2 shrink-0 text-[10.5px] sm:text-xs">
             <a 
               href={telHref(siteConfig.contact.phone)} 
-              className="flex items-center gap-1 text-[#FFC300] font-bold hover:underline transition-colors py-0.5"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-1.5 text-[#FFC300] font-bold hover:underline transition-colors"
               aria-label={`Call lab at ${siteConfig.contact.phone}`}
             >
               <Phone className="w-3 h-3 text-[#FFC300] shrink-0" />
@@ -54,7 +54,7 @@ export function Navbar({
               href={whatsappHref('Hello Sawariya Diagnostic Lab, I would like to ask about diagnostic tests or home sample collection.')}
               target="_blank" 
               rel="noopener noreferrer"
-              className="flex items-center gap-1 text-[#2DD4BF] font-bold hover:underline transition-colors py-0.5"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-1.5 text-[#2DD4BF] font-bold hover:underline transition-colors"
               aria-label="Chat on WhatsApp"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] inline-block shrink-0" />

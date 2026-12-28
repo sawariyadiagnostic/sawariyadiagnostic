@@ -86,6 +86,7 @@ export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> =
   return (
     <section id="about" aria-label="In-House Diagnostic Processing Advantage" className="relative mx-auto max-w-6xl px-4 py-4 sm:py-6">
       <div id="trust" className="sr-only" />
+      <h2 className="sr-only">In-House Diagnostic Processing Advantage</h2>
 
       {/* 4-Pillar Central In-House Advantage Strip */}
       <m.div

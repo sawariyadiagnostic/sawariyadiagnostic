@@ -202,8 +202,8 @@ export function TestDetailModal({ item, isOpen, onClose }: TestDetailModalProps)
                 {scope.isMultiParameter ? `Diagnostic Parameters Measured (${parameters.length}):` : 'Diagnostic Parameter Measured:'}
               </span>
               <div className="grid sm:grid-cols-2 gap-2">
-                {parameters.map((param, i) => (
-                  <div key={i} className="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 p-2 rounded-[12px] border border-slate-100">
+                {parameters.map((param) => (
+                  <div key={param} className="flex items-center gap-2 text-xs text-slate-700 bg-slate-50 p-2 rounded-[12px] border border-slate-100">
                     <Check className="w-3.5 h-3.5 text-green-700 flex-shrink-0" />
                     <span className="font-medium">{param}</span>
                   </div>

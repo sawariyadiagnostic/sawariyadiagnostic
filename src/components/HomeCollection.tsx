@@ -348,6 +348,8 @@ export function HomeCollection() {
                             <iframe
                               src={`https://cal.com/${siteConfig.integrations.calLink}?layout=${typeof window !== 'undefined' && window.innerWidth < 768 ? 'column_view' : 'month_view'}`}
                               loading="lazy"
+                              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
+                              referrerPolicy="no-referrer-when-downgrade"
                               onLoad={() => setIsCalendarReady(true)}
                               className="w-full h-full min-h-[560px] border-0 bg-white"
                               title="Sawariya Diagnostics Appointment Booking"

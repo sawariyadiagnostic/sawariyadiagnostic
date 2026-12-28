@@ -26,6 +26,7 @@ export function Hero() {
   const deferredSearchQuery = useDeferredValue(searchQuery);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
   const [semanticResults, setSemanticResults] = useState<SemanticSearchResult[]>([]);
+  const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchModuleRef = useRef<Promise<SearchFuseModule> | null>(null);
   const { isPanelSelected, togglePanel } = useRequisition();
@@ -67,17 +68,35 @@ export function Hero() {
 
   const showSuggestions = isSearchFocused && searchQuery.trim().length >= 1;
   const isSearchPending = deferredSearchQuery.trim() !== searchQuery.trim();
+  const activeOptionItem =
+    showSuggestions && activeSuggestionIndex >= 0 && activeSuggestionIndex < semanticResults.length
+      ? semanticResults[activeSuggestionIndex]
+      : null;
+  const activeOptionId = activeOptionItem
+    ? `hero-search-option-${activeOptionItem.type}-${activeOptionItem.id}`
+    : undefined;
+
+  useEffect(() => {
+    setActiveSuggestionIndex(-1);
+  }, [semanticResults]);
+
+  useEffect(() => {
+    if (!showSuggestions || !activeOptionId) return;
+    document.getElementById(activeOptionId)?.scrollIntoView({ block: 'nearest' });
+  }, [showSuggestions, activeOptionId]);
 
   // Close suggestions when clicking outside or pressing Escape
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (searchContainerRef.current && !searchContainerRef.current.contains(event.target as Node)) {
         setIsSearchFocused(false);
+        setActiveSuggestionIndex(-1);
       }
     };
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setIsSearchFocused(false);
+        setActiveSuggestionIndex(-1);
       }
     };
     document.addEventListener('mousedown', handleClickOutside);
@@ -91,6 +110,7 @@ export function Hero() {
   const handleSelectResult = (result: SemanticSearchResult) => {
     setSearchQuery('');
     setIsSearchFocused(false);
+    setActiveSuggestionIndex(-1);
     if (typeof window !== 'undefined') {
       dispatchCatalogSearch({
         query: result.type === 'panel' ? '' : result.name,
@@ -106,6 +126,7 @@ export function Hero() {
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSearchFocused(false);
+    setActiveSuggestionIndex(-1);
     if (typeof window !== 'undefined') {
       const q = searchQuery.trim();
       if (!q) return;
@@ -232,7 +253,7 @@ export function Hero() {
       />
 
       {/* Hero Content Area */}
-      <div className="relative z-10 pt-[clamp(6.25rem,5rem+4vw,7.5rem)] pb-[clamp(2rem,1.5rem+2.5vw,3.5rem)] fluid-container">
+      <div className="relative z-10 pt-[clamp(7.5rem,6.5rem+3vw,8.5rem)] pb-[clamp(2rem,1.5rem+2.5vw,3.5rem)] fluid-container">
         <div className="w-full glass-card ui-panel p-[clamp(1rem,3vw,2.25rem)] border border-white/60 relative overflow-hidden">
           
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-center relative z-10">
@@ -273,8 +294,14 @@ export function Hero() {
                     <Input
                       type="text"
                       placeholder="Ask about an individual test…"
+                      aria-label="Search tests, panels, or health conditions"
                       name="catalog-search"
                       autoComplete="off"
+                      role="combobox"
+                      aria-autocomplete="list"
+                      aria-expanded={showSuggestions}
+                      aria-controls={showSuggestions ? 'hero-search-listbox' : undefined}
+                      aria-activedescendant={activeOptionId}
                       value={searchQuery}
                       onFocus={() => {
                         setIsSearchFocused(true);
@@ -283,6 +310,30 @@ export function Hero() {
                       onChange={(e) => {
                         setSearchQuery(e.target.value);
                         setIsSearchFocused(true);
+                        setActiveSuggestionIndex(-1);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Escape') {
+                          setIsSearchFocused(false);
+                          setActiveSuggestionIndex(-1);
+                          return;
+                        }
+                        if (e.key === 'ArrowDown' && semanticResults.length > 0) {
+                          e.preventDefault();
+                          setIsSearchFocused(true);
+                          setActiveSuggestionIndex((prev) => (prev + 1) % semanticResults.length);
+                          return;
+                        }
+                        if (e.key === 'ArrowUp' && semanticResults.length > 0) {
+                          e.preventDefault();
+                          setIsSearchFocused(true);
+                          setActiveSuggestionIndex((prev) => (prev <= 0 ? semanticResults.length - 1 : prev - 1));
+                          return;
+                        }
+                        if (e.key === 'Enter' && activeOptionItem) {
+                          e.preventDefault();
+                          handleSelectResult(activeOptionItem);
+                        }
                       }}
                       className="ui-control border-0 shadow-none focus-visible:ring-0 text-[var(--text-primary)] font-semibold text-xs sm:text-sm bg-transparent px-2 sm:px-2.5 h-auto w-full min-w-0"
                     />
@@ -293,6 +344,7 @@ export function Hero() {
                         onClick={() => {
                           setSearchQuery('');
                           setIsSearchFocused(false);
+                          setActiveSuggestionIndex(-1);
                         }}
                         aria-label="Clear search"
                         className="h-11 w-11 min-h-11 min-w-11 mr-1 flex items-center justify-center text-slate-500 hover:text-slate-700 rounded-full cursor-pointer transition-colors"
@@ -314,6 +366,7 @@ export function Hero() {
                   {/* Floating Semantic Dropdown */}
                   {showSuggestions && (
                     <div
+                      id="hero-search-listbox"
                       role="listbox"
                       aria-label="Semantic search suggestions"
                       className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 bg-white/95 backdrop-blur-2xl rounded-[22px] border border-slate-200/90 shadow-[0_16px_40px_-8px_rgba(16,42,67,0.18)] p-2 space-y-1 animate-in fade-in slide-in-from-top-2 duration-150 max-h-[380px] overflow-y-auto"
@@ -350,14 +403,22 @@ export function Hero() {
                           )}
                         </div>
                       ) : (
-                        semanticResults.map((item) => {
+                        semanticResults.map((item, index) => {
                           const isPanel = item.type === 'panel';
+                          const isActive = index === activeSuggestionIndex;
+                          const optionId = `hero-search-option-${item.type}-${item.id}`;
                           return (
                             <button
                               key={`${item.type}-${item.id}`}
+                              id={optionId}
                               type="button"
+                              role="option"
+                              aria-selected={isActive}
+                              onMouseEnter={() => setActiveSuggestionIndex(index)}
                               onClick={() => handleSelectResult(item)}
-                              className="w-full text-left p-2.5 rounded-[14px] flex items-center justify-between gap-2.5 transition-all cursor-pointer group active:scale-[0.98] hover:bg-slate-50"
+                              className={`w-full text-left p-2.5 rounded-[14px] flex items-center justify-between gap-2.5 transition-all cursor-pointer group active:scale-[0.98] ${
+                                isActive ? 'bg-cyan-50/90 ring-1 ring-[#0A6C82]/30' : 'hover:bg-slate-50'
+                              }`}
                             >
                               <div className="flex items-start gap-2.5 min-w-0">
                                 <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 mt-0.5 ${

@@ -5,6 +5,12 @@
     overflow-x: hidden;
   }
 
+  .peacock-test-card {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+  }
+
   /* =========================================================================
      TOP-OF-THE-CLASS FLUID RESIZING & MATHEMATICAL SCALING ENGINE
      Continuous Linear Viewport Interpolation (clamp) + Container Queries (@container)
