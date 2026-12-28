@@ -425,7 +425,7 @@ test('patient controls use 44px targets and a readable search placeholder at 360
       const box = element.getBoundingClientRect();
       return { label: (element.innerText || element.getAttribute('aria-label') || element.getAttribute('placeholder') || element.tagName).trim(), width: box.width, height: box.height };
     }).filter((box) => box.width < 44 || box.height < 44);
-    const placeholder = document.querySelector<HTMLInputElement>('input[placeholder="Ask about an individual test…"]');
+    const placeholder = document.querySelector<HTMLInputElement>('input[placeholder="Search CBC, Thyroid, Lipid..."]');
     return {
       undersized,
       placeholderColor: placeholder ? getComputedStyle(placeholder, '::placeholder').color : null,
@@ -497,7 +497,8 @@ test('team role text and individual-test hover meet WCAG AA contrast', async ({ 
     expect(measured).toHaveLength(10);
     for (const reading of measured) expect(reading.contrast, `${reading.label} at ${viewport.width}px`).toBeGreaterThanOrEqual(4.5);
 
-    const action = page.getByRole('button', { name: 'Ask about individual tests' });
+    const action = page.locator('#home-collection').getByRole('link', { name: 'Call lab desk' });
+    await action.scrollIntoViewIfNeeded();
     await action.hover();
     await expect(action).toHaveCSS('background-color', 'rgb(232, 241, 248)');
     const actionContrast = await action.evaluate((element) => {

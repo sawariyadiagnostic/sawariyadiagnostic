@@ -28,7 +28,7 @@ describe('requisition selection', () => {
     const afterPanelAdd = requisitionSelectionReducer(initial, { type: 'togglePanel', panelId: hemogram.id });
     expect(afterPanelAdd.panelIds).toEqual([hemogram.id]);
     expect(afterPanelAdd.testIds).toEqual([unrelatedTestId]);
-    expect(hemogram.transparentPrice).toBe(450);
+    expect(hemogram.transparentPrice).toBe(300);
 
     const afterPanelRemove = requisitionSelectionReducer(afterPanelAdd, { type: 'togglePanel', panelId: hemogram.id });
     expect(afterPanelRemove.panelIds).toEqual([]);

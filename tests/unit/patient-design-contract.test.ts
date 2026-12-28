@@ -148,7 +148,7 @@ describe("patient-facing shared control contract", () => {
     expect(navbar).not.toContain("xs:gap-3");
 
     // Hero and TestCatalog must use configured responsive breakpoints instead of undefined xs:
-    expect(hero).toContain("min-[380px]:inline");
+    expect(hero).toContain("hidden sm:inline");
     expect(hero).not.toContain("xs:inline");
     expect(hero).not.toContain("xs:hidden");
     expect(testCatalog).not.toContain("xs:px-3");
@@ -165,7 +165,7 @@ describe("patient-facing shared control contract", () => {
   });
 
   it("ensures Hero quick tags and Services cards provide descriptive keyboard-accessible actions without nested buttons", () => {
-    expect(hero).toContain("aria-label={`Ask about ${tag.label}`}");
+    expect(hero).toContain("aria-label={`Search ${tag.label}`}");
     expect(services).toContain("aria-label={`View tests for ${service.title}`}");
     expect(services).not.toContain('role="button"');
   });

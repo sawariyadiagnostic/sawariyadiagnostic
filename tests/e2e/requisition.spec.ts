@@ -154,11 +154,11 @@ test('clinical panel bundle pricing, category filters, Services CTA tab switch, 
   await hemogramCard.getByRole('button', { name: /Add Complete Panel/i }).click();
 
   const review = page.getByRole('button', { name: 'Review test request, 1 selected' });
-  await expect(review).toContainText('₹450');
+  await expect(review).toContainText('₹300');
   await review.click();
   const request = page.getByRole('dialog', { name: 'Review your selected tests' });
   await expect(request).toContainText('Published test-price subtotal');
-  await expect(request).toContainText('₹450');
+  await expect(request).toContainText('₹300');
   await request.getByRole('button', { name: 'Close' }).click();
 
   await page.locator('#services').getByRole('button', { name: /Explore All \d+ Individual Lab Tests/i }).click();

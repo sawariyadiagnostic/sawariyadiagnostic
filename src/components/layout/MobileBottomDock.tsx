@@ -1,6 +1,7 @@
 // File: src/components/layout/MobileBottomDock.tsx
 'use client';
 
+import { useEffect, useState } from 'react';
 import { FileText, Home, PhoneCall, MessageCircle, Sparkles } from 'lucide-react';
 import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
 import { useRequisition } from '../requisition/RequisitionContext';
@@ -27,6 +28,28 @@ export function MobileBottomDock({
 }: MobileBottomDockProps = {}) {
   const isKeyboardOpen = useKeyboardOpen();
   const requisition = useRequisition();
+  const [isPastHero, setIsPastHero] = useState(false);
+
+  useEffect(() => {
+    const heroCta = document.getElementById('hero-primary-cta');
+    if (heroCta && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          setIsPastHero(!entry.isIntersecting && entry.boundingClientRect.top < window.innerHeight);
+        },
+        { threshold: 0.05 },
+      );
+      observer.observe(heroCta);
+      return () => observer.disconnect();
+    }
+
+    const handleScroll = () => {
+      setIsPastHero(window.scrollY > 420);
+    };
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const liveSelectedCount = requisition.selectedPanels.length + requisition.selectedTests.length;
   const liveTotalPrice =
@@ -67,9 +90,14 @@ export function MobileBottomDock({
   return (
     <nav
       aria-label="Mobile Quick Actions"
-      className="fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] inset-x-0 z-[120] px-2.5 sm:px-3 md:hidden pointer-events-none"
+      aria-hidden={!isPastHero}
+      className={`fixed bottom-[calc(0.75rem+env(safe-area-inset-bottom,0px))] inset-x-0 z-[120] px-2.5 sm:px-3 md:hidden transition-[transform,opacity,visibility] duration-300 ease-out motion-reduce:transition-none ${
+        isPastHero
+          ? 'visible translate-y-0 opacity-100 pointer-events-none'
+          : 'invisible translate-y-[calc(100%+1.5rem)] opacity-0 pointer-events-none'
+      }`}
     >
-      <div className="mx-auto max-w-md pointer-events-auto">
+      <div className={`mx-auto max-w-md ${isPastHero ? 'pointer-events-auto' : 'pointer-events-none'}`}>
         <div
           data-squircle="26"
           className="squircle-tray flex items-center justify-between gap-1 rounded-[26px] p-1.5 border-0 shadow-2xl"
@@ -85,6 +113,7 @@ export function MobileBottomDock({
             <button
               type="button"
               data-squircle="18"
+              tabIndex={isPastHero ? 0 : -1}
               onClick={onOpenReportModal}
               aria-label="Report assistance"
               className="squircle-dock-btn apple-pressable flex items-center justify-center gap-1 rounded-[18px] bg-white/[0.08] min-h-11 px-2.5 py-2.5 text-xs font-extrabold text-white hover:bg-white/[0.14] cursor-pointer shrink-0"
@@ -98,6 +127,7 @@ export function MobileBottomDock({
                 <button
                   type="button"
                   data-squircle="18"
+                  tabIndex={isPastHero ? 0 : -1}
                   className="squircle-dock-btn apple-pressable flex items-center justify-center gap-1 rounded-[18px] bg-white/[0.08] min-h-11 px-2.5 py-2.5 text-xs font-extrabold text-white hover:bg-white/[0.14] cursor-pointer shrink-0"
                   aria-label="Report assistance"
                 >
@@ -108,18 +138,17 @@ export function MobileBottomDock({
             />
           )}
 
-          {/* 2. Primary Action: Request Visit or Review Cart in Hero Primary Gradient */}
+          {/* 2. Primary Action: Book Visit or Review Cart in Flat Brand Crimson */}
           <button
             type="button"
             data-squircle="18"
+            tabIndex={isPastHero ? 0 : -1}
             onClick={handlePrimaryVisitOrCart}
-            aria-label={selectedCount > 0 ? `Review test request, ${selectedCount} selected` : 'Request Visit'}
-            className="squircle-dock-btn apple-pressable flex flex-1 items-center justify-center gap-1 rounded-[18px] min-h-11 px-2 min-[360px]:px-2.5 py-2.5 text-[11px] min-[360px]:text-xs font-black text-white shadow-md cursor-pointer min-w-0"
+            aria-label={selectedCount > 0 ? `Review test request, ${selectedCount} selected` : 'Book Visit'}
+            className="squircle-dock-btn apple-pressable flex flex-1 items-center justify-center gap-1 rounded-[18px] min-h-11 px-2 min-[360px]:px-2.5 py-2.5 text-[11px] min-[360px]:text-xs font-black text-white shadow-md cursor-pointer min-w-0 bg-[var(--brand-red-600)] hover:bg-[var(--brand-red-700)] transition-colors"
             style={{
-              background: 'linear-gradient(135deg, #8F1D1D 0%, #C62828 48%, #D96B43 100%)',
-              border: '1px solid rgba(254, 215, 170, 0.45)',
-              boxShadow:
-                'inset 0 1px 0 0 rgba(255, 255, 255, 0.45), 0 4px 16px -2px rgba(198, 40, 40, 0.45)',
+              border: '1px solid var(--brand-red-600)',
+              boxShadow: '0 4px 16px -2px rgba(198, 40, 40, 0.35)',
             }}
           >
             {selectedCount > 0 ? (
@@ -132,7 +161,7 @@ export function MobileBottomDock({
             ) : (
               <>
                 <Home className="h-4 w-4 shrink-0 stroke-[2.4]" />
-                <span className="truncate">Request Visit</span>
+                <span className="truncate">Book Visit</span>
               </>
             )}
           </button>
@@ -141,16 +170,18 @@ export function MobileBottomDock({
           <a
             href={phoneHref}
             data-squircle="18"
+            tabIndex={isPastHero ? 0 : -1}
             aria-label="Call Sawariya Diagnostic Lab"
             className="squircle-dock-btn apple-pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] bg-white/[0.08] text-[#FFD98A] hover:bg-white/[0.15]"
           >
             <PhoneCall className="h-4 w-4" />
           </a>
 
-          {/* 4. Peacock Emerald WhatsApp Button (Preserved exactly as requested) */}
+          {/* 4. Peacock Emerald WhatsApp Button */}
           <button
             type="button"
             data-squircle="18"
+            tabIndex={isPastHero ? 0 : -1}
             onClick={handleWhatsApp}
             aria-label="Chat on WhatsApp"
             className="squircle-dock-btn apple-pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] text-white shadow-md cursor-pointer"

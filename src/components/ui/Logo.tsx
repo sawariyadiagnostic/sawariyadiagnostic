@@ -14,6 +14,8 @@ const DNA_MARK_NATURAL_WIDTH = 800;
 const DNA_MARK_NATURAL_HEIGHT = 1501;
 const getDnaMarkWidth = (height: number) =>
   Math.round((height * DNA_MARK_NATURAL_WIDTH) / DNA_MARK_NATURAL_HEIGHT);
+// React 18 warns on camelCase `fetchPriority` for <img>; pass lowercase attribute directly.
+const HIGH_FETCH_PRIORITY = { fetchpriority: 'high' } as const;
 
 /**
  * Premium Logo for Sawariya Diagnostic
@@ -105,7 +107,7 @@ export function Logo({
               alt=""
               width={getDnaMarkWidth(cfg.iconPx)}
               height={cfg.iconPx}
-              fetchPriority="high"
+              {...HIGH_FETCH_PRIORITY}
               className={`${cfg.icon} mb-2 object-contain`}
               aria-hidden="true"
             />
@@ -164,7 +166,7 @@ export function Logo({
             alt=""
             width={getDnaMarkWidth(60)}
             height={60}
-            fetchPriority="high"
+            {...HIGH_FETCH_PRIORITY}
             className={`${horizontalMarkClass} flex-shrink-0 object-contain`}
             aria-hidden="true"
           />

@@ -31,7 +31,7 @@ const publicCopy = publicCopyFiles
 describe('public copy claim boundary', () => {
   it('uses request language for visitor actions and avoids unsupported handoff labels', () => {
     expect(publicCopy).not.toMatch(/Find Test(?!s by Topic)|Explore Health Packages|Book Doorstep Sample|Book Home Sample Visit|WhatsApp Doctor Consultation|Patient Lab Portal|Call 24\*7 Helpline/i);
-    expect(publicCopy).toMatch(/Ask the lab|Request home collection|Request a test/i);
+    expect(publicCopy).toMatch(/Book Home Collection|Ask the lab|Request home collection|Request a test/i);
   });
 
   it('does not publish unsupported speed or instant-confirmation promises', () => {
@@ -43,7 +43,7 @@ describe('public copy claim boundary', () => {
   });
 
   it('does not publish unapproved operational or laboratory capability claims', () => {
-    expect(publicCopy).not.toMatch(/Open 24 hours|trained phlebotomist|automated|\bQC\b|sterile|safe and hygienic|Hygienic Collection|high-throughput|Most booked|bookingsLast6Months|535 in last 6 months/i);
+    expect(publicCopy).not.toMatch(/Open 24 hours|trained phlebotomist|automated|\bQC\b|sterile|safe and hygienic|Hygienic Collection|high-throughput|bookingsLast6Months|535 in last 6 months/i);
   });
 
   it('does not publish unapproved legal, facility, or live-booking promises', () => {

@@ -36,7 +36,7 @@ export const medicalTests: MedicalTest[] = [
     id: "web-001",
     name: "Complete Blood Count (CBC)",
     description: "Comprehensive evaluation of cellular blood components.",
-    price: 350,
+    price: 200,
     category: 'specialized',
     homeCollection: false,
     parameters: [
@@ -61,7 +61,7 @@ export const medicalTests: MedicalTest[] = [
     method: "5-Part Automated Flow Cytometry & Impedance",
     preparation: "Fasting is not strictly mandatory for a CBC alone; however, if ordered alongside biochemistry panels, observe an 8-10 hour fast. Drink 1-2 glasses of plain water before coming to the lab.",
     turnaround: "TAT: 4 Hours",
-    originalPrice: 350,
+    originalPrice: 200,
   },
   {
     id: "web-002",

@@ -7,16 +7,25 @@ import { Input } from './ui/input';
 import { Navbar } from './layout/Navbar';
 import { MobileMenu } from './layout/MobileMenu';
 import { ReportDownloadModal } from './ui/ReportDownloadModal';
-import { Logo } from './ui/Logo';
 import { whatsappHref } from '@/config/site';
 import { dispatchCatalogSearch } from '@/lib/catalog-events';
 import { clinicalPanels, panelsById } from '@/data/clinicalPanelManifest';
+import { testsById } from '@/data/publishedCatalog';
 import { useRequisition } from './requisition/RequisitionContext';
 import type { SemanticSearchResult } from '@/lib/search-fuse';
 import { formatInr } from '@/lib/utils';
 
 type SearchFuseModule = typeof import('@/lib/search-fuse');
 const HERO_FEATURED_PANEL_IDS = ['panel-hemogram', 'panel-thyroid', 'panel-diabetes'] as const;
+
+function formatReportTurnaround(raw: string): string {
+  const cleaned = raw
+    .replace(/^TAT:\s*/i, '')
+    .replace(/\bHours\b/gi, 'hrs')
+    .replace(/\bHour\b/gi, 'hr')
+    .trim();
+  return /^Report in\b/i.test(cleaned) ? cleaned : `Report in ${cleaned}`;
+}
 
 export function Hero() {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -209,14 +218,47 @@ export function Hero() {
     }
   };
 
+  const cbcPrice = testsById.get('web-001')?.price;
+  const thyroidPrice = panelsById.get('panel-thyroid')?.transparentPrice;
+  const diabetesPrice = panelsById.get('panel-diabetes')?.transparentPrice;
+  const lipidPrice = panelsById.get('panel-lipid')?.transparentPrice;
+  const lftPrice = panelsById.get('panel-lft')?.transparentPrice;
+
   const quickSearchTags: QuickSearchTag[] = [
-    { label: 'CBC Blood Count', query: 'cbc', tab: 'panels', panelId: 'panel-hemogram', color: 'peacock-pill-inactive hover:border-[#0A6C82]' },
-    { label: 'Thyroid (T3 T4 TSH)', query: 'thyroid', tab: 'panels', panelId: 'panel-thyroid', color: 'peacock-pill-inactive hover:border-[#0A6C82]' },
-    { label: 'Vitamin D3 & B12', query: 'vitamin', tab: 'tests', color: 'peacock-pill-inactive hover:border-[#0A6C82]' },
-    { label: 'Lipid (Cholesterol)', query: 'lipid', tab: 'panels', panelId: 'panel-lipid', color: 'peacock-pill-inactive hover:border-[#0A6C82]' },
-    { label: 'HbA1c Diabetes', query: 'hba1c', tab: 'panels', panelId: 'panel-diabetes', color: 'peacock-pill-inactive hover:border-[#0A6C82]' },
-    { label: 'Liver (LFT)', query: 'lft', tab: 'panels', panelId: 'panel-lft', color: 'peacock-pill-inactive hover:border-[#0A6C82]' },
-    { label: 'Kidney (KFT)', query: 'kft', tab: 'panels', panelId: 'panel-kft', color: 'peacock-pill-inactive hover:border-[#0A6C82]' },
+    {
+      label: cbcPrice ? `CBC · ${formatInr(cbcPrice)}` : 'CBC',
+      query: 'cbc',
+      tab: 'tests',
+      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
+    },
+    {
+      label: thyroidPrice ? `Thyroid · ${formatInr(thyroidPrice)}` : 'Thyroid',
+      query: 'thyroid',
+      tab: 'panels',
+      panelId: 'panel-thyroid',
+      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
+    },
+    {
+      label: diabetesPrice ? `Diabetes · ${formatInr(diabetesPrice)}` : 'Diabetes',
+      query: 'diabetes',
+      tab: 'panels',
+      panelId: 'panel-diabetes',
+      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
+    },
+    {
+      label: lipidPrice ? `Lipid · ${formatInr(lipidPrice)}` : 'Lipid',
+      query: 'lipid',
+      tab: 'panels',
+      panelId: 'panel-lipid',
+      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
+    },
+    {
+      label: lftPrice ? `LFT · ${formatInr(lftPrice)}` : 'LFT',
+      query: 'lft',
+      tab: 'panels',
+      panelId: 'panel-lft',
+      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
+    },
   ];
 
   const whatsappPrescriptionUrl = whatsappHref("Hello Sawariya Diagnostic, I would like to share a photo of my doctor's prescription slip to ask about test pricing and home collection.");
@@ -253,47 +295,46 @@ export function Hero() {
       />
 
       {/* Hero Content Area */}
-      <div className="relative z-10 pt-[clamp(7.5rem,6.5rem+3vw,8.5rem)] pb-[clamp(2rem,1.5rem+2.5vw,3.5rem)] fluid-container">
-        <div className="w-full glass-card ui-panel p-[clamp(1rem,3vw,2.25rem)] border border-white/60 relative overflow-hidden">
+      <div className="relative z-10 pt-[clamp(7rem,6.25rem+2.5vw,8.5rem)] pb-14 sm:pb-16 md:pb-[clamp(1.75rem,1.25rem+2vw,3.5rem)] w-full max-w-[80rem] mx-auto px-0 md:px-[var(--fluid-container-px)]">
+        <div className="w-full glass-card ui-panel rounded-none md:rounded-[1.25rem] border-x-0 md:border-x border-y border-white/60 px-4 py-5 sm:px-6 sm:py-6 md:p-8 lg:p-9 relative overflow-hidden">
           
-          <div className="grid lg:grid-cols-12 gap-6 lg:gap-10 items-center relative z-10">
+          <div className="grid lg:grid-cols-12 gap-6 lg:gap-9 items-center relative z-10">
             
             {/* Left Column - Main Value Proposition (7 cols) */}
             <div className="lg:col-span-7 w-full min-w-0 space-y-4 sm:space-y-5 animate-slide-in-left">
               
-              {/* Apple Pill Badge */}
-              <div className="inline-flex items-center gap-2 bg-white/60 backdrop-blur-md border border-white/40 px-3.5 py-1.5 rounded-[16px] sm:rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)] max-w-full">
+              {/* Eyebrow Badge */}
+              <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-md border border-slate-200/80 px-3 sm:px-3.5 py-1.5 rounded-[14px] sm:rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)] max-w-full">
                 <span className="flex h-2 w-2 relative flex-shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#C62828] opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-[#155E9A]"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span className="min-w-0 text-[10.5px] sm:text-[11.5px] md:text-xs font-bold tracking-tight text-slate-800 text-wrap leading-tight">
-                  Home collection: 07:00 AM–07:00 PM <span className="text-slate-400">•</span> <span className="text-[#7A4B2A]">Lab open 24*7</span>
+                <span className="min-w-0 text-[10.5px] sm:text-xs font-bold tracking-tight text-slate-800 leading-tight sm:whitespace-nowrap">
+                  24×7 In-House Lab • Opp. R.S. Sangwan Hospital
                 </span>
               </div>
 
               {/* Display Headline */}
-              <div className="space-y-2 sm:space-y-3">
-                <h1 className="text-[clamp(1.85rem,1.25rem+3vw,3.35rem)] font-black text-[#1D1D1F] tracking-tight leading-[1.08] break-words">
+              <div className="space-y-2.5 sm:space-y-3">
+                <h1 className="text-[clamp(1.7rem,1.1rem+2.25vw,2.65rem)] font-black text-slate-900 tracking-tight leading-[1.1] break-words">
                   Blood &amp; Lab Tests
                   <br />
-                  <span className="bg-clip-text text-transparent bg-[image:var(--brand-spectrum)]">
-                    Tested On-Site in Charkhi Dadri.
-                  </span>
+                  <span className="text-[#155E9A]">Tested On-Site</span> in{' '}
+                  <span className="whitespace-nowrap">Charkhi Dadri.</span>
                 </h1>
-                <p className="text-sm sm:text-base md:text-lg text-slate-700 max-w-xl font-medium leading-relaxed">
-                  Published test prices, home sample collection across Charkhi Dadri &amp; 185+ towns &amp; villages (07:00 AM–07:00 PM), and reports verified within 12 hours.
+                <p className="text-sm sm:text-base text-slate-700 max-w-xl font-medium leading-relaxed">
+                  No outstation sample shipping. Published in-house prices, doorstep collection from 7 AM across Dadri &amp; 185+ villages, and doctor-verified reports in <span className="whitespace-nowrap">2–12 hours</span>.
                 </p>
               </div>
 
-              {/* Clean Apple-Optimized Search Bar inside Glass */}
+              {/* Search Bar */}
               <div ref={searchContainerRef} className="space-y-2.5 w-full max-w-xl relative">
                 <form onSubmit={handleSearch} className="relative">
-                  <div className="peacock-search-input relative flex items-center rounded-[20px] sm:rounded-[24px] p-1 sm:p-1.5 duration-300">
-                    <Search className="w-4 h-4 text-[#0A6C82] ml-2.5 sm:ml-3 flex-shrink-0" />
+                  <div className="peacock-search-input relative flex items-center rounded-[18px] sm:rounded-[22px] p-1 sm:p-1.5 duration-300">
+                    <Search className="w-4 h-4 text-slate-500 ml-2.5 sm:ml-3 flex-shrink-0" />
                     <Input
                       type="text"
-                      placeholder="Ask about an individual test…"
+                      placeholder="Search CBC, Thyroid, Lipid..."
                       aria-label="Search tests, panels, or health conditions"
                       name="catalog-search"
                       autoComplete="off"
@@ -353,14 +394,14 @@ export function Hero() {
                         <X className="w-4 h-4" />
                       </button>
                     )}
-                    <Button 
-                      type="submit" 
-                      className="action-button btn-peacock-iris squircle-btn apple-pressable rounded-[16px] sm:rounded-[18px] px-3 sm:px-6 min-h-11 sm:min-h-12 h-auto text-xs sm:text-sm font-bold flex-shrink-0 active:scale-[0.96] cursor-pointer"
+                    <button
+                      type="submit"
+                      className="ui-button squircle-btn apple-pressable inline-flex items-center justify-center rounded-[14px] sm:rounded-[16px] px-3.5 sm:px-5 min-h-11 sm:min-h-12 h-auto text-xs sm:text-sm font-bold flex-shrink-0 bg-slate-900 text-white hover:bg-slate-800 border border-slate-900 shadow-sm active:scale-[0.96] cursor-pointer transition-colors"
                     >
-                      <Search className="w-3.5 h-3.5 mr-1 hidden sm:inline" />
-                      <span className="hidden min-[380px]:inline">Ask the lab</span>
-                      <span className="min-[380px]:hidden">Ask</span>
-                    </Button>
+                      <Search className="w-3.5 h-3.5 mr-1.5 hidden sm:inline shrink-0" />
+                      <span className="hidden sm:inline whitespace-nowrap">Check Price</span>
+                      <span className="sm:hidden whitespace-nowrap">Find</span>
+                    </button>
                   </div>
 
                   {/* Floating Semantic Dropdown */}
@@ -477,72 +518,69 @@ export function Hero() {
                   )}
                 </form>
 
-                {/* Quick search suggestion pills: horizontal scroll on mobile, wrapped on desktop */}
-                <div className="flex items-center gap-1.5 overflow-x-auto sm:overflow-visible sm:flex-wrap pb-1 pt-0.5 w-full max-w-full scrollbar-none text-xs">
-                  <span className="font-bold text-slate-500 mr-1 text-[11px] uppercase tracking-wider whitespace-nowrap flex-shrink-0">Ask about:</span>
-                  {quickSearchTags.map((tag) => (
-                    <button
-                      key={tag.label}
-                      type="button"
-                      onClick={() => handleQuickTagClick(tag)}
-                      aria-label={`Ask about ${tag.label}`}
-                      className={`ui-control-button squircle-btn apple-pressable h-auto min-h-11 px-3 rounded-[14px] ${tag.color} shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_rgba(0,0,0,0.04)] text-[10.5px] sm:text-[11px] font-bold text-slate-700 hover:text-[#0A6C82] transition-surface duration-200 active:scale-[0.96] cursor-pointer inline-flex items-center whitespace-nowrap flex-shrink-0`}
-                    >
-                      {tag.label}
-                    </button>
-                  ))}
+                {/* Popular price-anchored quick chips: horizontal scroll with right-edge fade on mobile, single row on tablet/desktop */}
+                <div className="relative w-full max-w-full">
+                  <div className="flex items-center gap-1.5 overflow-x-auto md:overflow-visible md:flex-nowrap pb-1 pt-0.5 pr-9 sm:pr-0 w-full max-w-full scrollbar-none text-xs">
+                    <span className="font-bold text-slate-500 mr-0.5 text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0">Popular:</span>
+                    {quickSearchTags.map((tag) => (
+                      <button
+                        key={tag.label}
+                        type="button"
+                        onClick={() => handleQuickTagClick(tag)}
+                        aria-label={`Search ${tag.label}`}
+                        className={`ui-control-button squircle-btn apple-pressable h-auto min-h-11 px-2.5 rounded-[14px] ${tag.color} shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_rgba(0,0,0,0.04)] text-[11px] font-bold text-slate-700 hover:text-[#0A6C82] transition-surface duration-200 active:scale-[0.96] cursor-pointer inline-flex items-center whitespace-nowrap shrink-0 tabular-nums`}
+                      >
+                        {tag.label}
+                      </button>
+                    ))}
+                  </div>
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute right-0 top-0 bottom-1 w-10 bg-gradient-to-l from-white/95 via-white/80 to-transparent md:hidden"
+                  />
                 </div>
               </div>
 
-              {/* Action Buttons: Primary & Secondary */}
-              {/* Action Buttons: Primary, Secondary & Instant Prescription Photo */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 pt-1 w-full max-w-xl flex-wrap">
-                <Button
-                  size="xl"
-                  className="btn-primary squircle-btn apple-pressable w-full sm:w-auto action-button min-h-12 h-auto px-5 sm:px-7 text-xs sm:text-sm font-bold rounded-[16px] shadow-md hover:shadow-lg active:scale-[0.96] min-w-0"
-                  onClick={() => scrollToSection('home-collection')}
-                >
-                  <span>Request home collection</span>
-                  <ArrowRight className="w-4 h-4 ml-1.5 shrink-0" />
-                </Button>
-
-                <Button
-                  size="xl"
-                  variant="outline"
-                  className="btn-outline squircle-btn apple-pressable w-full sm:w-auto action-button min-h-12 h-auto px-5 sm:px-7 text-xs sm:text-sm font-bold rounded-[16px] active:scale-[0.96] min-w-0"
-                  onClick={() => scrollToSection('tests')}
-                >
-                  <span>Ask about individual tests</span>
-                </Button>
-
-                {whatsappPrescriptionUrl && (
+              {/* Strict 2-CTA Hierarchy + Risk-Reversal Copy + Inline Coverage Link */}
+              <div className="space-y-2.5 pt-1 w-full max-w-xl">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full">
                   <Button
-                    asChild
+                    id="hero-primary-cta"
                     size="xl"
-                    className="btn-secondary squircle-btn apple-pressable w-full sm:w-auto action-button min-h-12 h-auto px-4 sm:px-5 text-xs sm:text-sm font-bold text-white rounded-[16px] active:scale-[0.96] min-w-0 shadow-sm"
+                    className="btn-primary squircle-btn apple-pressable w-full sm:w-auto action-button min-h-12 h-auto px-5 sm:px-6 text-xs sm:text-sm font-bold rounded-[16px] shadow-md hover:shadow-lg active:scale-[0.96] min-w-0"
+                    onClick={() => scrollToSection('home-collection')}
                   >
+                    <span className="whitespace-nowrap">Book Home Collection</span>
+                    <ArrowRight className="w-4 h-4 ml-1.5 shrink-0" />
+                  </Button>
+
+                  {whatsappPrescriptionUrl && (
                     <a
                       href={whatsappPrescriptionUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label="Send doctor prescription photo on WhatsApp"
+                      aria-label="Send prescription for quote on WhatsApp"
+                      className="ui-button squircle-btn apple-pressable w-full sm:w-auto min-h-12 h-auto px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold rounded-[16px] inline-flex items-center justify-center gap-2 border-2 border-[#04724D] bg-white text-[#04724D] hover:bg-emerald-50 hover:border-[#035439] hover:text-[#035439] shadow-xs active:scale-[0.96] transition-colors cursor-pointer min-w-0"
                     >
-                      <Camera className="w-4 h-4 mr-1.5 shrink-0" />
-                      <span>Send prescription photo</span>
+                      <Camera className="w-4 h-4 shrink-0" />
+                      <span className="whitespace-nowrap">Send Prescription for Quote</span>
                     </a>
-                  </Button>
-                )}
+                  )}
+                </div>
 
-                <Button
+                <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                  Pay after collection (Cash / UPI) • Sealed single-use vacutainers • Reports on WhatsApp
+                </p>
+
+                <button
                   type="button"
-                  size="xl"
-                  variant="outline"
                   onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
-                  className="btn-outline squircle-btn apple-pressable w-full sm:w-auto action-button min-h-11 h-auto px-4 sm:px-5 text-xs sm:text-sm font-bold rounded-[16px] active:scale-[0.96] min-w-0"
+                  className="inline-flex items-center gap-1.5 min-h-11 py-1 -my-1 text-xs sm:text-sm font-semibold text-[#155E9A] hover:text-[#0F4775] hover:underline underline-offset-4 transition-colors cursor-pointer group text-left"
                 >
-                  <MapPin className="w-4 h-4 mr-1.5 text-[#155E9A] shrink-0" />
-                  <span>Check Your Village / City</span>
-                </Button>
+                  <MapPin className="w-3.5 h-3.5 shrink-0" />
+                  <span>Check doorstep coverage across Dadri &amp; 185+ villages</span>
+                  <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
+                </button>
               </div>
 
               {/* Apple Health Trust Micro-Metrics */}
@@ -563,7 +601,7 @@ export function Hero() {
                   </div>
                   <div className="min-w-0">
                     <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug">Loharu Rd Hub</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">Lab open 24*7</p>
+                    <p className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">Lab open 24×7</p>
                   </div>
                 </div>
 
@@ -587,14 +625,18 @@ export function Hero() {
 
             {/* Interactive Featured Clinical Panels Quick-Pick */}
             <div className="lg:col-span-5 relative flex items-center justify-center mt-6 lg:mt-0 w-full min-w-0">
-              <div className="relative w-full max-w-full sm:max-w-[440px] mx-auto min-w-0">
+              <div className="relative w-full max-w-2xl lg:max-w-[460px] mx-auto min-w-0">
                 <div className="absolute -inset-1.5 bg-gradient-to-tr from-[#155E9A]/20 via-[#C62828]/15 to-[#C62828]/15 rounded-[34px] blur-2xl opacity-70 pointer-events-none" />
 
                 <div className="relative bg-white/95 backdrop-blur-2xl rounded-[22px] sm:rounded-[27px] border border-slate-200/80 shadow-[0_20px_50px_rgba(0,0,0,0.08)] p-4 sm:p-5 space-y-3 overflow-hidden">
-                  <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+                  <div className="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div className="min-w-0">
-                      <Logo variant="horizontal" size="xs" showTagline={true} />
-                      <p className="text-[10.5px] text-slate-600 mt-0.5 font-semibold">Charkhi Dadri Central Hub</p>
+                      <h2 className="text-sm sm:text-base font-extrabold text-slate-900 leading-tight">
+                        Most Booked Tests
+                      </h2>
+                      <p className="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">
+                        Published in-house rates
+                      </p>
                     </div>
                     <span className="inline-flex items-center gap-1 bg-blue-50 text-blue-800 text-[10px] font-bold px-2.5 py-1 rounded-full border border-blue-200 shrink-0">
                       <CheckCircle2 className="w-3 h-3 text-blue-700 shrink-0" /> Transparent Pricing
@@ -606,6 +648,10 @@ export function Hero() {
                       const panel = panelsById.get(panelId);
                       if (!panel) return null;
                       const added = isPanelSelected(panel.id);
+                      const displayName =
+                        panel.id === 'panel-hemogram' && panel.shortCode
+                          ? `${panel.name} (${panel.shortCode})`
+                          : panel.name;
                       return (
                         <div
                           key={panel.id}
@@ -621,13 +667,13 @@ export function Hero() {
                               className="text-left group cursor-pointer block w-full min-w-0"
                             >
                               <span className="font-bold text-[#102A43] group-hover:text-[#155E9A] text-xs sm:text-sm block truncate transition-colors">
-                                {panel.name}
+                                {displayName}
                               </span>
                             </button>
-                            <div className="flex items-center gap-2 text-[11px] text-slate-600 mt-0.5 flex-wrap">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-0.5 sm:gap-2 text-[11px] text-slate-600 mt-0.5">
                               <span className="font-semibold text-slate-700">{panel.parameters.length} parameters</span>
-                              <span className="text-slate-300">•</span>
-                              <span>{panel.turnaroundEstimate}</span>
+                              <span className="hidden sm:inline text-slate-300" aria-hidden="true">•</span>
+                              <span>{formatReportTurnaround(panel.turnaroundEstimate)}</span>
                             </div>
                           </div>
 
@@ -635,27 +681,28 @@ export function Hero() {
                             <span className="font-heading text-sm sm:text-base font-black text-[#102A43] tabular-nums">
                               {formatInr(panel.transparentPrice)}
                             </span>
-                            <Button
+                            <button
                               type="button"
-                              size="sm"
                               onClick={() => togglePanel(panel.id)}
-                              aria-label={added ? `Remove ${panel.name} from request` : `Add ${panel.name} to request`}
-                              className={`squircle-btn apple-pressable min-h-11 min-w-11 px-3 rounded-[12px] text-xs font-bold cursor-pointer ${
-                                added ? 'btn-specular-emerald text-white' : 'action-isolated-primary'
+                              aria-label={added ? `Remove ${displayName} from request` : `Add ${displayName} to request`}
+                              className={`ui-button squircle-btn apple-pressable min-h-11 min-w-11 px-3 rounded-[12px] text-xs font-bold cursor-pointer inline-flex items-center justify-center gap-1 transition-colors ${
+                                added
+                                  ? 'bg-emerald-50 border border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+                                  : 'bg-white border border-slate-300 text-slate-800 hover:border-slate-900 hover:bg-slate-50 shadow-2xs'
                               }`}
                             >
                               {added ? (
                                 <>
-                                  <Check className="w-3.5 h-3.5 mr-1 shrink-0" />
+                                  <Check className="w-3.5 h-3.5 shrink-0" />
                                   <span>Added</span>
                                 </>
                               ) : (
                                 <>
-                                  <Plus className="w-3.5 h-3.5 mr-1 shrink-0" />
+                                  <Plus className="w-3.5 h-3.5 shrink-0" />
                                   <span>Add</span>
                                 </>
                               )}
-                            </Button>
+                            </button>
                           </div>
                         </div>
                       );
@@ -663,14 +710,13 @@ export function Hero() {
                   </div>
 
                   <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-[11px] flex-wrap">
-                    <span className="inline-flex items-center gap-1.5 text-slate-600">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-green-700 shrink-0" />
-                      <span>Reports verified within 12 hours.</span>
+                    <span className="text-slate-500 font-medium leading-snug">
+                      In-house testing • Verified WhatsApp reports
                     </span>
                     <button
                       type="button"
                       onClick={() => scrollToSection('tests')}
-                      className="text-[#155E9A] hover:underline font-bold inline-flex items-center gap-1 cursor-pointer min-h-11 px-1"
+                      className="text-[#155E9A] hover:underline font-bold inline-flex items-center gap-1 cursor-pointer min-h-11 px-1 shrink-0 ml-auto"
                     >
                       <span>All 12 panels</span>
                       <ArrowRight className="w-3.5 h-3.5 shrink-0" />

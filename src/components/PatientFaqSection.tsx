@@ -31,7 +31,7 @@ const PATIENT_FAQS: FaqItem[] = [
     id: 'prescription-whatsapp',
     question: 'Can I send a doctor prescription photo to confirm test rates?',
     answer:
-      'Yes. Tap "Send prescription photo" to share your doctor slip directly on WhatsApp. Our lab desk confirms the test list, published test prices, preparation steps, and preferred home collection timing.',
+      'Yes. Tap "Send Prescription for Quote" to share your doctor slip directly on WhatsApp. Our lab desk confirms the test list, published test prices, preparation steps, and preferred home collection timing.',
   },
   {
     id: 'single-prick',

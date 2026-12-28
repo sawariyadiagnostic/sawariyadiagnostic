@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-21T17:56:45.418Z",
+  "generatedAt": "2026-12-28T16:12:47.513Z",
   "lab": {
     "name": "Sawariya Diagnostic Lab",
     "address": "1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306",
@@ -1479,7 +1479,7 @@
       "shortCode": "CBC + ESR",
       "hindiName": "खून की सम्पूर्ण जांच (सीबीसी + ईएसआर)",
       "department": "Hematology",
-      "transparentPriceInr": 450,
+      "transparentPriceInr": 300,
       "fastingHours": 0,
       "fastingNote": "No strict fasting required for blood counts. Drink 1-2 glasses of plain water to keep veins well-hydrated.",
       "turnaroundEstimate": "TAT: 4 Hours",
@@ -1511,7 +1511,7 @@
         "web-006",
         "web-007"
       ],
-      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Complete%20Hemogram%20(CBC%20%2B%20ESR)%20%E2%80%94%20%E2%82%B9450%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
+      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Complete%20Hemogram%20(CBC%20%2B%20ESR)%20%E2%80%94%20%E2%82%B9300%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
     },
     {
       "id": "panel-lft",
@@ -1619,7 +1619,7 @@
     },
     {
       "id": "panel-diabetes",
-      "name": "Diabetic Glycemic Panel",
+      "name": "Diabetes Check",
       "shortCode": "HbA1c + Fasting",
       "hindiName": "मधुमेह एवं तीन महीने की शुगर (HbA1c) जांच",
       "department": "Biochemistry",
@@ -1640,15 +1640,15 @@
         "web-039",
         "web-040"
       ],
-      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Diabetic%20Glycemic%20Panel%20(HbA1c%20%2B%20Fasting)%20%E2%80%94%20%E2%82%B9510%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
+      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Diabetes%20Check%20(HbA1c%20%2B%20Fasting)%20%E2%80%94%20%E2%82%B9510%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
     },
     {
       "id": "panel-thyroid",
       "name": "Thyroid Profile",
-      "shortCode": "Total & Free TFT",
-      "hindiName": "थायरॉइड सम्पूर्ण प्रोफाइल (T3, T4, TSH)",
+      "shortCode": "T3, T4, TSH",
+      "hindiName": "थायरॉइड प्रोफाइल (T3, T4, TSH)",
       "department": "Endocrinology",
-      "transparentPriceInr": 750,
+      "transparentPriceInr": 540,
       "fastingHours": 8,
       "fastingNote": "Fasting preferred. Take your daily thyroid medicine (e.g. Thyronorm/Eltroxin) AFTER the morning blood draw. Avoid biotin supplements for 48h.",
       "turnaroundEstimate": "TAT: 12 Hours",
@@ -1656,18 +1656,14 @@
       "parameters": [
         "Total Triiodothyronine (T3)",
         "Total Thyroxine (T4)",
-        "Ultrasensitive TSH",
-        "Free T3 (FT3)",
-        "Free T4 (FT4)"
+        "Ultrasensitive TSH"
       ],
       "constituentTestIds": [
         "web-050",
         "web-051",
-        "web-052",
-        "web-053",
-        "web-054"
+        "web-052"
       ],
-      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Thyroid%20Profile%20(Total%20%26%20Free%20TFT)%20%E2%80%94%20%E2%82%B9750%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
+      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Thyroid%20Profile%20(T3%2C%20T4%2C%20TSH)%20%E2%80%94%20%E2%82%B9540%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
     },
     {
       "id": "panel-vitamins-bone",
@@ -1753,7 +1749,7 @@
     {
       "id": "panel-arthritis",
       "name": "Arthritis & Inflammation Panel",
-      "shortCode": "RA + hs-CRP + Uric",
+      "shortCode": "RA + CRP + Uric + ESR",
       "hindiName": "गठिया एवं जोड़ों के दर्द की जांच (आरए फैक्टर व सीआरपी)",
       "department": "Biochemistry",
       "transparentPriceInr": 1100,
@@ -1763,7 +1759,9 @@
       "vacutainerTube": "1x Gold SST (3.0 mL) Turbidimetry",
       "parameters": [
         "Rheumatoid Factor (RA Factor - Quantitative)",
-        "C-Reactive Protein (CRP - Quantitative)"
+        "C-Reactive Protein (CRP - Quantitative)",
+        "Uric Acid",
+        "Erythrocyte Sedimentation Rate (ESR)"
       ],
       "constituentTestIds": [
         "web-067",
@@ -1771,7 +1769,7 @@
         "web-026",
         "web-007"
       ],
-      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Arthritis%20%26%20Inflammation%20Panel%20(RA%20%2B%20hs-CRP%20%2B%20Uric)%20%E2%80%94%20%E2%82%B91%2C100%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
+      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Arthritis%20%26%20Inflammation%20Panel%20(RA%20%2B%20CRP%20%2B%20Uric%20%2B%20ESR)%20%E2%80%94%20%E2%82%B91%2C100%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
     },
     {
       "id": "panel-prostate-male",
@@ -1823,8 +1821,8 @@
       "id": "web-001",
       "name": "Complete Blood Count (CBC)",
       "description": "Comprehensive evaluation of cellular blood components.",
-      "priceInr": 350,
-      "originalPriceInr": 350,
+      "priceInr": 200,
+      "originalPriceInr": 200,
       "category": "specialized",
       "homeCollection": false,
       "parameters": [
@@ -1850,7 +1848,7 @@
       "preparation": "Fasting is not strictly mandatory for a CBC alone; however, if ordered alongside biochemistry panels, observe an 8-10 hour fast. Drink 1-2 glasses of plain water before coming to the lab.",
       "turnaround": "TAT: 4 Hours",
       "shareUrl": "https://sawariyadiagnostics.com/#/test/web-001",
-      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Complete%20Blood%20Count%20(CBC)%20%E2%80%94%20%E2%82%B9350%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
+      "whatsappOrderUrl": "https://wa.me/919991941207?text=Hello%20Sawariya%20Diagnostic%20Lab%2C%20I%20would%20like%20to%20request%3A%0A1.%20Complete%20Blood%20Count%20(CBC)%20%E2%80%94%20%E2%82%B9200%0APlease%20confirm%20slot%20availability%2C%20preparation%20instructions%2C%20and%20final%20charges.%20No%20appointment%20is%20booked%20until%20the%20lab%20confirms."
     },
     {
       "id": "web-002",

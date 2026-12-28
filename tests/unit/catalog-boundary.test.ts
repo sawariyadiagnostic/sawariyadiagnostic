@@ -171,7 +171,7 @@ describe('approved public catalog', () => {
   it('gives both catalog search inputs stable form metadata', () => {
     const heroSource = readFileSync(resolve(process.cwd(), 'src/components/Hero.tsx'), 'utf8');
     const catalogSource = readFileSync(resolve(process.cwd(), 'src/components/TestCatalog.tsx'), 'utf8');
-    expect(heroSource).toContain('placeholder="Ask about an individual test…"');
+    expect(heroSource).toContain('placeholder="Search CBC, Thyroid, Lipid..."');
     expect(catalogSource).toContain('Individual Tests. Transparent Pricing.');
   });
 

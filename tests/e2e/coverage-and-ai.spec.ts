@@ -4,7 +4,7 @@ test('CoverageCheckerModal resolves Gurgaon, Loharu/Mahendragarh/Narnaul corrido
   test.setTimeout(90_000);
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
 
-  const openTrigger = page.getByRole('button', { name: 'Check Your Village / City' });
+  const openTrigger = page.getByRole('button', { name: /Check doorstep coverage across Dadri & 185\+ villages/i });
   await openTrigger.click();
 
   const dialog = page.getByRole('dialog', { name: 'Check Your City, Town, or Village' });
@@ -76,17 +76,18 @@ test('RequisitionDrawer exposes ₹1,000+ outstation status attributes cleanly',
 
   const drawer = page.getByRole('dialog', { name: 'Review your selected tests' });
   await expect(drawer).toHaveAttribute('data-requisition-count', '1');
-  await expect(drawer).toHaveAttribute('data-requisition-subtotal-inr', '450');
+  await expect(drawer).toHaveAttribute('data-requisition-subtotal-inr', '300');
   await expect(drawer).toHaveAttribute('data-outstation-eligible', 'false');
-  await expect(drawer).toContainText('Add ₹550 more for ₹1,000+ Haryana, Delhi & Rajasthan home collection');
+  await expect(drawer).toContainText('Add ₹700 more for ₹1,000+ Haryana, Delhi & Rajasthan home collection');
   await expect(drawer.getByRole('button', { name: /Add more tests to reach ₹1,000/i })).toBeVisible();
 
   await drawer.getByRole('button', { name: 'Close' }).click();
   await page.getByRole('button', { name: 'Add Thyroid Profile to request' }).click();
-  await page.getByRole('button', { name: 'Review test request, 2 selected' }).click();
+  await page.getByRole('button', { name: 'Add Diabetes Check to request' }).click();
+  await page.getByRole('button', { name: 'Review test request, 3 selected' }).click();
 
-  await expect(drawer).toHaveAttribute('data-requisition-count', '2');
-  await expect(drawer).toHaveAttribute('data-requisition-subtotal-inr', '1200');
+  await expect(drawer).toHaveAttribute('data-requisition-count', '3');
+  await expect(drawer).toHaveAttribute('data-requisition-subtotal-inr', '1350');
   await expect(drawer).toHaveAttribute('data-outstation-eligible', 'true');
   await expect(drawer).toContainText('Qualifies for Haryana, Delhi & Rajasthan extended home collection');
 });
@@ -134,7 +135,7 @@ test('verifies Hero search fallback, Cal.com stacking/errors, Google Maps URL, a
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
 
   // 1. Hero 0-match dropdown has clickable WhatsApp link
-  const heroInput = page.getByPlaceholder('Ask about an individual test…');
+  const heroInput = page.getByPlaceholder('Search CBC, Thyroid, Lipid...');
   await heroInput.fill('zzzz-unknown-test');
   const waLink = page.getByRole('listbox', { name: 'Semantic search suggestions' }).getByRole('link', { name: /ask the desk on WhatsApp/i });
   await expect(waLink).toBeVisible();

@@ -106,7 +106,7 @@ export const clinicalPanels: ClinicalPanel[] = [
     clinicalPearl: "Evaluates oxygen delivery, active viral/bacterial infections, allergic eosinophilia, and platelet adequacy in one single blood draw.",
     constituentTestIds: ["web-001","web-002","web-003","web-004","web-005","web-006","web-007"],
     keywords: ["cbc","esr","hemogram","blood","hemoglobin","tlc","dlc","platelet","wbc","rbc","anemia","fever","infection","khoon","khoon ki janch","khoon ki kami","lal koshika","shwet koshika","kamzori","thakan","weakness"],
-    transparentPrice: 450,
+    transparentPrice: 300,
     turnaroundEstimate: "TAT: 4 Hours",
     costToCompleteTip: {
       baseTestName: "Complete Blood Count (CBC)",
@@ -278,7 +278,7 @@ export const clinicalPanels: ClinicalPanel[] = [
   },
   {
     id: "panel-diabetes",
-    name: "Diabetic Glycemic Panel",
+    name: "Diabetes Check",
     shortCode: "HbA1c + Fasting",
     subtitle: "Gold-Standard HPLC HbA1c, Fasting Glucose & Urine",
     hindiName: "मधुमेह एवं तीन महीने की शुगर (HbA1c) जांच",
@@ -322,9 +322,9 @@ export const clinicalPanels: ClinicalPanel[] = [
   {
     id: "panel-thyroid",
     name: "Thyroid Profile",
-    shortCode: "Total & Free TFT",
-    subtitle: "Total T3, T4, Ultrasensitive TSH, FT3 & FT4",
-    hindiName: "थायरॉइड सम्पूर्ण प्रोफाइल (T3, T4, TSH)",
+    shortCode: "T3, T4, TSH",
+    subtitle: "Total T3, Total T4 & Ultrasensitive TSH",
+    hindiName: "थायरॉइड प्रोफाइल (T3, T4, TSH)",
     clusterRef: "Cluster 3.1 — Master Thyroid & Autoimmunity",
     department: "Endocrinology",
     deptBadgeClass: "bg-purple-50 text-purple-900 border-purple-200/80",
@@ -334,21 +334,17 @@ export const clinicalPanels: ClinicalPanel[] = [
     tubeColorClass: "vacutainer-dot-serum",
     prickCount: 1,
     needleSpec: "23G safety needle with immediate vein flashback",
-    doctorQuestion: "What is the difference between Total and Free Thyroid tests?",
-    doctorAnswer: "Total tests measure circulating thyroid hormone stores; Free fractions (FT3/FT4) measure the actual active hormone reaching your tissues and metabolism.",
+    doctorQuestion: "What does the T3, T4 & TSH panel check?",
+    doctorAnswer: "Measures total circulating thyroid hormones (T3 and T4) alongside pituitary TSH to screen for underactive or overactive thyroid function in 1 blood draw.",
     parameters: [
       "Total Triiodothyronine (T3)",
       "Total Thyroxine (T4)",
-      "Ultrasensitive TSH",
-      "Free T3 (FT3)",
-      "Free T4 (FT4)"
+      "Ultrasensitive TSH"
     ],
     measuredAnalytes: [
       "Total Triiodothyronine T3 (Chemiluminescence CLIA)",
       "Total Thyroxine T4 (Chemiluminescence CLIA)",
-      "Ultrasensitive 3rd-Gen TSH (Chemiluminescence CLIA)",
-      "Free Triiodothyronine FT3 (Chemiluminescence CLIA)",
-      "Free Thyroxine FT4 (Chemiluminescence CLIA)"
+      "Ultrasensitive 3rd-Gen TSH (Chemiluminescence CLIA)"
     ],
     calculatedRatios: [],
     fastingHours: 8,
@@ -358,9 +354,9 @@ export const clinicalPanels: ClinicalPanel[] = [
     bpMedsAllowed: true,
     diabetesMedsHold: true,
     clinicalPearl: "Evaluates pituitary-thyroid feedback loop for unexplained weight fluctuation, persistent lethargy, cold sensitivity, and hair thinning.",
-    constituentTestIds: ["web-050","web-051","web-052","web-053","web-054"],
-    keywords: ["thyroid","tft","tsh","t3","t4","ft3","ft4","hypothyroid","hyperthyroid","goiter","gala","weight gain","weight loss","sluggish","chills","hairfall","gale me sujan","thyroid ki janch"],
-    transparentPrice: 750,
+    constituentTestIds: ["web-050","web-051","web-052"],
+    keywords: ["thyroid","tft","tsh","t3","t4","hypothyroid","hyperthyroid","goiter","gala","weight gain","weight loss","sluggish","chills","hairfall","gale me sujan","thyroid ki janch"],
+    transparentPrice: 540,
     turnaroundEstimate: "TAT: 12 Hours"
   },
   {

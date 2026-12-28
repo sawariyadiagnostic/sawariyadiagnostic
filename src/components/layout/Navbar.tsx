@@ -29,14 +29,21 @@ export function Navbar({
             <span className="inline-flex items-center gap-1.5 text-white font-bold min-w-0 truncate">
               <span className="w-1.5 h-1.5 rounded-full bg-[#2DD4BF] animate-pulse shrink-0" />
               <span className="truncate">
-                <span className="hidden sm:inline">Home Collection: </span>
-                <span className="hidden min-[360px]:max-sm:inline">Home: </span>
-                <span>07:00 AM–07:00 PM</span>
+                <span className="hidden lg:inline">Home Collection: 07:00 AM–07:00 PM</span>
+                <span className="hidden md:inline lg:hidden">Home: 7 AM–7 PM</span>
+                <span className="md:hidden">
+                  <span className="hidden sm:inline">Home Collection: </span>
+                  <span className="hidden min-[360px]:max-sm:inline">Home: </span>
+                  <span>07:00 AM–07:00 PM</span>
+                </span>
               </span>
             </span>
             <span className="text-white/30 hidden md:inline shrink-0">|</span>
-            <span className="text-slate-300 font-medium hidden md:inline truncate">
-              Opp. R.S. Sangwan Hospital, Loharu Rd • Lab open 24*7
+            <span className="text-slate-300 font-medium hidden md:inline lg:hidden whitespace-nowrap shrink-0">
+              Opp. R.S. Sangwan Hospital • 24×7 Lab
+            </span>
+            <span className="text-slate-300 font-medium hidden lg:inline truncate">
+              Opp. R.S. Sangwan Hospital, Loharu Rd • Lab open 24×7
             </span>
           </div>
           <div className="flex items-center gap-1 min-[380px]:gap-2 shrink-0 text-[10.5px] sm:text-xs">
