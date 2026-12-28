@@ -176,10 +176,10 @@ export function Footer({
                     <PhoneCall className="h-3.5 w-3.5 shrink-0" />
                     <span className="tabular-nums">{siteConfig.contact.phone}</span>
                   </div>
-                  <div className="mt-1 text-[11px] font-semibold text-white">
-                    Home Collection
+                  <div className="mt-1 text-xs font-semibold text-white">
+                    Lab Reception Desk
                   </div>
-                  <div className="text-[10px] text-slate-400">Primary Booking Line</div>
+                  <div className="text-[11px] text-slate-400">Home Collection & Booking</div>
                 </a>
 
                 <a
@@ -191,10 +191,10 @@ export function Footer({
                     <PhoneCall className="h-3.5 w-3.5 shrink-0" />
                     <span className="tabular-nums">{siteConfig.contact.emergencyPhone}</span>
                   </div>
-                  <div className="mt-1 text-[11px] font-semibold text-white">
-                    Lab Reception Desk
+                  <div className="mt-1 text-xs font-semibold text-white">
+                    Secondary Lab Line
                   </div>
-                  <div className="text-[10px] text-slate-400">Lab & Report Queries</div>
+                  <div className="text-[11px] text-slate-400">Lab & Report Queries</div>
                 </a>
               </div>
 

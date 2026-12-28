@@ -87,7 +87,7 @@ export function Contact() {
                     >
                       <div className="flex items-center gap-1.5 text-slate-500 text-xs font-semibold uppercase tracking-wider">
                         <PhoneCall className="w-3.5 h-3.5 text-[#155E9A]" />
-                        <span>Lab Desk</span>
+                        <span>Lab Reception Desk</span>
                       </div>
                       <div className="font-bold text-slate-900 group-hover:text-[#155E9A] text-xs sm:text-sm mt-0.5 tabular-nums">
                         {siteConfig.contact.phone}
@@ -100,7 +100,7 @@ export function Contact() {
                     >
                       <div className="flex items-center gap-1.5 text-slate-500 text-xs font-semibold uppercase tracking-wider">
                         <Phone className="w-3.5 h-3.5 text-[#7A4B2A]" />
-                        <span>Lab Reception Desk</span>
+                        <span>Secondary Lab Line</span>
                       </div>
                       <div className="font-bold text-slate-900 group-hover:text-[#7A4B2A] text-xs sm:text-sm mt-0.5 tabular-nums">
                         {siteConfig.contact.emergencyPhone}
