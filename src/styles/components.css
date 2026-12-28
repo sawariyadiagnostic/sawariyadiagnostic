@@ -456,6 +456,18 @@ html {
 body {
   background: var(--surface-cream);
   color: var(--text-ink);
+  font-family:
+    "DM Sans",
+    "Noto Sans Devanagari",
+    "Nirmala UI",
+    "Kohinoor Devanagari",
+    "Mangal",
+    "Devanagari Sangam MN",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
 }
 
 body,
@@ -471,7 +483,20 @@ h2,
 h3,
 h4,
 h5,
-h6 {
+h6,
+.font-heading {
+  font-family:
+    "Outfit",
+    "Noto Sans Devanagari",
+    "Nirmala UI",
+    "Kohinoor Devanagari",
+    "Mangal",
+    "Devanagari Sangam MN",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
   text-wrap: balance;
 }
 
@@ -1207,4 +1232,58 @@ button.ui-calendar-day {
 .pattern-interrupt-card {
   border-radius: var(--radius-card-outer, 1.5rem);
   color: var(--text-on-action, #FFFFFF);
+}
+
+@media print {
+  header,
+  nav,
+  .mobile-dock,
+  .whatsapp-float,
+  .squircle-tray,
+  .skip-link,
+  .toaster,
+  [data-sonner-toaster],
+  [data-print="hide"],
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body,
+  #root {
+    background: #FFFFFF !important;
+    color: #0A1128 !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  main {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+  }
+
+  .apple-card,
+  .glass-card,
+  .glass-panel,
+  .peacock-test-card {
+    background: #FFFFFF !important;
+    color: #0A1128 !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid #CBD5E1 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  section {
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+    break-inside: avoid;
+  }
+
+  a[href]::after {
+    content: none !important;
+  }
 }
