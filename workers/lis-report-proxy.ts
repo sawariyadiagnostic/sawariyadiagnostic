@@ -17,6 +17,7 @@ export interface Env {
   FLABS_BASE_URL?: string;
   FLABS_LAB_IDS?: string;
   ALLOWED_REPORT_PREFIXES?: string;
+  ALLOW_LOCAL_ORIGINS?: string;
   ASSETS?: { fetch(request: Request): Promise<Response> };
   REPORT_STATE?: ReportKvStore;
 }
@@ -36,6 +37,9 @@ const DEFAULT_ALLOWED_ORIGINS = new Set([
   'https://sawariyadiagnostic.github.io',
   'https://sawariyadiagnostics.in',
   'https://www.sawariyadiagnostics.in',
+]);
+
+const LOCAL_ALLOWED_ORIGINS = new Set([
   'http://localhost:5173',
   'http://localhost:4173',
   'http://localhost:3000',
@@ -44,6 +48,7 @@ const DEFAULT_ALLOWED_ORIGINS = new Set([
 const DEFAULT_FLABS_BASE_URL = 'https://v2.flabs.in';
 const DEFAULT_REPORT_PREFIX = 'https://flabs-lab.s3.ap-south-1.amazonaws.com/report/';
 const MAX_BODY_BYTES = 2048;
+const MAX_PDF_BYTES = 10 * 1024 * 1024;
 const OTP_COOLDOWN_MS = 60_000;
 const IP_WINDOW_MS = 10 * 60_000;
 const MAX_IP_OTP_REQUESTS = 5;
@@ -176,6 +181,17 @@ function pruneMap<K, V>(map: Map<K, V>): void {
   if (map.size < MAX_MAP_ENTRIES) return;
   const oldestKey = map.keys().next().value;
   if (oldestKey !== undefined) map.delete(oldestKey);
+}
+
+function pruneSet<T>(set: Set<T>): void {
+  if (set.size < MAX_MAP_ENTRIES) return;
+  const evictCount = Math.max(1, Math.floor(MAX_MAP_ENTRIES * 0.1));
+  let removed = 0;
+  for (const key of set) {
+    set.delete(key);
+    removed += 1;
+    if (removed >= evictCount) break;
+  }
 }
 
 function checkWindowLimit(
@@ -322,11 +338,50 @@ function isAllowedReportUrl(rawUrl: string, env: Env): boolean {
   } catch {
     return false;
   }
+  if (parsed.protocol !== 'https:') return false;
   const prefixes = getAllowedPrefixes(env);
-  const matchesPrefix = prefixes.some((prefix) => rawUrl.startsWith(prefix));
-  if (!matchesPrefix) return false;
-  if (!env.ALLOWED_REPORT_PREFIXES && parsed.protocol !== 'https:') return false;
-  return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  return prefixes.some((prefix) => rawUrl.startsWith(prefix));
+}
+
+async function readPdfBytesCapped(pdfRes: Response, maxBytes: number): Promise<ArrayBuffer | null> {
+  const rawLength = pdfRes.headers.get('Content-Length');
+  if (rawLength !== null && rawLength.trim() !== '') {
+    const declared = Number(rawLength);
+    if (Number.isFinite(declared) && declared > maxBytes) {
+      await pdfRes.body?.cancel().catch(() => undefined);
+      return null;
+    }
+  }
+  if (!pdfRes.body || typeof pdfRes.body.getReader !== 'function') {
+    const fallback = await pdfRes.arrayBuffer();
+    return fallback.byteLength > maxBytes ? null : fallback;
+  }
+  const reader = pdfRes.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (!value) continue;
+      totalBytes += value.byteLength;
+      if (totalBytes > maxBytes) {
+        await reader.cancel().catch(() => undefined);
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch (err) {
+    await reader.cancel().catch(() => undefined);
+    throw err;
+  }
+  const merged = new Uint8Array(totalBytes);
+  let offset = 0;
+  for (const chunk of chunks) {
+    merged.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return merged.buffer;
 }
 
 async function safeReadErrorDetail(res: Response): Promise<string> {
@@ -487,18 +542,24 @@ export default {
       upstreamMs: 0,
     };
     const origin = request.headers.get('Origin') || '';
-    const corsOrigin =
-      origin === requestUrl.origin || DEFAULT_ALLOWED_ORIGINS.has(origin)
-        ? origin
-        : 'https://sawariyadiagnostics.com';
+    const isAllowedOrigin =
+      origin === requestUrl.origin ||
+      DEFAULT_ALLOWED_ORIGINS.has(origin) ||
+      (env.ALLOW_LOCAL_ORIGINS === 'true' && LOCAL_ALLOWED_ORIGINS.has(origin));
+    const corsOrigin = isAllowedOrigin ? origin : 'https://sawariyadiagnostics.com';
 
     const corsHeaders: Record<string, string> = {
       'Access-Control-Allow-Origin': corsOrigin,
-      'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+      'Access-Control-Allow-Methods': 'GET, HEAD, POST, OPTIONS',
       'Access-Control-Allow-Headers': 'Content-Type',
       Vary: 'Origin',
       'X-Content-Type-Options': 'nosniff',
       'Cache-Control': 'private, no-store, no-cache, must-revalidate',
+      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+      'X-Frame-Options': 'DENY',
+      'Content-Security-Policy': "default-src 'none'; frame-ancestors 'none'",
+      'Referrer-Policy': 'no-referrer',
+      'Cross-Origin-Resource-Policy': 'same-origin',
     };
 
     const respond = (payload: unknown, status: number, extraHeaders?: Record<string, string>) =>
@@ -508,7 +569,16 @@ export default {
       return new Response(null, { status: 204, headers: withObservabilityHeaders(corsHeaders, trace) });
     }
 
-    if (request.method === 'GET' && (path.endsWith('/api/reports/health') || path === '/health')) {
+    if (
+      (request.method === 'GET' || request.method === 'HEAD') &&
+      (path.endsWith('/api/reports/health') || path === '/health')
+    ) {
+      if (request.method === 'HEAD') {
+        return new Response(null, {
+          status: 200,
+          headers: withObservabilityHeaders(corsHeaders, trace, { 'Content-Type': 'application/json' }),
+        });
+      }
       return respond(
         {
           ok: true,
@@ -562,7 +632,7 @@ export default {
     let body: Record<string, unknown>;
     try {
       const rawBody = await request.text();
-      if (rawBody.length > MAX_BODY_BYTES) {
+      if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
         return respond({ error: 'Request payload too large.' }, 413);
       }
       const parsed: unknown = rawBody ? JSON.parse(rawBody) : {};
@@ -707,7 +777,7 @@ export default {
           return respond({ error: 'Missing patient verification token from lab system.' }, 502, retryAfter);
         }
 
-        if (usedOtpTokens.size >= MAX_MAP_ENTRIES) usedOtpTokens.clear();
+        pruneSet(usedOtpTokens);
         usedOtpTokens.add(otpToken);
         otpFailureCounts.delete(otpToken);
         await safeKvPut(env.REPORT_STATE, kvUsedKey, '1', 600, trace);
@@ -723,7 +793,7 @@ export default {
         }
 
         const branchIds = await resolveBranchIds(env, trace);
-        const branchResponses = await Promise.all(
+        const settledBranches = await Promise.allSettled(
           branchIds.map(async (labId) => {
             const res = await fetchWithLabToken(
               env,
@@ -738,13 +808,30 @@ export default {
           }),
         );
 
+        const branchResponses: Array<{ labId: string; res: Response }> = [];
+        for (const outcome of settledBranches) {
+          if (outcome.status === 'fulfilled') {
+            branchResponses.push(outcome.value);
+            if (!outcome.value.res.ok && outcome.value.res.status !== 401) {
+              logTrace('warn', 'upstream.branch_reports_failed', trace, {
+                upstreamStatus: outcome.value.res.status,
+              });
+            }
+          } else {
+            logTrace('warn', 'upstream.branch_reports_error', trace, {
+              errorName: safeErrorName(outcome.reason),
+            });
+          }
+        }
+
+        const allFailed = branchResponses.every((r) => !r.res.ok);
         const unauthorized = branchResponses.find((r) => r.res.status === 401);
-        if (unauthorized && branchResponses.every((r) => !r.res.ok)) {
+        if (unauthorized && allFailed) {
           logTrace('warn', 'upstream.reports_unauthorized', trace, { status: 401, upstreamStatus: 401 });
           return respond({ error: 'Your report session expired. Please verify your mobile number again.' }, 401);
         }
 
-        if (branchResponses.every((r) => !r.res.ok)) {
+        if (allFailed) {
           logTrace('error', 'upstream.reports_failed', trace, { status: 502, upstreamStatus: branchResponses[0]?.res.status });
           return respond({ error: 'Unable to fetch reports right now. Please contact lab reception on WhatsApp or phone.' }, 502, { 'Retry-After': String(UPSTREAM_RETRY_AFTER_SEC) });
         }
@@ -812,8 +899,12 @@ export default {
           return respond({ error: 'Unable to load PDF report from storage. Please contact lab reception.' }, 502, retryAfter);
         }
 
-        const pdfBytes = await pdfRes.arrayBuffer();
-        const header = new TextDecoder().decode(new Uint8Array(pdfBytes.slice(0, 5)));
+        const pdfBytes = await readPdfBytesCapped(pdfRes, MAX_PDF_BYTES);
+        if (!pdfBytes) {
+          logTrace('error', 'upstream.pdf_too_large', trace, { status: 502, upstreamStatus: pdfRes.status });
+          return respond({ error: 'PDF report exceeds maximum allowed size. Please contact lab reception.' }, 502, retryAfter);
+        }
+        const header = new TextDecoder().decode(new Uint8Array(pdfBytes, 0, Math.min(5, pdfBytes.byteLength)));
         if (header !== '%PDF-') {
           logTrace('error', 'upstream.pdf_invalid', trace, { status: 502, upstreamStatus: pdfRes.status });
           return respond({ error: 'Invalid PDF response from report storage. Please contact lab reception.' }, 502, retryAfter);
