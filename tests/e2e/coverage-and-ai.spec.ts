@@ -71,7 +71,7 @@ test('RequisitionDrawer exposes ₹1,000+ outstation status attributes cleanly',
   test.setTimeout(90_000);
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
 
-  await page.getByRole('button', { name: 'Add Complete Hemogram to request' }).click();
+  await page.getByRole('button', { name: 'Add Complete Hemogram (CBC + ESR), 300 rupees' }).click();
   await page.getByRole('button', { name: 'Review test request, 1 selected' }).click();
 
   const drawer = page.getByRole('dialog', { name: 'Review your selected tests' });
@@ -82,8 +82,8 @@ test('RequisitionDrawer exposes ₹1,000+ outstation status attributes cleanly',
   await expect(drawer.getByRole('button', { name: /Add more tests to reach ₹1,000/i })).toBeVisible();
 
   await drawer.getByRole('button', { name: 'Close' }).click();
-  await page.getByRole('button', { name: 'Add Thyroid Profile to request' }).click();
-  await page.getByRole('button', { name: 'Add Diabetes Check to request' }).click();
+  await page.getByRole('button', { name: 'Add Thyroid Profile, 540 rupees' }).click();
+  await page.getByRole('button', { name: 'Add Diabetes Check, 510 rupees' }).click();
   await page.getByRole('button', { name: 'Review test request, 3 selected' }).click();
 
   await expect(drawer).toHaveAttribute('data-requisition-count', '3');
@@ -105,7 +105,7 @@ test('serves machine-readable /catalog.json, /llms.txt, and /ai.txt in staged ar
   expect(catalog.counts.panels).toBe(12);
   expect(catalog.counts.tests).toBe(74);
   expect(catalog.ordering.whatsappBaseUrl).toBe('https://wa.me/919991941207');
-  expect(catalog.ordering.calBookingUrl).toBe('https://cal.com/sawariya-lab/30min');
+  expect(catalog.ordering.bookingUrl).toBe('https://sawariyadiagnostics.com/#home-collection');
   expect(catalog.coverage.outstationPolicy.minimumOrderInr).toBe(1000);
   expect(catalog.coverage.outstationPolicy.states).toEqual(['Haryana', 'Delhi', 'Rajasthan']);
 
@@ -121,7 +121,7 @@ test('serves machine-readable /catalog.json, /llms.txt, and /ai.txt in staged ar
   expect(await aiRes.text()).toContain('https://sawariyadiagnostics.com/llms.txt');
 });
 
-test('verifies Hero search fallback, Cal.com stacking/errors, Google Maps URL, and TestCard removal', async ({ page }) => {
+test('verifies Hero search fallback, native HomeCollection booking panel, Google Maps URL, and TestCard removal', async ({ page }) => {
   test.setTimeout(90_000);
   const pageErrors: string[] = [];
   const deniedErrors: string[] = [];
@@ -164,15 +164,11 @@ test('verifies Hero search fallback, Cal.com stacking/errors, Google Maps URL, a
   const mapFrame = contactSection.locator('iframe[title="Sawariya Diagnostic Lab Google Maps Location"]');
   await expect(mapFrame).toHaveAttribute('src', 'https://maps.google.com/maps?q=28.594492,76.260972&z=16&output=embed');
 
-  // 5. HomeCollection calendar opens cleanly without Unhandled Action errors and stays below Dialog
+  // 5. Clicking Hero Book Home Collection auto-opens native HomeCollection booking panel
+  await page.locator('#hero-primary-cta').click();
   const homeSection = page.locator('#home-collection');
-  await homeSection.scrollIntoViewIfNeeded();
-  await homeSection.getByRole('button', { name: /Open appointment calendar/i }).click();
-  const calFrame = homeSection.locator('iframe[src*="cal.com"]').first();
-  await expect(calFrame).toBeVisible({ timeout: 20_000 });
-  await expect(calFrame).toHaveAttribute('src', /^https:\/\/(?:app\.)?cal\.com\//);
-  const calLoadingOverlay = homeSection.locator('[aria-hidden="true"]').filter({ hasText: 'Loading appointment calendar…' });
-  await expect(calLoadingOverlay).toHaveCSS('opacity', '0', { timeout: 20_000 });
+  await expect(homeSection.getByLabel(/Patient Name/i)).toBeVisible({ timeout: 10_000 });
+  await expect(homeSection.getByLabel(/Mobile Number/i)).toBeVisible();
   expect(pageErrors.filter((e) => e.includes('Unhandled Action'))).toEqual([]);
   expect(deniedErrors).toEqual([]);
 });

@@ -134,7 +134,7 @@ describe('generated AI discovery artifacts', () => {
     expect(llmsRaw).not.toMatch(FORBIDDEN_LEAK_RE);
 
     const catalog = JSON.parse(catalogRaw) as {
-      ordering: { whatsappBaseUrl: string; calBookingUrl: string; confirmationPolicy: string };
+      ordering: { whatsappBaseUrl: string; bookingUrl: string; confirmationPolicy: string };
       coverage: {
         outstationPolicy: { minimumOrderInr: number; states: string[] };
         branchExpansionNotice: { status: string; inPersonVisitOpen: boolean };
@@ -145,7 +145,7 @@ describe('generated AI discovery artifacts', () => {
     };
 
     expect(catalog.ordering.whatsappBaseUrl).toBe('https://wa.me/919991941207');
-    expect(catalog.ordering.calBookingUrl).toBe('https://cal.com/sawariya-lab/30min');
+    expect(catalog.ordering.bookingUrl).toBe('https://sawariyadiagnostics.com/#home-collection');
     expect(catalog.coverage.outstationPolicy.minimumOrderInr).toBe(1000);
     expect(catalog.coverage.outstationPolicy.states).toEqual(['Haryana', 'Delhi', 'Rajasthan']);
     expect(catalog.coverage.branchExpansionNotice.status).toBe('in_preparation');
@@ -171,7 +171,7 @@ describe('generated AI discovery artifacts', () => {
     expect(llmsRaw).toContain('# Sawariya Diagnostic Lab');
     expect(llmsRaw).toContain('https://sawariyadiagnostics.com/catalog.json');
     expect(llmsRaw).toContain('https://wa.me/919991941207');
-    expect(llmsRaw).toContain('https://cal.com/sawariya-lab/30min');
+    expect(llmsRaw).toContain('https://sawariyadiagnostics.com/#home-collection');
     expect(llmsRaw).toContain('₹1,000');
     expect(llmsRaw).toContain('Mahendragarh');
     expect(llmsRaw).toContain('Narnaul');

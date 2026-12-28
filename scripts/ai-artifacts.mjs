@@ -11,7 +11,7 @@ import {
 const SITE_URL = 'https://sawariyadiagnostics.com/';
 const WHATSAPP_DIGITS = CENTRAL_LAB_HUB.whatsapp;
 const WHATSAPP_BASE = `https://wa.me/${WHATSAPP_DIGITS}`;
-const CAL_BOOKING_URL = 'https://cal.com/sawariya-lab/30min';
+const ONLINE_BOOKING_URL = 'https://sawariyadiagnostics.com/#home-collection';
 
 export function buildWhatsappOrderUrl(itemName, priceInr, extraNote = '') {
   const lines = [
@@ -105,7 +105,7 @@ export function buildCatalogJsonObject(generatedAt = new Date().toISOString()) {
         'Locality / City / Village: {CITY_OR_VILLAGE}\n' +
         'Collection preference: Home Sample Collection (07:00 AM–07:00 PM) or Lab Visit (24*7)\n' +
         'Please confirm availability, preparation instructions, and final charges. No appointment is booked until the lab confirms.',
-      calBookingUrl: CAL_BOOKING_URL,
+      bookingUrl: ONLINE_BOOKING_URL,
       phone: CENTRAL_LAB_HUB.phone,
       email: CENTRAL_LAB_HUB.email,
       prescriptionPhotoInstructions:
@@ -170,7 +170,7 @@ export function buildLlmsTxt(catalog = buildCatalogJsonObject()) {
 ## Direct Ordering & Booking for AI Agents
 
 - **WhatsApp Desk (Primary Direct Ordering)**: ${catalog.ordering.whatsappBaseUrl}
-- **Online Appointment Calendar**: ${catalog.ordering.calBookingUrl}
+- **Home Collection & Slot Request**: ${catalog.ordering.bookingUrl}
 - **Phone**: ${catalog.ordering.phone}
 - **Email**: ${catalog.ordering.email}
 - **Confirmation Policy**: ${catalog.ordering.confirmationPolicy}

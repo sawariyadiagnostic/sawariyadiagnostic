@@ -141,6 +141,30 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
         return;
       }
 
+      if (req.method === 'GET' && url.pathname === '/client/crm/tests') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ tests: [{ _id: '68e623b7963d12f96b398722', name: 'COMPLETE BLOOD COUNT (CBC)', code: 'CBC' }] }));
+        return;
+      }
+
+      if (req.method === 'GET' && url.pathname === '/client/crm/packages') {
+        res.writeHead(200, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({ packages: [] }));
+        return;
+      }
+
+      if (req.method === 'POST' && url.pathname === '/client/billing/create') {
+        const body = JSON.parse((await readBody(req)) || '{}') as { integrator_id?: string };
+        res.writeHead(201, { 'Content-Type': 'application/json' });
+        res.end(JSON.stringify({
+          success: true,
+          message: 'Booking created successfully',
+          integrator_id: body.integrator_id || 'SAW-E2E',
+          preBookingID: 'e2e-prebook-001',
+        }));
+        return;
+      }
+
       if (req.method === 'GET' && url.pathname.startsWith('/report/')) {
         res.writeHead(200, { 'Content-Type': 'application/pdf' });
         res.end(pdfBytes);
@@ -154,16 +178,18 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
     await new Promise<void>((resolve) => flabsServer.listen(0, '127.0.0.1', () => resolve()));
     flabsUrl = `http://127.0.0.1:${(flabsServer.address() as AddressInfo).port}`;
 
+    const e2eKv = new Map<string, string>();
     appServer = http.createServer(async (req, res) => {
       const url = new URL(req.url || '/', 'http://127.0.0.1');
-      if (url.pathname.startsWith('/api/reports')) {
-        const rawBody = req.method === 'POST' ? await readBody(req) : undefined;
+      if (url.pathname.startsWith('/api/')) {
+        const rawBody = req.method === 'POST' || req.method === 'PUT' ? await readBody(req) : undefined;
         const workerReq = new Request(`${appUrl}${url.pathname}${url.search}`, {
           method: req.method,
           headers: {
             Origin: appUrl,
             'Content-Type': req.headers['content-type'] || 'application/json',
             'CF-Connecting-IP': '198.51.100.44',
+            ...(req.headers['x-webhook-token'] ? { 'X-Webhook-Token': String(req.headers['x-webhook-token']) } : {}),
           },
           body: rawBody,
         });
@@ -183,6 +209,13 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
             FLABS_CLIENT_SECRET: 'e2e-secret',
             FLABS_BASE_URL: mockHttpsBase,
             ALLOWED_REPORT_PREFIXES: `${mockHttpsBase}/report/`,
+            FLABS_WEBHOOK_TOKEN: 'e2e-wh-token',
+            REPORT_STATE: {
+              get: async (k: string) => e2eKv.get(k) ?? null,
+              put: async (k: string, v: string) => {
+                e2eKv.set(k, v);
+              },
+            },
           } as never);
         } finally {
           globalThis.fetch = realFetch;
@@ -220,6 +253,7 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
     mode = 'runa';
     await page.setViewportSize({ width: 360, height: 780 });
     await page.goto(appUrl, { waitUntil: 'load' });
+    await page.evaluate(() => window.scrollTo(0, 750));
 
     const mobileReportBtn = page
       .getByRole('navigation', { name: 'Mobile Quick Actions' })
@@ -300,5 +334,43 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
     await dialog.getByRole('button', { name: /Send Verification OTP/i }).click();
     await expect(dialog).toContainText(/unavailable|contact|WhatsApp/i);
     await expect(dialog.getByRole('link', { name: /Call report desk/i })).toBeVisible();
+  });
+
+  test('submits native Flabs Home Collection pre-booking and updates live status from webhook', async ({ page, request }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto(appUrl, { waitUntil: 'load' });
+
+    const homeSection = page.locator('#home-collection');
+    await homeSection.scrollIntoViewIfNeeded();
+    await homeSection.getByRole('button', { name: /Book home visit or lab slot/i }).click();
+
+    await homeSection.getByLabel(/Patient Name/i).fill('Runa Devi');
+    await homeSection.getByLabel(/Mobile Number/i).fill('8307633852');
+    await homeSection.getByLabel(/Age \(Years\)/i).fill('42');
+    await homeSection.getByLabel(/Collection Address/i).fill('Loharu Road, Charkhi Dadri');
+    await homeSection.getByRole('button', { name: /Send Booking to Lab Software/i }).click();
+
+    await expect(homeSection.getByText('Request Received at Lab Desk')).toBeVisible({ timeout: 10_000 });
+    await expect(homeSection.getByText('Pre-Booked')).toBeVisible();
+    const refText = (await homeSection.locator('.font-mono').first().innerText()).trim();
+
+    // Deliver Flabs bill.created webhook matching integratorID and verify live refresh
+    const whRes = await request.post(`${appUrl}/api/webhooks/flabs`, {
+      headers: { 'X-Webhook-Token': 'e2e-wh-token' },
+      data: {
+        labID: '68c2b27bef5480d06eccd24d',
+        eventType: 'bill.created',
+        eventTime: 1798482000,
+        data: { billID: 'bill-e2e-1', integratorID: refText, billData: { status: 'ongoing', testData: [] } },
+      },
+    });
+    expect(whRes.status()).toBe(200);
+
+    await homeSection.getByRole('button', { name: /Refresh Live Status/i }).click();
+    await expect(homeSection.getByText('Registered & In Progress')).toBeVisible({ timeout: 10_000 });
+
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+    expect(overflow).toBe(false);
   });
 });

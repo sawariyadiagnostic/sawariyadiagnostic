@@ -203,12 +203,15 @@ describe('approved public catalog', () => {
     expect(source).not.toContain('window.location.reload');
   });
 
-  it('gives calendar initialization an honest contact fallback', () => {
-    const source = readFileSync(resolve(process.cwd(), 'src/components/HomeCollection.tsx'), 'utf8');
-    expect(source).toContain('const [calendarError, setCalendarError] = useState(false);');
-    expect(source).toContain('catch {');
-    expect(source).toContain('Calendar temporarily unavailable');
-    expect(source).toContain('role="alert"');
+  it('gives home visit booking an honest error state and contact fallback', () => {
+    const homeSource = readFileSync(resolve(process.cwd(), 'src/components/HomeCollection.tsx'), 'utf8');
+    const cardSource = readFileSync(resolve(process.cwd(), 'src/components/booking/HomeVisitBookingCard.tsx'), 'utf8');
+    expect(homeSource).toContain('HomeVisitBookingCard');
+    expect(homeSource).toContain('Call lab desk');
+    expect(cardSource).toContain("const [errorMsg, setErrorMsg] = useState('');");
+    expect(cardSource).toContain('catch (err)');
+    expect(cardSource).toContain('contact our desk');
+    expect(cardSource).toContain('role="alert"');
   });
 
   it('uses the shared dialog primitive for mobile navigation behavior', () => {
@@ -269,9 +272,8 @@ describe('public site configuration', () => {
     expect(validateSiteConfig()).toBe(siteConfig);
   });
 
-  it('keeps the appointment provider boundary explicit', () => {
-    expect(siteConfig.integrations.calNamespace).toBe('sawariya-booking');
-    expect(siteConfig.integrations.calLink).toBe('sawariya-lab/30min');
+  it('keeps the appointment booking anchor explicit', () => {
+    expect(siteConfig.integrations.bookingSectionUrl).toBe('https://sawariyadiagnostics.com/#home-collection');
   });
 
   it('rejects invalid required contact data', () => {

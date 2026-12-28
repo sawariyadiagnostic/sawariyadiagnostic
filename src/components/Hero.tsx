@@ -232,6 +232,13 @@ export function Hero() {
     }
   };
 
+  const openHomeBookingForm = () => {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('sawariya:open-booking'));
+    }
+    scrollToSection('home-collection');
+  };
+
   const handleOpenReportModal = () => {
     if (isMobileMenuOpen) {
       setIsMobileMenuOpen(false);
@@ -571,7 +578,7 @@ export function Hero() {
                     id="hero-primary-cta"
                     size="xl"
                     className="btn-primary squircle-btn apple-pressable w-full sm:w-auto action-button min-h-12 h-auto px-5 sm:px-6 text-xs sm:text-sm font-bold rounded-[16px] shadow-md hover:shadow-lg active:scale-[0.96] min-w-0"
-                    onClick={() => scrollToSection('home-collection')}
+                    onClick={openHomeBookingForm}
                   >
                     <span className="whitespace-nowrap">Book Home Collection</span>
                     <ArrowRight className="w-4 h-4 ml-1.5 shrink-0" />
@@ -789,7 +796,7 @@ export function Hero() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => scrollToSection('home-collection')}
+                          onClick={openHomeBookingForm}
                           className="squircle-btn apple-pressable inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-[var(--brand-red-600)] hover:bg-[var(--brand-red-700)] px-3.5 py-2 text-sm font-semibold text-white shadow-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C62828] focus-visible:ring-offset-2"
                         >
                           <span>Book Selected</span>

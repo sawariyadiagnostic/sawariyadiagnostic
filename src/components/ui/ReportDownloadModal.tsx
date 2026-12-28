@@ -16,8 +16,10 @@ import {
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { TurnstileWidget } from './TurnstileWidget';
 
 const REPORT_PROXY_BASE = (import.meta.env.VITE_REPORT_PROXY_URL || '').replace(/\/$/, '');
+const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
 export const REPORT_FETCH_TIMEOUT_MS = 12_000;
 export const REPORT_IDLE_LOCK_MS = 15 * 60_000;
 export const REPORT_SESSION_CHANNEL = 'sawariya-report-session';
@@ -139,6 +141,8 @@ export function ReportDownloadModal({
   const [sessionExpiresAt, setSessionExpiresAt] = useState<number | null>(null);
   const [remainingSec, setRemainingSec] = useState(0);
   const [maskDetails, setMaskDetails] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const channelRef = useRef<BroadcastChannel | null>(null);
   const stepRef = useRef(step);
@@ -167,6 +171,8 @@ export function ReportDownloadModal({
     setSessionExpiresAt(null);
     setRemainingSec(0);
     setMaskDetails(false);
+    setTurnstileToken('');
+    setTurnstileResetKey((k) => k + 1);
     if (options?.broadcast !== false) {
       try {
         channelRef.current?.postMessage({ type: 'lock' });
@@ -234,6 +240,10 @@ export function ReportDownloadModal({
       setErrorMsg('Please enter a valid 10-digit Indian mobile number.');
       return;
     }
+    if (TURNSTILE_SITE_KEY && !turnstileToken) {
+      setErrorMsg('Please complete the verification check before sending an OTP.');
+      return;
+    }
 
     setBusy(true);
     setErrorMsg('');
@@ -243,7 +253,10 @@ export function ReportDownloadModal({
       const res = await fetch(`${REPORT_PROXY_BASE}/otp/request`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mobile: clean }),
+        body: JSON.stringify({
+          mobile: clean,
+          ...(TURNSTILE_SITE_KEY ? { turnstileToken } : {}),
+        }),
         signal: timeout.signal,
       });
       const data = (await res.json().catch(() => ({}))) as {
@@ -268,6 +281,10 @@ export function ReportDownloadModal({
       );
     } finally {
       timeout.cleanup();
+      if (TURNSTILE_SITE_KEY) {
+        setTurnstileToken('');
+        setTurnstileResetKey((k) => k + 1);
+      }
       setBusy(false);
     }
   };
@@ -467,9 +484,18 @@ export function ReportDownloadModal({
                       />
                     </div>
                   </div>
+                  {TURNSTILE_SITE_KEY && (
+                    <TurnstileWidget
+                      siteKey={TURNSTILE_SITE_KEY}
+                      action="otp_request"
+                      resetKey={turnstileResetKey}
+                      onToken={setTurnstileToken}
+                      onExpired={() => setTurnstileToken('')}
+                    />
+                  )}
                   <Button
                     type="submit"
-                    disabled={busy}
+                    disabled={busy || Boolean(TURNSTILE_SITE_KEY && !turnstileToken)}
                     className="action-button w-full min-h-12 h-auto btn-primary squircle-btn apple-pressable rounded-[16px] font-bold text-sm active:scale-[0.96]"
                   >
                     {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
@@ -509,6 +535,15 @@ export function ReportDownloadModal({
                     {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
                     <span>{busy ? 'Checking OTP...' : 'Verify & View Reports'}</span>
                   </Button>
+                  {TURNSTILE_SITE_KEY && resendSec === 0 && (
+                    <TurnstileWidget
+                      siteKey={TURNSTILE_SITE_KEY}
+                      action="otp_request"
+                      resetKey={turnstileResetKey}
+                      onToken={setTurnstileToken}
+                      onExpired={() => setTurnstileToken('')}
+                    />
+                  )}
                   <div className="flex items-center justify-between gap-2 text-xs">
                     <button
                       type="button"
@@ -516,6 +551,8 @@ export function ReportDownloadModal({
                         setStep('mobile');
                         setOtp('');
                         setErrorMsg('');
+                        setTurnstileToken('');
+                        setTurnstileResetKey((k) => k + 1);
                       }}
                       className="min-h-11 px-2 inline-flex items-center gap-1 rounded-[10px] font-semibold text-slate-600 hover:text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/40 cursor-pointer"
                     >
@@ -524,7 +561,7 @@ export function ReportDownloadModal({
                     </button>
                     <button
                       type="button"
-                      disabled={busy || resendSec > 0}
+                      disabled={busy || resendSec > 0 || Boolean(TURNSTILE_SITE_KEY && !turnstileToken)}
                       onClick={() => requestOtp(mobile)}
                       className="min-h-11 px-2 rounded-[10px] font-bold text-[#155E9A] disabled:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/40 cursor-pointer disabled:cursor-not-allowed"
                     >

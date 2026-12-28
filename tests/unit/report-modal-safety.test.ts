@@ -115,6 +115,8 @@ describe('ReportDownloadModal safety helpers', () => {
     expect(reportModalSource).toContain('focus-visible:ring-2');
     expect(reportModalSource).not.toMatch(/focus:outline-none/);
     expect(reportModalSource).toContain('aria-describedby="report-otp-hint"');
+    expect(reportModalSource).toContain('VITE_TURNSTILE_SITE_KEY');
+    expect(reportModalSource).toContain('turnstileToken');
     expect(drawerSource).toContain('aria-modal="true"');
   });
 });

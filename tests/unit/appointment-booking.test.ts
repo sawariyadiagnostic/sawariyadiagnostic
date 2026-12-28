@@ -1,51 +1,40 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { siteConfig } from '../../src/config/site';
 
-describe('appointment booking slot integration', () => {
+describe('appointment booking integration contract', () => {
   const homeCollectionSource = readFileSync(
     resolve(process.cwd(), 'src/components/HomeCollection.tsx'),
-    'utf8'
+    'utf8',
+  );
+  const bookingCardSource = readFileSync(
+    resolve(process.cwd(), 'src/components/booking/HomeVisitBookingCard.tsx'),
+    'utf8',
   );
   const contactSource = readFileSync(
     resolve(process.cwd(), 'src/components/Contact.tsx'),
-    'utf8'
+    'utf8',
   );
 
-  it('houses the Cal.com appointment integration in HomeCollection only', () => {
-    // 1. Verifies @calcom/embed-react is imported in HomeCollection
-    expect(homeCollectionSource).toContain('from "@calcom/embed-react"');
-    expect(homeCollectionSource).toContain('getCalApi');
-    expect(homeCollectionSource).toContain('<Cal');
-
-    // 2. Verifies Cal.com is configured with canonical siteConfig integrations
-    expect(homeCollectionSource).toContain('siteConfig.integrations.calNamespace');
-    expect(homeCollectionSource).toContain('siteConfig.integrations.calLink');
-
-    // 3. Verifies Cal.com is completely purged from Contact
+  it('houses the native Flabs Pre-Booking card in HomeCollection and removes third-party Cal.com embeds', () => {
+    expect(homeCollectionSource).toContain('HomeVisitBookingCard');
+    expect(homeCollectionSource).not.toContain('@calcom/embed-react');
+    expect(homeCollectionSource).not.toContain('cal.com');
+    expect(contactSource).not.toContain('HomeVisitBookingCard');
     expect(contactSource).not.toContain('@calcom/embed-react');
-    expect(contactSource).not.toContain('getCalApi');
-    expect(contactSource).not.toContain('<Cal');
-    expect(contactSource).not.toContain('Launch Interactive Calendar');
   });
 
-  it('provides an in-place button expansion for the appointment calendar', () => {
-    // Checks the expansion toggle button and state in HomeCollection
-    expect(homeCollectionSource).toContain('const [showCalendar, setShowCalendar] = useState(false);');
-    expect(homeCollectionSource).toContain('onClick={() => setShowCalendar(!showCalendar)}');
-    expect(homeCollectionSource).toContain('Open appointment calendar');
-    expect(homeCollectionSource).toContain('Hide appointment calendar');
+  it('provides an in-place expandable booking form with honest static and live Worker paths', () => {
+    expect(homeCollectionSource).toContain('const [showBookingForm, setShowBookingForm] = useState(false);');
+    expect(homeCollectionSource).toContain('Book home visit or lab slot');
+    expect(homeCollectionSource).toContain('Hide booking form');
+    expect(bookingCardSource).toContain('/booking/status?trackingToken=');
+    expect(bookingCardSource).toContain('TurnstileWidget');
+    expect(bookingCardSource).toContain('buildWhatsAppBookingUrl');
+    expect(bookingCardSource).not.toMatch(/localStorage|sessionStorage/);
   });
 
-  it('provides an honest fallback when calendar embed fails', () => {
-    expect(homeCollectionSource).toContain('const [calendarError, setCalendarError] = useState(false);');
-    expect(homeCollectionSource).toContain('setCalendarError(true);');
-    expect(homeCollectionSource).toContain('Calendar temporarily unavailable');
-    expect(homeCollectionSource).toContain('role="alert"');
-  });
-
-  it('enforces that exactly one appointment calendar embed exists across the client source', () => {
+  it('enforces that no component under src/components retains third-party Cal.com embeds', () => {
     const componentDir = resolve(process.cwd(), 'src/components');
     const getTsxFiles = (dir: string): string[] => {
       const entries = readdirSync(dir, { withFileTypes: true });
@@ -61,13 +50,9 @@ describe('appointment booking slot integration', () => {
       return files;
     };
 
-    const allFiles = getTsxFiles(componentDir);
-    const filesWithCal = allFiles.filter((filePath) => {
-      const content = readFileSync(filePath, 'utf8');
-      return content.includes('@calcom/embed-react') && content.includes('<Cal');
-    });
-
-    expect(filesWithCal).toHaveLength(1);
-    expect(filesWithCal[0]).toContain('HomeCollection.tsx');
+    const filesWithCal = getTsxFiles(componentDir).filter((filePath) =>
+      readFileSync(filePath, 'utf8').includes('@calcom/embed-react'),
+    );
+    expect(filesWithCal).toHaveLength(0);
   });
 });

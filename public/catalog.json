@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-28T16:12:47.513Z",
+  "generatedAt": "2026-12-28T20:20:37.557Z",
   "lab": {
     "name": "Sawariya Diagnostic Lab",
     "address": "1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306",
@@ -20,7 +20,7 @@
   "ordering": {
     "whatsappBaseUrl": "https://wa.me/919991941207",
     "whatsappMessageTemplate": "Hello Sawariya Diagnostic Lab, I would like to request the following diagnostic test(s):\n1. {ITEM_NAME} (₹{PRICE_INR})\n\nPublished test-price subtotal: ₹{SUBTOTAL_INR}\nLocality / City / Village: {CITY_OR_VILLAGE}\nCollection preference: Home Sample Collection (07:00 AM–07:00 PM) or Lab Visit (24*7)\nPlease confirm availability, preparation instructions, and final charges. No appointment is booked until the lab confirms.",
-    "calBookingUrl": "https://cal.com/sawariya-lab/30min",
+    "bookingUrl": "https://sawariyadiagnostics.com/#home-collection",
     "phone": "+91 99919 41207",
     "email": "info@sawariyadiagnostics.com",
     "prescriptionPhotoInstructions": "Patients with a handwritten doctor prescription slip can share a photo on WhatsApp for test mapping, tariff confirmation, and slot scheduling.",

@@ -12,7 +12,7 @@
   "scripts": {
     "dev": "tsx server.ts",
     "build": "tsc -b && vite build && tsx scripts/postbuild-seo.mjs && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
-    "build:live": "cross-env VITE_REPORT_PROXY_URL=/api/reports npm run build",
+    "build:live": "cross-env VITE_REPORT_PROXY_URL=/api/reports VITE_TURNSTILE_SITE_KEY=0x4AAAAAAHF9AmhZdy0qgmNw npm run build",
     "stage:pages": "tsx scripts/stage-pages-artifact.ts stage",
     "validate:public-artifact": "tsx scripts/stage-pages-artifact.ts validate",
     "build:dev": "vite build --mode development",

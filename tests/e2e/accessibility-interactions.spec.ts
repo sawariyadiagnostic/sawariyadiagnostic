@@ -357,11 +357,11 @@ test('catalog topic links filter to approved tests and home collection', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openPage(page);
 
-  const vitaminTag = page.getByRole('button', { name: /Vitamin D3 & B12/i });
-  await expect(vitaminTag).toBeVisible();
-  await vitaminTag.click();
+  const cbcTag = page.getByRole('button', { name: /CBC · ₹/i });
+  await expect(cbcTag).toBeVisible();
+  await cbcTag.click();
 
-  await expect(page.locator('#tests').getByPlaceholder(CATALOG_SEARCH_PLACEHOLDER)).toHaveValue('vitamin');
+  await expect(page.locator('#tests').getByPlaceholder(CATALOG_SEARCH_PLACEHOLDER)).toHaveValue('cbc');
   await expect(page.locator('#tests').getByRole('status').filter({ hasText: 'tests matching' })).not.toContainText('0 tests matching');
 
   const routesLink = page.locator('#tests').getByRole('link', { name: /Check Routes/i });

@@ -1,13 +1,13 @@
-import { useState, useEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { m } from 'framer-motion';
-import { Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Coffee, ExternalLink, Home, MessageCircle, Phone, Pill, ShieldCheck, Sparkles, Syringe } from 'lucide-react';
+import { Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Coffee, Home, MessageCircle, Phone, Pill, ShieldCheck, Sparkles, Syringe } from 'lucide-react';
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
 import { homeCollection } from '@/data/website-content';
 import { Button } from './ui/button';
 import { CoverageChecker } from './coverage/CoverageChecker';
 import { useRequisition } from './requisition/RequisitionContext';
 import { formatInr } from '@/lib/utils';
-import Cal, { getCalApi } from "@calcom/embed-react";
+import { HomeVisitBookingCard } from './booking/HomeVisitBookingCard';
 
 function isIstHomeCollectionOpen(now = new Date()): boolean {
   try {
@@ -25,11 +25,7 @@ function isIstHomeCollectionOpen(now = new Date()): boolean {
 }
 
 export function HomeCollection() {
-  const [showCalendar, setShowCalendar] = useState(false);
-  const [calendarError, setCalendarError] = useState(false);
-  const [useDirectEmbed, setUseDirectEmbed] = useState(false);
-  const [isCalendarReady, setIsCalendarReady] = useState(false);
-  const calEmbedRef = useRef<HTMLDivElement | null>(null);
+  const [showBookingForm, setShowBookingForm] = useState(false);
   const [activeBentoTab, setActiveBentoTab] = useState<'fasting' | 'opd'>('fasting');
   const [istHomeOpen, setIstHomeOpen] = useState(() => isIstHomeCollectionOpen());
   const { selectedPanels, selectedTests, isOpen: isDrawerOpen, setOpen: setDrawerOpen } = useRequisition();
@@ -54,84 +50,19 @@ export function HomeCollection() {
     return () => clearInterval(interval);
   }, []);
 
-  // Auto-collapse inline calendar when the requisition drawer opens so modal stacking never collides
+  // Auto-collapse inline booking panel when the requisition drawer opens so overlays never stack
   useEffect(() => {
-    if (isDrawerOpen && showCalendar) {
-      setShowCalendar(false);
+    if (isDrawerOpen && showBookingForm) {
+      setShowBookingForm(false);
     }
-  }, [isDrawerOpen, showCalendar]);
+  }, [isDrawerOpen, showBookingForm]);
 
+  // Open inline booking form automatically when triggered from Hero or mobile dock
   useEffect(() => {
-    if (!showCalendar || useDirectEmbed) return;
-    let cancelled = false;
-    (async function () {
-      try {
-        const cal = await getCalApi({ namespace: siteConfig.integrations.calNamespace });
-        if (cancelled) return;
-        const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-        cal("ui", {
-          hideEventTypeDetails: false,
-          layout: isMobile ? "column_view" : "month_view",
-        });
-      } catch {
-        if (!cancelled) setCalendarError(true);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
-  }, [showCalendar, useDirectEmbed]);
-
-  useEffect(() => {
-    setIsCalendarReady(false);
-    if (showCalendar) {
-      setCalendarError(false);
-    }
-  }, [showCalendar, useDirectEmbed]);
-
-  useEffect(() => {
-    if (!showCalendar || useDirectEmbed) return;
-    // If the embed script is blocked by an ad-blocker or hangs, switch cleanly to direct iframe
-    const timer = setTimeout(() => {
-      const calIframe = document.querySelector('#home-collection iframe[src*="cal.com"]');
-      if (!calIframe) {
-        setUseDirectEmbed(true);
-      }
-    }, 5000);
-
-    const container = calEmbedRef.current;
-    let boundIframe: HTMLIFrameElement | null = null;
-    const handleLoad = () => setIsCalendarReady(true);
-
-    const attachIframeLoad = () => {
-      const iframe = container?.querySelector<HTMLIFrameElement>('iframe[src*="cal.com"]');
-      if (iframe && iframe !== boundIframe) {
-        boundIframe?.removeEventListener('load', handleLoad);
-        boundIframe = iframe;
-        boundIframe.addEventListener('load', handleLoad, { once: true });
-      }
-    };
-
-    attachIframeLoad();
-    const observer = container ? new MutationObserver(attachIframeLoad) : null;
-    if (observer && container) {
-      observer.observe(container, { childList: true, subtree: true });
-    }
-
-    return () => {
-      clearTimeout(timer);
-      observer?.disconnect();
-      boundIframe?.removeEventListener('load', handleLoad);
-    };
-  }, [showCalendar, useDirectEmbed]);
-
-  useEffect(() => {
-    if (!showCalendar || !useDirectEmbed || isCalendarReady || calendarError) return;
-    const timer = setTimeout(() => {
-      setCalendarError(true);
-    }, 8000);
-    return () => clearTimeout(timer);
-  }, [showCalendar, useDirectEmbed, isCalendarReady, calendarError]);
+    const handleOpenBooking = () => setShowBookingForm(true);
+    window.addEventListener('sawariya:open-booking', handleOpenBooking);
+    return () => window.removeEventListener('sawariya:open-booking', handleOpenBooking);
+  }, []);
 
   const whatsappUrl = whatsappHref('Hello Sawariya Diagnostic, I would like to ask about home sample collection.');
 
@@ -270,103 +201,17 @@ export function HomeCollection() {
               <div className="space-y-3">
                 <Button
                   type="button"
-                  onClick={() => setShowCalendar(!showCalendar)}
+                  onClick={() => setShowBookingForm((prev) => !prev)}
                   className="action-button btn-primary squircle-btn apple-pressable w-full min-h-12 h-auto text-sm font-bold rounded-[16px] active:scale-[0.96] cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Calendar className="w-4 h-4" />
-                  <span>{showCalendar ? 'Hide appointment calendar' : 'Open appointment calendar'}</span>
-                  {showCalendar ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
+                  <span>{showBookingForm ? 'Hide booking form' : 'Book home visit or lab slot'}</span>
+                  {showBookingForm ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
                 </Button>
 
-                {showCalendar && (
-                  <div className="pt-2 animate-in fade-in space-y-2">
-                    <div className="rounded-[20px] bg-slate-50 border border-slate-200/90 p-2 sm:p-3 shadow-inner overflow-hidden">
-                      <div className="flex items-center justify-between px-2 pb-2 border-b border-slate-200/60 mb-2 gap-2 flex-wrap">
-                        <span className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
-                          <Calendar className="w-3.5 h-3.5 text-[#155E9A]" />
-                          <span>Choose Date &amp; Time</span>
-                        </span>
-                        <div className="flex items-center gap-2 text-[11px]">
-                          <button
-                            type="button"
-                            onClick={() => setUseDirectEmbed(!useDirectEmbed)}
-                            className="font-semibold text-slate-500 hover:text-[#155E9A] underline decoration-dotted cursor-pointer transition-colors"
-                          >
-                            {useDirectEmbed ? 'Switch to widget' : 'Trouble loading? Direct view'}
-                          </button>
-                          <span className="text-slate-300">•</span>
-                          <a
-                            href={`https://cal.com/${siteConfig.integrations.calLink}`}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-semibold text-[#155E9A] hover:underline inline-flex items-center gap-1"
-                          >
-                            <span>Full window</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        </div>
-                      </div>
-                      {calendarError ? (
-                        <div role="alert" className="text-center py-6 px-4 space-y-3">
-                          <Calendar className="w-8 h-8 text-[#155E9A] mx-auto" />
-                          <div className="space-y-1">
-                            <h4 className="font-bold text-sm text-[#1D1D1F]">Calendar temporarily unavailable</h4>
-                            <p className="text-xs text-slate-500">
-                              Please call the lab desk to confirm an appointment or collection slot.
-                            </p>
-                          </div>
-                          <Button asChild size="sm" className="action-button btn-primary squircle-btn rounded-[12px] font-bold text-xs">
-                            <a href={telHref(siteConfig.contact.phone)}>
-                              <Phone className="w-3.5 h-3.5 mr-1.5" />
-                              Call Lab Desk ({siteConfig.contact.phone})
-                            </a>
-                          </Button>
-                        </div>
-                      ) : (
-                        <div
-                          className="w-full h-[560px] sm:h-[620px] min-h-[520px] rounded-[16px] overflow-hidden bg-white shadow-inner relative"
-                          style={{ isolation: 'isolate', zIndex: 1 }}
-                        >
-                          <div
-                            aria-hidden="true"
-                            className={`absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-50 p-6 text-slate-500 pointer-events-none transition-opacity duration-300 ${
-                              isCalendarReady ? 'opacity-0' : 'opacity-100 animate-pulse'
-                            }`}
-                          >
-                            <Calendar className="w-8 h-8 text-slate-400" />
-                            <span className="text-xs font-semibold">Loading appointment calendar…</span>
-                            <div className="w-full max-w-xs space-y-2 pt-2">
-                              <div className="h-4 w-3/4 mx-auto rounded-full bg-slate-200" />
-                              <div className="grid grid-cols-7 gap-2 pt-2">
-                                {Array.from({ length: 14 }).map((_, idx) => (
-                                  <div key={idx} className="h-7 rounded-md bg-slate-200/80" />
-                                ))}
-                              </div>
-                            </div>
-                          </div>
-                          {useDirectEmbed ? (
-                            <iframe
-                              src={`https://cal.com/${siteConfig.integrations.calLink}?layout=${typeof window !== 'undefined' && window.innerWidth < 768 ? 'column_view' : 'month_view'}`}
-                              loading="lazy"
-                              sandbox="allow-scripts allow-same-origin allow-forms allow-popups"
-                              referrerPolicy="no-referrer-when-downgrade"
-                              onLoad={() => setIsCalendarReady(true)}
-                              className="w-full h-full min-h-[560px] border-0 bg-white"
-                              title="Sawariya Diagnostics Appointment Booking"
-                            />
-                          ) : (
-                            <div ref={calEmbedRef} className="w-full h-full min-h-[560px] overflow-auto touch-pan-y bg-white">
-                              <Cal
-                                namespace={siteConfig.integrations.calNamespace}
-                                calLink={siteConfig.integrations.calLink}
-                                style={{ width: '100%', height: '100%', minHeight: '560px' }}
-                                config={{ layout: typeof window !== 'undefined' && window.innerWidth < 768 ? 'column_view' : 'month_view' }}
-                              />
-                            </div>
-                          )}
-                        </div>
-                      )}
-                    </div>
+                {showBookingForm && (
+                  <div className="pt-1 animate-in fade-in">
+                    <HomeVisitBookingCard onClose={() => setShowBookingForm(false)} />
                   </div>
                 )}
                 <div className="grid sm:grid-cols-2 gap-3">

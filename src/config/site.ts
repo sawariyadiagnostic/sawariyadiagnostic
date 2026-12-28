@@ -21,8 +21,7 @@ export const siteConfig = {
   brand: { red: '#C62828', blue: '#155E9A', brown: '#7A4B2A', navy: '#102A43', cream: '#F8FAFC' },
   integrations: {
     bookingUrl: import.meta.env.VITE_BOOKING_URL || '',
-    calNamespace: 'sawariya-booking',
-    calLink: 'sawariya-lab/30min',
+    bookingSectionUrl: 'https://sawariyadiagnostics.com/#home-collection',
   },
   claims: {
     accreditation: import.meta.env.VITE_ACCREDITATION_CLAIM || 'Accreditation details available on request',
@@ -47,7 +46,7 @@ export function validateSiteConfig(config = siteConfig) {
   ];
   if (required.some((value) => !value.trim())) throw new Error('Required public site configuration is missing');
   if (!config.publicBasePath.startsWith('/') || !config.publicBasePath.endsWith('/')) throw new Error('Invalid public base path');
-  if (!config.integrations.calNamespace.trim() || !config.integrations.calLink.trim()) throw new Error('Appointment provider is not configured');
+  if (!config.integrations.bookingSectionUrl.trim()) throw new Error('Booking anchor is not configured');
   if (!config.claims.operatingHours.trim()) throw new Error('Operating hours are missing');
   if (config.legalReviewStatus !== 'owner-review-required') throw new Error('Legal review status must remain explicit');
   if (config.location.country !== 'IN') throw new Error('Unsupported site country');

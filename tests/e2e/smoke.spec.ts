@@ -20,9 +20,9 @@ test('renders the public homepage and core trust sections', async ({ page }) => 
   expect(bodyText).toContain('individual tests. transparent pricing.');
   expect(bodyText).not.toContain('the public catalog is being prepared');
   expect(bodyText).not.toMatch(/patient lab portal|doctor consultation|call 24\*7 helpline/i);
-  await expect(page.getByText('Charkhi Dadri Central Hub')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add Complete Hemogram to request' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Add Thyroid Profile to request' })).toBeVisible();
+  await expect(page.getByText('Most Booked Tests')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add Complete Hemogram (CBC + ESR), 300 rupees' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add Thyroid Profile, 540 rupees' })).toBeVisible();
 });
 
 test('share copies the project base path and valid test hash', async ({ page, context }) => {
