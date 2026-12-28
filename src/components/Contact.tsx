@@ -122,7 +122,7 @@ export function Contact() {
                     asChild
                     className="action-button btn-primary squircle-btn apple-pressable min-h-11 sm:min-h-12 h-auto px-5 sm:px-7 text-xs sm:text-sm font-bold rounded-[16px] shadow-md hover:shadow-lg active:scale-[0.96] w-full sm:w-auto max-w-full cursor-pointer"
                   >
-                    <a href={footer.contact.mapsLink} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 max-w-full">
+                    <a href={footer.contact.mapsLink} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-[44px] items-center justify-center gap-2 max-w-full">
                       <Navigation className="w-4 h-4 shrink-0" />
                       <span>Open Google Maps Directions</span>
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" />
@@ -148,7 +148,7 @@ export function Contact() {
                       href={footer.contact.mapsLink}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[12px] squircle-btn apple-pressable bg-white/95 backdrop-blur-md text-xs font-semibold text-[#155E9A] shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_10px_rgba(0,0,0,0.12)] hover:bg-white hover:text-[#0A3663] transition-colors border border-slate-200/60 active:scale-[0.96]"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 px-3.5 py-2 rounded-[12px] squircle-btn apple-pressable bg-white/95 backdrop-blur-md text-xs font-semibold text-[#155E9A] shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_10px_rgba(0,0,0,0.12)] hover:bg-white hover:text-[#0A3663] transition-colors border border-slate-200/60 active:scale-[0.96]"
                       aria-label="View larger map in Google Maps"
                     >
                       <Navigation className="w-3.5 h-3.5" />

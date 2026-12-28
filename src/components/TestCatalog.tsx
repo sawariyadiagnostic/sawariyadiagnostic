@@ -259,6 +259,7 @@ export function TestCatalog() {
               <Input
                 type="text"
                 placeholder="Search tests, panels, or health conditions (e.g. CBC, Thyroid, Sugar, LFT)…"
+                aria-label="Search tests, panels, or health conditions"
                 name="catalog-search"
                 autoComplete="off"
                 value={searchQuery}
@@ -359,7 +360,7 @@ export function TestCatalog() {
                   <div className="w-10 h-10 rounded-full bg-blue-100 text-[#155E9A] mx-auto flex items-center justify-center font-bold text-base">
                     📦
                   </div>
-                  <h4 className="text-base font-bold text-[#102A43]">No individual tests match &quot;{deferredSearchQuery}&quot;</h4>
+                  <h3 className="text-base font-bold text-[#102A43]">No individual tests match &quot;{deferredSearchQuery}&quot;</h3>
                   <p className="text-xs sm:text-sm text-slate-600">
                     However, we have <strong>{matchingPanelsCount}</strong> multi-test health panel{matchingPanelsCount > 1 ? 's' : ''} covering this condition!
                   </p>

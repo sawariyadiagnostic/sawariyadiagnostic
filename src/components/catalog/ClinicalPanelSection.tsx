@@ -134,7 +134,7 @@ export function ClinicalPanelSection({
             <div className="w-10 h-10 rounded-full bg-blue-100 text-[#155E9A] mx-auto flex items-center justify-center font-bold text-base">
               🔬
             </div>
-            <h4 className="text-base font-bold text-[#102A43]">No test panels match &quot;{searchQuery}&quot;</h4>
+            <h3 className="text-base font-bold text-[#102A43]">No test panels match &quot;{searchQuery}&quot;</h3>
             <p className="text-xs sm:text-sm text-slate-600">
               However, we found <strong>{matchingTestsCount}</strong> matching individual lab test{matchingTestsCount > 1 ? 's' : ''}!
             </p>
@@ -155,7 +155,7 @@ export function ClinicalPanelSection({
               <Search className="w-5 h-5" />
             </div>
             <div className="text-center">
-              <h4 className="text-base font-bold text-[#102A43]">No test panels match &quot;{searchQuery}&quot;</h4>
+              <h3 className="text-base font-bold text-[#102A43]">No test panels match &quot;{searchQuery}&quot;</h3>
               <p className="mt-1 text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
                 Looking for a specific profile or investigation not listed? Ask our desk on WhatsApp for direct price confirmation or reset your filters.
               </p>
@@ -187,13 +187,13 @@ export function ClinicalPanelSection({
                 data-price-inr={panel.transparentPrice}
                 data-panel-department={panel.department}
                 data-fasting-hours={panel.fastingHours}
-                className={`w-[85vw] sm:w-[320px] md:w-auto shrink-0 snap-center md:shrink peacock-test-card glass-card apple-squircle-card p-4 flex flex-col justify-between bg-white rounded-[22px] border scroll-mt-28 transition-all duration-300 ${
+                className={`w-[85vw] sm:w-[320px] md:w-auto max-w-full min-w-0 shrink-0 snap-center md:shrink peacock-test-card glass-card apple-squircle-card p-4 flex flex-col justify-between bg-white rounded-[22px] border scroll-mt-28 transition-all duration-300 overflow-hidden ${
                   highlightedPanelId === panel.id
                     ? 'ring-4 ring-[#0A6C82] shadow-[0_0_35px_rgba(10,108,130,0.35)] scale-[1.015] border-[#0A6C82]/60 bg-cyan-50/30'
                     : 'border-slate-200/90 shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_-2px_rgba(10,17,40,0.05)] hover:shadow-[inset_0_1px_0_0_#FFFFFF,0_8px_20px_-4px_rgba(10,108,130,0.14)]'
                 } ${panel.spineClass}`}
               >
-                <div className="space-y-2.5">
+                <div className="space-y-2.5 min-w-0">
                   {/* Top Meta Bar: 1x Fasting + Department Pill (Zero TAT redundancy here) */}
                   <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100">
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-[8px] border inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 border-slate-200/90">
@@ -215,9 +215,9 @@ export function ClinicalPanelSection({
                       aria-label={`View details for ${panel.name}`}
                     >
                       <div className="flex items-center gap-1.5 flex-wrap min-h-[2.5rem]">
-                        <h4 className="text-sm sm:text-[15px] font-bold text-[#102A43] group-hover/title:text-[#155E9A] leading-snug transition-colors line-clamp-2" title={panel.name}>
+                        <h3 className="text-sm sm:text-[15px] font-bold text-[#102A43] group-hover/title:text-[#155E9A] leading-snug transition-colors line-clamp-2" title={panel.name}>
                           {panel.name}
-                        </h4>
+                        </h3>
                         {panel.shortCode && (
                           <span className="inline-flex items-center px-1.5 py-0.5 rounded-[6px] bg-slate-100 text-slate-700 text-[10px] font-bold tracking-tight border border-slate-200/80">
                             {panel.shortCode}
