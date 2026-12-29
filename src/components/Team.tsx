@@ -94,22 +94,20 @@ export function Team() {
   }, []);
 
   return (
-    <section id="team" aria-labelledby="team-heading" className="relative overflow-hidden bg-[#F8FAFC] py-6 sm:py-10 border-t border-slate-200/60">
-      <div className="pointer-events-none absolute left-[-10%] top-[20%] h-[40vw] w-[40vw] bg-teal-600/5 blur-[80px]" />
-      
-      <div className="relative z-10 fluid-container">
+    <section id="team" aria-labelledby="team-heading" className="relative overflow-hidden bg-white py-14 sm:py-16 lg:py-20 border-t border-slate-200/60">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Compact Header */}
-        <header className="mx-auto mb-4 max-w-2xl space-y-2 text-center">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-white/80 px-3.5 py-1 shadow-2xs">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#0B6E66]" aria-hidden="true" />
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-800">Laboratory Quality Structure</span>
+        <header className="mx-auto mb-6 max-w-2xl space-y-2.5 text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full border-0 bg-blue-50/90 px-3.5 py-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#1D5B9B]" aria-hidden="true" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#1D5B9B]">Laboratory Quality Structure</span>
           </div>
           
-          <h2 id="team-heading" className="text-[clamp(1.35rem,1rem+1.8vw,2rem)] font-black leading-tight tracking-tight text-[#0A1128]">
+          <h2 id="team-heading" className="text-[clamp(1.5rem,1.1rem+1.8vw,2.25rem)] font-black leading-tight tracking-[-0.02em] text-slate-900">
             Who Handles Your Tests
           </h2>
           
-          <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
+          <p className="text-sm sm:text-base leading-[1.6] text-slate-600">
             Doctor sign-off, quality checks, lab machines, and home sample collection each have a clear role.
           </p>
 
@@ -117,10 +115,10 @@ export function Team() {
             <button
               type="button"
               onClick={() => setIsExpanded(!isExpanded)}
-              className="inline-flex items-center gap-2 squircle-btn apple-pressable px-4 py-2 rounded-[14px] text-xs font-bold bg-white border border-slate-200/90 text-[#0A1128] hover:border-slate-300 shadow-2xs hover:shadow-sm cursor-pointer active:scale-[0.96] transition-all"
+              className="inline-flex items-center gap-2 squircle-btn apple-pressable min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold bg-white border border-slate-300 text-slate-900 hover:border-[#1D5B9B] hover:text-[#1D5B9B] shadow-2xs cursor-pointer active:scale-[0.96] transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 tabular-nums"
             >
               <span>{isExpanded ? 'Hide Role Profiles' : `View Quality Roles & Structure (${governance.length + operations.length} Roles)`}</span>
-              {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-slate-500" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-500" />}
+              {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-slate-600" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-600" />}
             </button>
           </div>
         </header>

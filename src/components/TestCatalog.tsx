@@ -10,7 +10,7 @@ import { medicalTests as publishedTests, testsById, type MedicalTest } from '@/d
 import { buildSearchIndex, createSearchEngine, expandSearchTerms } from '@/lib/search-fuse';
 import { consumePendingCatalogSearch, type CatalogSearchDetail } from '@/lib/catalog-events';
 import { usePagination } from '@/lib/use-pagination';
-import { useRequisition } from './requisition/RequisitionContext';
+import { useRequisition } from './requisition/requisition-store';
 import { BatchPaginationBar } from './BatchPaginationBar';
 import { ClinicalPanelSection } from './catalog/ClinicalPanelSection';
 import { clinicalPanels, matchesPanelCategory, matchesPanelSearch } from '@/data/clinicalPanelManifest';
@@ -187,45 +187,40 @@ export function TestCatalog() {
   }, [currentPage, activeCatalogTab, selectedPillId, deferredSearchQuery]);
 
   return (
-    <section id="tests" className="relative fluid-section bg-[#F8FAFC] overflow-hidden">
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-[20%] left-[10%] w-[30vw] h-[30vw] bg-[#155E9A]/4 blur-[80px] mix-blend-multiply" />
-        <div className="absolute bottom-[20%] right-[10%] w-[40vw] h-[40vw] bg-[#155E9A]/4 blur-[100px] mix-blend-multiply" />
-      </div>
-
-      <div className="fluid-container relative z-10">
+    <section id="tests" className="relative py-14 sm:py-16 lg:py-20 bg-slate-50/60 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="text-center max-w-3xl mx-auto mb-6 sm:mb-8 space-y-2.5">
-          <div className="inline-flex items-center gap-2 bg-white/70 backdrop-blur-md border border-white/80 px-4 py-1 rounded-full shadow-2xs h-[30.1px]">
-            <TestTube className="w-4 h-4 text-[#155E9A]" />
-            <span className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">
+          <div className="inline-flex items-center gap-2 bg-blue-50/90 border-0 px-3.5 py-1 rounded-full">
+            <TestTube className="w-4 h-4 text-[#1D5B9B]" />
+            <span className="text-xs font-bold text-[#1D5B9B] uppercase tracking-wider">
               Diagnostic Test Catalog
             </span>
           </div>
-          <h2 className="text-[clamp(1.75rem,1.2rem+2.5vw,2.75rem)] font-black text-[#102A43] tracking-tight leading-tight">
+          <h2 className="text-[clamp(1.75rem,1.2rem+2.5vw,2.75rem)] font-black text-slate-900 tracking-[-0.02em] leading-tight">
             Individual Tests. Transparent Pricing.
           </h2>
-          <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 font-normal leading-[1.6]">
             Standardized multi-test clinical panels and individual diagnostic tests with transparent pricing.
           </p>
         </div>
 
         {/* Apple Segmented Switch: Complete Health Panels vs Individual Tests */}
-        <div className="max-w-lg mx-auto mb-6 p-1.5 bg-slate-200/75 backdrop-blur-md rounded-[20px] flex items-center gap-1 border border-slate-300/50 shadow-inner">
+        <div className="max-w-lg mx-auto mb-6 p-1.5 bg-slate-200/75 rounded-2xl flex items-center gap-1 border-0">
           <button
             type="button"
             aria-label="Complete Health Panels"
             onClick={() => { setActiveCatalogTab('panels'); }}
-            className={`flex-1 py-2.5 px-2.5 sm:px-4 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1.5 min-w-0 ${
+            className={`flex-1 min-h-[44px] py-2 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
               activeCatalogTab === 'panels'
-                ? 'bg-white text-[#102A43] shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-black/[0.04]'
-                : 'text-slate-600 hover:text-slate-900 font-bold'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span className="sm:whitespace-nowrap">
               📦 <span className="hidden min-[400px]:inline">Complete </span>Health Panels
             </span>
-            <span className={`text-[10px] px-1.5 py-0.5 rounded-full font-extrabold transition-colors shrink-0 ${
-              matchingPanelsCount > 0 ? 'bg-blue-100 text-[#155E9A]' : 'bg-slate-100 text-slate-400'
+            <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold transition-colors shrink-0 tabular-nums ${
+              matchingPanelsCount > 0 ? 'bg-blue-100 text-[#1D5B9B]' : 'bg-slate-200 text-slate-600'
             }`}>
               {matchingPanelsCount}
             </span>
@@ -234,17 +229,17 @@ export function TestCatalog() {
             type="button"
             aria-label="Individual Tests"
             onClick={() => { setActiveCatalogTab('tests'); }}
-            className={`flex-1 py-2.5 px-2.5 sm:px-4 rounded-[16px] text-xs sm:text-sm font-black transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1.5 min-w-0 ${
+            className={`flex-1 min-h-[44px] py-2 px-2.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer active:scale-[0.97] flex items-center justify-center gap-1.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
               activeCatalogTab === 'tests'
-                ? 'bg-white text-[#102A43] shadow-[0_2px_8px_rgba(0,0,0,0.1)] border border-black/[0.04]'
-                : 'text-slate-600 hover:text-slate-900 font-bold'
+                ? 'bg-white text-slate-900 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
             }`}
           >
             <span className="sm:whitespace-nowrap">
               🔬 <span className="hidden min-[400px]:inline">Individual </span>Tests
             </span>
-            <span className={`text-[10.5px] px-1.5 py-0.5 rounded-full font-extrabold transition-colors shrink-0 ${
-              filteredTests.length > 0 ? 'bg-blue-100 text-[#155E9A]' : 'bg-slate-100 text-slate-400'
+            <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold transition-colors shrink-0 tabular-nums ${
+              filteredTests.length > 0 ? 'bg-blue-100 text-[#1D5B9B]' : 'bg-slate-200 text-slate-600'
             }`}>
               {filteredTests.length}
             </span>
@@ -253,9 +248,9 @@ export function TestCatalog() {
 
         {/* Unified Search Box & Shared Organ/System Pills */}
         <div className="max-w-4xl mx-auto mb-6 sm:mb-8 space-y-3">
-          <div className="bg-white p-3.5 sm:p-4 rounded-[24px] border border-black/[0.06] shadow-[0_2px_16px_rgba(0,0,0,0.03)] space-y-3">
+          <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.05)] space-y-3">
             <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#155E9A]" />
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1D5B9B]" />
               <Input
                 type="text"
                 placeholder="Search tests, panels, or health conditions (e.g. CBC, Thyroid, Sugar, LFT)…"
@@ -264,10 +259,10 @@ export function TestCatalog() {
                 autoComplete="off"
                 value={searchQuery}
                 onChange={(event) => { setSearchQuery(event.target.value); resetPage(); }}
-                className="pl-10 h-11 rounded-[16px] border border-slate-200 bg-slate-50 text-sm font-medium focus:border-[#155E9A] shadow-2xs text-slate-900"
+                className="pl-10 pr-16 min-h-[44px] h-11 rounded-xl border border-slate-300/90 bg-slate-50/70 text-sm font-medium focus:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 text-slate-900"
               />
               {searchQuery && (
-                <button type="button" onClick={() => { setSearchQuery(''); resetPage(); }} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400 hover:text-slate-700 cursor-pointer apple-pressable active:scale-[0.96]">
+                <button type="button" onClick={() => { setSearchQuery(''); resetPage(); }} className="absolute right-2 top-1/2 -translate-y-1/2 min-h-[44px] px-2 text-xs font-bold text-slate-600 hover:text-slate-900 cursor-pointer apple-pressable active:scale-[0.96]">
                   Clear
                 </button>
               )}
@@ -280,7 +275,7 @@ export function TestCatalog() {
                     type="button"
                     key={pill.id}
                     onClick={() => handlePillClick(pill)}
-                    className={`min-h-11 px-3.5 shrink-0 whitespace-nowrap squircle-btn apple-pressable rounded-[14px] text-xs font-bold transition-all cursor-pointer inline-flex items-center active:scale-[0.96] ${
+                    className={`min-h-11 px-3.5 shrink-0 whitespace-nowrap squircle-btn apple-pressable rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
                       isActive ? 'peacock-pill-active' : 'peacock-pill-inactive'
                     }`}
                   >
@@ -290,17 +285,17 @@ export function TestCatalog() {
               })}
             </div>
 
-            {/* Rural Village Doorstep Phlebotomy Trust Banner */}
-            <div className="flex items-center justify-between gap-2 px-3 py-2 rounded-[14px] bg-teal-50/70 border border-teal-200/60 text-xs text-slate-700">
+            {/* Rural Village Doorstep Phlebotomy Trust Banner (Borderless sub-surface) */}
+            <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50/70 border-0 text-xs text-slate-600 tabular-nums">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-                <span className="font-medium text-[#102A43] truncate text-[11px] sm:text-xs">
-                  Doorstep blood collection active across <strong>185+ towns &amp; villages</strong> across Dadri, Loharu, Mahendragarh &amp; Narnaul
+                <span className="font-medium text-slate-700 truncate text-xs">
+                  Doorstep blood collection active across <strong className="text-slate-900">185+ towns &amp; villages</strong> across Dadri, Loharu, Mahendragarh &amp; Narnaul
                 </span>
               </div>
               <a
                 href="#home-collection"
-                className="font-bold text-[#155E9A] hover:underline whitespace-nowrap text-[11px] shrink-0 inline-flex items-center gap-1"
+                className="font-bold text-[#1D5B9B] hover:underline whitespace-nowrap text-xs shrink-0 inline-flex items-center gap-1 min-h-[44px] px-1"
               >
                 <span>Check Routes</span>
                 <span>➔</span>
@@ -328,19 +323,19 @@ export function TestCatalog() {
           <>
             {/* Cross-Section Companion Banner (Synchronized Live Search) */}
             {filteredTests.length > 0 && matchingPanelsCount > 0 && (deferredSearchQuery.trim().length > 0 || selectedPillId !== 'all') && (
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 mb-3.5 rounded-[16px] bg-gradient-to-r from-blue-50/90 to-slate-50 border border-blue-200/70 text-xs shadow-2xs">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 mb-4 rounded-2xl bg-blue-50/80 border-0 text-xs">
                 <div className="flex items-center gap-2">
-                  <span className="w-6 h-6 rounded-full bg-blue-100 text-[#155E9A] flex items-center justify-center shrink-0 font-bold text-[11px]">
+                  <span className="w-6 h-6 rounded-full bg-blue-100 text-[#1D5B9B] flex items-center justify-center shrink-0 font-bold text-[11px]">
                     📦
                   </span>
-                  <span className="text-slate-700 font-medium">
-                    💡 Comprehensive panel available: <strong className="text-[#102A43]">{matchingPanels[0]?.name}</strong> ({matchingPanels[0]?.parameters.length} parameters at {formatInr(matchingPanels[0]?.transparentPrice)})
+                  <span className="text-slate-700 font-medium tabular-nums">
+                    💡 Comprehensive panel available: <strong className="text-slate-900">{matchingPanels[0]?.name}</strong> ({matchingPanels[0]?.parameters.length} parameters at {formatInr(matchingPanels[0]?.transparentPrice)})
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={() => setActiveCatalogTab('panels')}
-                  className="text-[#155E9A] hover:text-[#0f4470] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap self-end sm:self-auto text-xs active:scale-[0.98] transition-transform"
+                  className="text-[#1D5B9B] hover:text-blue-800 font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap self-end sm:self-auto text-xs min-h-[44px] px-1 active:scale-[0.98] transition-transform"
                 >
                   <span>View Panels ({matchingPanelsCount})</span>
                   <span>➔</span>
@@ -349,8 +344,8 @@ export function TestCatalog() {
             )}
 
             {deferredSearchQuery && (
-              <div role="status" aria-live="polite" className="text-xs text-slate-600 mb-4 px-1 font-medium">
-                Found <strong>{filteredTests.length}</strong> tests matching &quot;{deferredSearchQuery}&quot;
+              <div role="status" aria-live="polite" className="text-xs text-slate-600 mb-4 px-1 font-medium tabular-nums">
+                Found <strong className="text-slate-900">{filteredTests.length}</strong> tests matching &quot;{deferredSearchQuery}&quot;
               </div>
             )}
 
@@ -401,11 +396,11 @@ export function TestCatalog() {
             ) : (
               <>
                 {/* Mobile Sideways Swipe Indicator */}
-                <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2 px-1 md:hidden">
+                <div className="flex items-center justify-between text-xs text-slate-600 font-semibold mb-2 px-1 md:hidden tabular-nums">
                   <span>
                     Showing {filteredTests.length > 0 ? pageStart + 1 : 0}–{Math.min(pageStart + visibleTests.length, filteredTests.length)} of {filteredTests.length} tests
                   </span>
-                  <span className="inline-flex items-center gap-1 text-[#155E9A] font-bold">
+                  <span className="inline-flex items-center gap-1 text-[#1D5B9B] font-bold">
                     <span>Swipe sideways</span>
                     <span>➔</span>
                   </span>

@@ -12,7 +12,7 @@ import {
   Pill,
 } from 'lucide-react';
 import type { ClinicalPanel } from '@/data/clinicalPanelManifest';
-import { useRequisition } from '../requisition/RequisitionContext';
+import { useRequisition } from '../requisition/requisition-store';
 import { formatInr } from '@/lib/utils';
 
 interface ClinicalPanelDetailModalProps {

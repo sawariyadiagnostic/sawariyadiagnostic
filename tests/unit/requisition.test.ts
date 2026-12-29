@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { medicalTests } from '../../src/data/publishedCatalog';
 import { clinicalPanels } from '../../src/data/clinicalPanelManifest';
-import { requisitionReducer, requisitionSelectionReducer } from '../../src/components/requisition/RequisitionContext';
+import { requisitionReducer, requisitionSelectionReducer } from '../../src/components/requisition/requisition-store';
 
 const contextSource = readFileSync(resolve(process.cwd(), 'src/components/requisition/RequisitionContext.tsx'), 'utf8');
 const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');

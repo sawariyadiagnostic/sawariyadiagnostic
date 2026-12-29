@@ -21,7 +21,7 @@ vi.mock('@/data/serviceCoverage', () => ({
 }));
 vi.mock('@/lib/utils', () => ({ formatInr: (n: number) => `₹${n}` }));
 
-import { needsCitrateTube } from '../../src/components/requisition/RequisitionDrawer';
+import { needsCitrateTube } from '../../src/utils/clinicalMetadata';
 import {
   REPORT_FETCH_TIMEOUT_MS,
   REPORT_IDLE_LOCK_MS,
@@ -31,7 +31,7 @@ import {
   formatReportFetchError,
   maskMobileNumber,
   maskPatientName,
-} from '../../src/components/ui/ReportDownloadModal';
+} from '../../src/utils/reportSession';
 
 const reportModalSource = readFileSync(
   resolve(process.cwd(), 'src/components/ui/ReportDownloadModal.tsx'),

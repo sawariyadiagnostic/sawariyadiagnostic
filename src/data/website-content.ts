@@ -59,7 +59,7 @@ export const about = {
     'Home collection 07:00 AM–07:00 PM',
     'Affordable pricing',
     'Home sample collection',
-    'Report assistance',
+    'Report Assistance',
   ]
 };
 
@@ -79,7 +79,7 @@ export const contact = {
     },
     {
       icon: Clock,
-      title: 'Report assistance',
+      title: 'Report Assistance',
       description: 'Call or WhatsApp the lab desk for help with your report',
       color: 'accent-emerald',
     },

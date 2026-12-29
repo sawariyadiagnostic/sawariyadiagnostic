@@ -5,7 +5,7 @@ import { siteConfig, telHref, whatsappHref } from '@/config/site';
 import { homeCollection } from '@/data/website-content';
 import { Button } from './ui/button';
 import { CoverageChecker } from './coverage/CoverageChecker';
-import { useRequisition } from './requisition/RequisitionContext';
+import { useRequisition } from './requisition/requisition-store';
 import { formatInr } from '@/lib/utils';
 import { HomeVisitBookingCard } from './booking/HomeVisitBookingCard';
 
@@ -88,14 +88,14 @@ export function HomeCollection() {
   ];
 
   return (
-    <section id="home-collection" className="relative fluid-section bg-[#102A43] text-white overflow-hidden border-y border-white/10">
+    <section id="home-collection" className="relative py-14 sm:py-16 lg:py-20 bg-[#102A43] text-white overflow-hidden border-y border-white/10">
       <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
         <div className="absolute top-10 left-10 w-[40vw] h-[40vw] bg-[#102A43]/40 rounded-full blur-[100px] mix-blend-screen" />
-        <div className="absolute bottom-10 right-10 w-[50vw] h-[50vw] bg-[#C62828]/30 rounded-full blur-[120px] mix-blend-screen" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-[#155E9A]/10 rounded-full blur-[140px] mix-blend-screen" />
+        <div className="absolute bottom-10 right-10 w-[50vw] h-[50vw] bg-[#B91C1C]/20 rounded-full blur-[120px] mix-blend-screen" />
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-[#1D5B9B]/10 rounded-full blur-[140px] mix-blend-screen" />
       </div>
 
-      <div className="fluid-container relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <m.div
             initial={{ opacity: 0, y: 16 }}
@@ -151,38 +151,38 @@ export function HomeCollection() {
             viewport={{ once: true }}
             className="lg:col-span-5"
           >
-            <div className="glass-card ui-card apple-squircle-card p-5 sm:p-7 shadow-[0_32px_80px_rgba(0,0,0,0.4)] text-slate-900 relative overflow-hidden bg-white rounded-[28px]">
+            <div className="bg-white p-5 sm:p-7 shadow-[0_8px_30px_rgb(15,23,42,0.18)] text-slate-900 relative overflow-hidden rounded-2xl border border-slate-200/80">
               <div className="mb-5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <h3 className="text-lg sm:text-xl font-black text-[#1D1D1F] tracking-tight">Arrange a Home Visit</h3>
+                  <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Arrange a Home Visit</h3>
                   <span
-                    className={`text-[10.5px] font-bold px-2.5 py-0.5 rounded-full border inline-flex items-center gap-1.5 ${
+                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full border-0 inline-flex items-center gap-1.5 tabular-nums ${
                       istHomeOpen
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                        : 'bg-blue-50 text-[#155E9A] border-blue-200'
+                        ? 'bg-emerald-50 text-emerald-800'
+                        : 'bg-blue-50 text-[#1D5B9B]'
                     }`}
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                        istHomeOpen ? 'bg-emerald-500 animate-pulse' : 'bg-[#155E9A]'
+                        istHomeOpen ? 'bg-emerald-500 animate-pulse' : 'bg-[#1D5B9B]'
                       }`}
                     />
                     <span>
                       {istHomeOpen
                         ? 'Home Collection Open (07:00 AM–07:00 PM)'
-                        : 'Lab Open 24*7 • Home Visits 07:00 AM–07:00 PM'}
+                        : 'Lab Open 24×7 • Home Visits 07:00 AM–07:00 PM'}
                     </span>
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 font-normal">
+                <p className="text-xs text-slate-600 font-normal leading-[1.6]">
                   Direct coordination via phone or WhatsApp. Our collection team confirms your preferred morning or evening time slot immediately.
                 </p>
               </div>
 
               {selectedCount > 0 && (
-                <div className="mb-3 rounded-[16px] border border-blue-200/80 bg-blue-50/70 p-3 flex items-center justify-between gap-3 text-xs">
+                <div className="mb-3 rounded-xl border-0 bg-slate-50/70 p-3 flex items-center justify-between gap-3 text-xs">
                   <div className="min-w-0">
-                    <p className="font-bold text-[#102A43] truncate">
+                    <p className="font-bold text-slate-900 truncate tabular-nums">
                       {selectedCount} {selectedCount === 1 ? 'item' : 'items'} selected • {formatInr(selectedSubtotal)}
                     </p>
                     <p className="text-[11px] text-slate-600 truncate">{selectedNamesPreview}</p>
@@ -190,7 +190,7 @@ export function HomeCollection() {
                   <button
                     type="button"
                     onClick={() => setDrawerOpen(true)}
-                    className="min-h-11 px-3 rounded-[12px] bg-white border border-blue-200 text-[#155E9A] font-bold text-xs shrink-0 hover:bg-blue-100/50 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                    className="min-h-11 px-3 rounded-xl bg-white border border-slate-200 text-[#1D5B9B] font-bold text-xs shrink-0 hover:bg-blue-50 transition-colors cursor-pointer inline-flex items-center gap-1.5"
                   >
                     <ClipboardList className="w-3.5 h-3.5" />
                     <span>Review</span>
@@ -202,7 +202,7 @@ export function HomeCollection() {
                 <Button
                   type="button"
                   onClick={() => setShowBookingForm((prev) => !prev)}
-                  className="action-button btn-primary squircle-btn apple-pressable w-full min-h-12 h-auto text-sm font-bold rounded-[16px] active:scale-[0.96] cursor-pointer flex items-center justify-center gap-2"
+                  className="action-button btn-primary squircle-btn apple-pressable w-full min-h-12 h-auto text-sm font-bold rounded-xl active:scale-[0.96] cursor-pointer flex items-center justify-center gap-2"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>{showBookingForm ? 'Hide booking form' : 'Book home visit or lab slot'}</span>
@@ -215,23 +215,23 @@ export function HomeCollection() {
                   </div>
                 )}
                 <div className="grid sm:grid-cols-2 gap-3">
-                  <Button asChild variant="outline" className="action-button btn-outline squircle-btn apple-pressable min-h-12 h-auto rounded-[16px] text-xs font-bold active:scale-[0.96]">
+                  <Button asChild variant="outline" className="action-button btn-outline squircle-btn apple-pressable min-h-12 h-auto rounded-xl text-xs font-bold active:scale-[0.96]">
                     <a href={telHref(siteConfig.contact.phone)}>
-                      <Phone className="w-4 h-4 mr-2 text-[#155E9A]" />
+                      <Phone className="w-4 h-4 mr-2 text-[#1D5B9B]" />
                       Call lab desk
                     </a>
                   </Button>
-                  <Button asChild variant="outline" className="action-button btn-outline squircle-btn apple-pressable min-h-12 h-auto rounded-[16px] text-xs font-bold active:scale-[0.96]">
+                  <Button asChild variant="outline" className="action-button btn-outline squircle-btn apple-pressable min-h-12 h-auto rounded-xl text-xs font-bold border-emerald-700/40 text-emerald-700 hover:bg-emerald-50 active:scale-[0.96]">
                     <a href={whatsappUrl || telHref(siteConfig.contact.phone)} target={whatsappUrl ? '_blank' : undefined} rel={whatsappUrl ? 'noopener noreferrer' : undefined}>
-                      <MessageCircle className="w-4 h-4 mr-2 text-[#128C7E]" />
+                      <MessageCircle className="w-4 h-4 mr-2 text-emerald-700" />
                       Ask on WhatsApp
                     </a>
                   </Button>
                 </div>
               </div>
 
-              <p className="text-[11px] text-center text-slate-500 pt-3 font-medium flex items-center justify-center gap-1.5">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 inline shrink-0" />
+              <p className="text-[11px] text-center text-slate-600 pt-3 font-medium flex items-center justify-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 inline shrink-0" />
                 <span>Sealed Cold-Chain Transit • Morning fasting guidance provided with slot confirmation</span>
               </p>
             </div>

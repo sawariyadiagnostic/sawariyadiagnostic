@@ -48,7 +48,7 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
                 className="ui-control-button squircle-btn apple-pressable flex items-center justify-between px-3.5 py-3 min-h-11 text-slate-800 hover:text-[#155E9A] hover:bg-slate-100/70 active:bg-slate-200/70 rounded-[14px] font-semibold text-sm transition-all duration-150 active:scale-[0.97] border border-transparent hover:border-slate-200/60 cursor-pointer group"
               >
                 <span className="group-hover:translate-x-0.5 transition-transform">{link.label}</span>
-                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#155E9A] transition-colors" />
+                <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-blue-700 transition-colors" />
               </button>
             ))}
           </div>
@@ -101,8 +101,8 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
                 }
               }}
             >
-              <FileDown className="w-4 h-4 text-[#155E9A]" />
-              <span>Report assistance</span>
+              <FileDown className="w-4 h-4 text-blue-700" />
+              <span>Report Assistance</span>
             </button>
           </div>
         </div>
@@ -110,10 +110,10 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
         <div className="glass-card p-4 m-3 bg-white/60 rounded-[20px] border border-white/80 shadow-[0_4px_16px_rgba(0,0,0,0.04)] space-y-2.5">
           <div className="flex items-center justify-between text-xs text-[#155E9A] font-bold">
             <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-[#C62828] animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               Diagnostic Laboratory
             </span>
-            <span className="text-[10px] text-slate-400 font-medium">Charkhi Dadri</span>
+            <span className="text-[10px] text-slate-600 font-medium">Charkhi Dadri</span>
           </div>
 
           <a

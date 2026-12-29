@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { type MedicalTest } from '@/data/publishedCatalog';
 import { getPanelsForTest } from '@/data/clinicalPanelManifest';
-import { useRequisition } from '../requisition/RequisitionContext';
+import { useRequisition } from '../requisition/requisition-store';
 import { formatInr } from '@/lib/utils';
 import { buildTestShareUrl } from '@/config/site';
 import { copyText } from '@/lib/clipboard';
@@ -120,11 +120,11 @@ export function TestDetailModal({ item, isOpen, onClose }: TestDetailModalProps)
           {/* Body Content */}
           <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-6 space-y-4 sm:space-y-5 bg-slate-50">
             {/* Description */}
-            <div className="bg-white p-4 rounded-[20px] border border-slate-200 shadow-2xs space-y-1.5">
-              <span className="text-[10.5px] font-bold text-slate-400 uppercase tracking-wider block">
-                Clinical Overview & Purpose
+            <div className="bg-white p-4 rounded-2xl border-0 shadow-2xs space-y-1.5">
+              <span className="text-xs font-bold text-slate-600 uppercase tracking-wider block">
+                Clinical Overview &amp; Purpose
               </span>
-              <p className="text-xs sm:text-sm text-slate-700 leading-relaxed font-normal">
+              <p className="text-xs sm:text-sm text-slate-700 leading-[1.6] font-normal">
                 {item.description}
               </p>
             </div>

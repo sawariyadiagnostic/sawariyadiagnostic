@@ -4,7 +4,7 @@
 import { useEffect, useState } from 'react';
 import { FileText, Home, PhoneCall, MessageCircle, Sparkles } from 'lucide-react';
 import { useKeyboardOpen } from '@/hooks/useKeyboardOpen';
-import { useRequisition } from '../requisition/RequisitionContext';
+import { useRequisition } from '../requisition/requisition-store';
 import { ReportDownloadModal } from '../ui/ReportDownloadModal';
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
 import { formatInr } from '@/lib/utils';
@@ -116,7 +116,7 @@ export function MobileBottomDock({
               data-squircle="18"
               tabIndex={isPastHero ? 0 : -1}
               onClick={onOpenReportModal}
-              aria-label="Report assistance"
+              aria-label="Report Assistance"
               className="squircle-dock-btn apple-pressable flex items-center justify-center gap-1 rounded-[18px] bg-white/[0.08] min-h-11 px-2.5 py-2.5 text-xs font-extrabold text-white hover:bg-white/[0.14] cursor-pointer shrink-0"
             >
               <FileText className="h-4 w-4 text-blue-300 shrink-0" />
@@ -130,7 +130,7 @@ export function MobileBottomDock({
                   data-squircle="18"
                   tabIndex={isPastHero ? 0 : -1}
                   className="squircle-dock-btn apple-pressable flex items-center justify-center gap-1 rounded-[18px] bg-white/[0.08] min-h-11 px-2.5 py-2.5 text-xs font-extrabold text-white hover:bg-white/[0.14] cursor-pointer shrink-0"
-                  aria-label="Report assistance"
+                  aria-label="Report Assistance"
                 >
                   <FileText className="h-4 w-4 text-blue-300 shrink-0" />
                   <span>Reports</span>
@@ -146,11 +146,7 @@ export function MobileBottomDock({
             tabIndex={isPastHero ? 0 : -1}
             onClick={handlePrimaryVisitOrCart}
             aria-label={selectedCount > 0 ? `Review test request, ${selectedCount} selected` : 'Book Visit'}
-            className="squircle-dock-btn apple-pressable flex flex-1 items-center justify-center gap-1 rounded-[18px] min-h-11 px-2 min-[360px]:px-2.5 py-2.5 text-[11px] min-[360px]:text-xs font-black text-white shadow-md cursor-pointer min-w-0 bg-[var(--brand-red-600)] hover:bg-[var(--brand-red-700)] transition-colors"
-            style={{
-              border: '1px solid var(--brand-red-600)',
-              boxShadow: '0 4px 16px -2px rgba(198, 40, 40, 0.35)',
-            }}
+            className="squircle-dock-btn apple-pressable flex flex-1 items-center justify-center gap-1 rounded-[18px] min-h-11 px-2 min-[360px]:px-2.5 py-2.5 text-[11px] min-[360px]:text-xs font-black text-white shadow-sm cursor-pointer min-w-0 bg-[#B91C1C] hover:bg-[#991B1B] border-0 transition-colors"
           >
             {selectedCount > 0 ? (
               <>
@@ -185,11 +181,7 @@ export function MobileBottomDock({
             tabIndex={isPastHero ? 0 : -1}
             onClick={handleWhatsApp}
             aria-label="Chat on WhatsApp"
-            className="squircle-dock-btn apple-pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] text-white shadow-md cursor-pointer"
-            style={{
-              background: 'linear-gradient(145deg, #059669 0%, #04724D 100%)',
-              boxShadow: 'inset 0 1px 0 0 rgba(255, 255, 255, 0.35)',
-            }}
+            className="squircle-dock-btn apple-pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer transition-colors"
           >
             <MessageCircle className="h-5 w-5 fill-white/15" />
           </button>

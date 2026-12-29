@@ -20,7 +20,7 @@ describe('service coverage canonical data & matching', () => {
   it('defines the central hub, outstation ₹1,000+ policy, and honest branch notice', () => {
     expect(CENTRAL_LAB_HUB.locality).toBe('Charkhi Dadri');
     expect(CENTRAL_LAB_HUB.postalCode).toBe('127306');
-    expect(CENTRAL_LAB_HUB.labHours).toContain('24*7');
+    expect(CENTRAL_LAB_HUB.labHours).toContain('24×7');
     expect(CENTRAL_LAB_HUB.homeCollectionHours).toBe('07:00 AM–07:00 PM');
 
     expect(OUTSTATION_COLLECTION_POLICY.minimumOrderInr).toBe(1000);

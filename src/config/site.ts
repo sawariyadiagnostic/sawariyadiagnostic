@@ -18,14 +18,14 @@ export const siteConfig = {
     whatsapp: import.meta.env.VITE_LAB_WHATSAPP || '919991941207',
     email: import.meta.env.VITE_LAB_EMAIL || 'info@sawariyadiagnostics.com',
   },
-  brand: { red: '#C62828', blue: '#155E9A', brown: '#7A4B2A', navy: '#102A43', cream: '#F8FAFC' },
+  brand: { red: '#B91C1C', blue: '#1D5B9B', brown: '#7A4B2A', navy: '#102A43', cream: '#F8FAFC' },
   integrations: {
     bookingUrl: import.meta.env.VITE_BOOKING_URL || '',
     bookingSectionUrl: 'https://sawariyadiagnostics.com/#home-collection',
   },
   claims: {
     accreditation: import.meta.env.VITE_ACCREDITATION_CLAIM || 'Accreditation details available on request',
-    operatingHours: import.meta.env.VITE_OPERATING_HOURS || 'Home collection: 07:00 AM–07:00 PM • Lab open 24*7',
+    operatingHours: import.meta.env.VITE_OPERATING_HOURS || 'Home collection: 07:00 AM–07:00 PM • Lab open 24×7',
     reportTurnaround: import.meta.env.VITE_REPORT_TAT || 'Reports verified within 12 hours',
     serviceArea: import.meta.env.VITE_SERVICE_AREA || 'Charkhi Dadri and nearby areas',
   },

@@ -13,7 +13,7 @@ const PATIENT_FAQS: FaqItem[] = [
     id: 'hours-coverage',
     question: 'What are the lab timings and home sample collection areas in Charkhi Dadri?',
     answer:
-      'Our central laboratory at 1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri is open 24*7. Home sample collection runs daily from 07:00 AM–07:00 PM across Charkhi Dadri city and 185+ towns & villages across Dadri, Loharu, Mahendragarh & Narnaul.',
+      'Our central laboratory at 1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri is open 24×7. Home sample collection runs daily from 07:00 AM–07:00 PM across Charkhi Dadri city and 185+ towns & villages across Dadri, Loharu, Mahendragarh & Narnaul.',
   },
   {
     id: 'report-delivery',
@@ -54,22 +54,22 @@ export function PatientFaqSection() {
   );
 
   return (
-    <section id="faq" aria-labelledby="faq-heading" className="relative bg-white py-10 sm:py-14 border-t border-slate-200/70">
-      <div className="fluid-container max-w-4xl mx-auto">
-        <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10 space-y-2">
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/80 bg-slate-50 px-3.5 py-1 shadow-2xs">
-            <HelpCircle className="h-3.5 w-3.5 text-[#155E9A]" aria-hidden="true" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-800">Patient Questions</span>
+    <section id="faq" aria-labelledby="faq-heading" className="relative bg-slate-50/60 py-14 sm:py-16 lg:py-20 border-t border-slate-200/70">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto mb-7 sm:mb-10 space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border-0 bg-blue-50/90 px-3.5 py-1">
+            <HelpCircle className="h-3.5 w-3.5 text-[#1D5B9B]" aria-hidden="true" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#1D5B9B]">Patient Questions</span>
           </div>
-          <h2 id="faq-heading" className="text-[clamp(1.5rem,1.1rem+2vw,2.25rem)] font-black text-[#0A1128] tracking-tight leading-tight">
+          <h2 id="faq-heading" className="text-[clamp(1.5rem,1.1rem+2vw,2.25rem)] font-black text-slate-900 tracking-[-0.02em] leading-tight">
             Before You Request a Test
           </h2>
-          <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 leading-[1.6]">
             Clear answers on home collection timings, fasting preparation, and report verification at {siteConfig.name}.
           </p>
         </div>
 
-        <div className="space-y-2.5">
+        <div className="space-y-3">
           {PATIENT_FAQS.map((item) => {
             const isOpen = openId === item.id;
             const panelId = `faq-panel-${item.id}`;
@@ -77,7 +77,7 @@ export function PatientFaqSection() {
             return (
               <div
                 key={item.id}
-                className="apple-squircle-card rounded-[18px] border border-slate-200/90 bg-slate-50/70 overflow-hidden transition-colors hover:border-[#155E9A]/40"
+                className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_4px_20px_rgb(15,23,42,0.04)] overflow-hidden transition-colors hover:border-[#1D5B9B]/40"
               >
                 <h3>
                   <button
@@ -86,11 +86,11 @@ export function PatientFaqSection() {
                     aria-expanded={isOpen}
                     aria-controls={panelId}
                     onClick={() => setOpenId(isOpen ? '' : item.id)}
-                    className="w-full min-h-12 px-4 sm:px-5 py-3.5 text-left flex items-center justify-between gap-3 cursor-pointer text-[#0A1128] font-bold text-xs sm:text-sm leading-snug"
+                    className="w-full min-h-12 px-4 sm:px-5 py-3.5 text-left flex items-center justify-between gap-3 cursor-pointer text-slate-900 font-bold text-sm leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                   >
                     <span>{item.question}</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#155E9A] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                      className={`w-4 h-4 text-[#1D5B9B] shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                       aria-hidden="true"
                     />
                   </button>
@@ -100,7 +100,7 @@ export function PatientFaqSection() {
                     id={panelId}
                     role="region"
                     aria-labelledby={buttonId}
-                    className="px-4 sm:px-5 pb-4 pt-1 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-200/60 bg-white"
+                    className="px-4 sm:px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-600 leading-[1.6] border-t border-slate-100 bg-slate-50/40"
                   >
                     {item.answer}
                   </div>

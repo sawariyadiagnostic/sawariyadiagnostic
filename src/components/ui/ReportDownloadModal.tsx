@@ -17,12 +17,21 @@ import { siteConfig, telHref, whatsappHref } from '@/config/site';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { TurnstileWidget } from './TurnstileWidget';
+import {
+  REPORT_FETCH_TIMEOUT_MS,
+  REPORT_IDLE_LOCK_MS,
+  REPORT_SESSION_CHANNEL,
+  createTimeoutSignal,
+  formatReportFetchError,
+  isTimeoutError,
+  maskMobileNumber,
+  maskPatientName,
+  formatRemainingTime,
+  normalizeMobileInput,
+} from '@/utils/reportSession';
 
 const REPORT_PROXY_BASE = (import.meta.env.VITE_REPORT_PROXY_URL || '').replace(/\/$/, '');
 const TURNSTILE_SITE_KEY = (import.meta.env.VITE_TURNSTILE_SITE_KEY || '').trim();
-export const REPORT_FETCH_TIMEOUT_MS = 12_000;
-export const REPORT_IDLE_LOCK_MS = 15 * 60_000;
-export const REPORT_SESSION_CHANNEL = 'sawariya-report-session';
 
 interface PatientReportItem {
   id: string;
@@ -31,67 +40,6 @@ interface PatientReportItem {
   reportDate: string;
   tests: string[];
   fileToken: string;
-}
-
-export function createTimeoutSignal(timeoutMs = REPORT_FETCH_TIMEOUT_MS): {
-  signal: AbortSignal;
-  cleanup: () => void;
-} {
-  if (typeof AbortSignal !== 'undefined' && typeof AbortSignal.timeout === 'function') {
-    return { signal: AbortSignal.timeout(timeoutMs), cleanup: () => undefined };
-  }
-  const controller = new AbortController();
-  const timer = globalThis.setTimeout(() => {
-    const timeoutError = new Error('Request timed out');
-    timeoutError.name = 'TimeoutError';
-    controller.abort(timeoutError);
-  }, timeoutMs);
-  return {
-    signal: controller.signal,
-    cleanup: () => globalThis.clearTimeout(timer),
-  };
-}
-
-function isTimeoutError(err: unknown): boolean {
-  if (!err || typeof err !== 'object') return false;
-  const name = (err as { name?: unknown }).name;
-  return name === 'TimeoutError' || name === 'AbortError';
-}
-
-export function formatReportFetchError(err: unknown, fallback: string): string {
-  if (isTimeoutError(err)) {
-    return 'Request timed out. Please check your connection and try again, or contact the lab desk.';
-  }
-  return err instanceof Error ? err.message : fallback;
-}
-
-export function maskMobileNumber(raw: string): string {
-  const digits = normalizeMobileInput(raw);
-  if (digits.length < 4) return '+91 ••••••••••';
-  return `+91 ••••••${digits.slice(-4)}`;
-}
-
-export function maskPatientName(name: string): string {
-  const trimmed = name.trim();
-  if (!trimmed) return 'Patient';
-  return trimmed
-    .split(/\s+/)
-    .map((part) => (part.length <= 1 ? '•' : `${part[0]}${'•'.repeat(Math.min(3, part.length - 1))}`))
-    .join(' ');
-}
-
-export function formatRemainingTime(totalSec: number): string {
-  const safe = Math.max(0, Math.floor(totalSec));
-  const mins = Math.floor(safe / 60);
-  const secs = safe % 60;
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-function normalizeMobileInput(raw: string): string {
-  const digits = raw.replace(/\D/g, '');
-  if (digits.length === 12 && digits.startsWith('91')) return digits.slice(2);
-  if (digits.length === 11 && digits.startsWith('0')) return digits.slice(1);
-  return digits.slice(-10);
 }
 
 function formatReportDate(iso: string): { display: string; fileDate: string } {
@@ -450,7 +398,7 @@ export function ReportDownloadModal({
       <DialogContent className="sm:max-w-[440px] max-h-[90dvh] overflow-y-auto p-0 bg-white/95 backdrop-blur-2xl ui-panel">
         <div className="bg-[#102A43] p-5 sm:p-6 text-white text-center">
           <FileDown className="w-8 h-8 mx-auto mb-2.5 text-blue-200" />
-          <DialogTitle className="text-xl font-bold tracking-tight text-white">Report assistance</DialogTitle>
+          <DialogTitle className="text-xl font-bold tracking-tight text-white">Report Assistance</DialogTitle>
           <DialogDescription className="text-blue-100/90 text-xs leading-relaxed max-w-xs mx-auto mt-1">
             {REPORT_PROXY_BASE
               ? 'Enter the mobile number registered at the lab to view reports via one-time password. Reports are never stored on this website.'
@@ -474,12 +422,12 @@ export function ReportDownloadModal({
                       <input
                         id="report-mobile-input"
                         type="tel"
-                        inputMode="numeric"
+                        inputMode="tel"
                         autoComplete="tel"
                         value={mobile}
                         onChange={(e) => setMobile(e.target.value)}
                         placeholder="e.g. 9991941207"
-                        className="w-full min-h-11 px-3 py-2 text-sm text-[#102A43] bg-transparent focus-visible:outline-none"
+                        className="w-full min-h-[44px] px-3 py-2 text-sm text-slate-900 bg-transparent tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
                         required
                       />
                     </div>
@@ -520,7 +468,7 @@ export function ReportDownloadModal({
                       value={otp}
                       onChange={(e) => setOtp(e.target.value)}
                       placeholder="4-digit SMS code"
-                      className="w-full min-h-11 px-3 py-2 rounded-[14px] border border-slate-300 text-sm text-[#102A43] tracking-widest font-semibold focus-visible:border-[#155E9A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-[14px] border border-slate-300 text-sm text-slate-900 tracking-widest font-semibold tabular-nums focus-visible:border-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600/20"
                       required
                     />
                     <p id="report-otp-hint" className="text-[11px] text-slate-500">
@@ -563,7 +511,7 @@ export function ReportDownloadModal({
                       type="button"
                       disabled={busy || resendSec > 0 || Boolean(TURNSTILE_SITE_KEY && !turnstileToken)}
                       onClick={() => requestOtp(mobile)}
-                      className="min-h-11 px-2 rounded-[10px] font-bold text-[#155E9A] disabled:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/40 cursor-pointer disabled:cursor-not-allowed"
+                      className="min-h-11 px-2 rounded-[10px] font-bold text-[#1D5B9B] disabled:text-slate-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D5B9B]/40 cursor-pointer disabled:cursor-not-allowed"
                     >
                       {resendSec > 0 ? `Resend in ${resendSec}s` : 'Resend OTP'}
                     </button>

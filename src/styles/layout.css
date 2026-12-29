@@ -29,12 +29,12 @@
     --fluid-font-caption: clamp(0.725rem, 0.68rem + 0.22vw, 0.875rem);/* 11.6px -> 14px */
 
     /* Fluid Spatial Rhythm & Container Padding Scale */
-    --fluid-section-py: clamp(2.5rem, 1.5rem + 5vw, 6.5rem);          
-    --fluid-container-px: clamp(0.75rem, 0.4rem + 3vw, 3.25rem);       
-    --fluid-gap-xs: clamp(0.375rem, 0.25rem + 0.5vw, 0.625rem);       
-    --fluid-gap-sm: clamp(0.5rem, 0.35rem + 0.75vw, 1rem);            
-    --fluid-gap-md: clamp(0.875rem, 0.65rem + 1.1vw, 1.75rem);        
-    --fluid-gap-lg: clamp(1.25rem, 0.95rem + 1.5vw, 2.5rem);          
+    --fluid-section-py: clamp(3.5rem, 2.5rem + 2.5vw, 5rem);
+    --fluid-container-px: clamp(1rem, 0.75rem + 1.5vw, 2rem);
+    --fluid-gap-xs: clamp(0.375rem, 0.25rem + 0.5vw, 0.625rem);
+    --fluid-gap-sm: clamp(0.5rem, 0.35rem + 0.75vw, 1rem);
+    --fluid-gap-md: clamp(0.875rem, 0.65rem + 1.1vw, 1.75rem);
+    --fluid-gap-lg: clamp(1.25rem, 0.95rem + 1.5vw, 2.5rem);
     --fluid-card-p: clamp(0.875rem, 0.75rem + 1.25vw, 1.85rem);
     --fluid-radius: clamp(0.875rem, 0.65rem + 1vw, 1.5rem);           /* 14px -> 24px */
   }
@@ -47,13 +47,13 @@
   }
   .fluid-h1 {
     font-size: var(--fluid-font-h1);
-    line-height: 1.15;
-    letter-spacing: -0.03em;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
   }
   .fluid-h2 {
     font-size: var(--fluid-font-h2);
     line-height: 1.2;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
   }
   .fluid-h3 {
     font-size: var(--fluid-font-h3);
@@ -71,7 +71,7 @@
   }
   .fluid-body {
     font-size: var(--fluid-font-body);
-    line-height: 1.55;
+    line-height: 1.6;
   }
   .fluid-caption {
     font-size: var(--fluid-font-caption);

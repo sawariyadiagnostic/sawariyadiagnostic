@@ -84,7 +84,8 @@ export const SymptomFilterBar: React.FC<Props> = ({ activeFilter: propActiveFilt
 
 export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> = ({ showFilters = false, activeFilter, onSelectFilter }) => {
   return (
-    <section id="about" aria-label="In-House Diagnostic Processing Advantage" className="relative mx-auto max-w-6xl px-4 py-4 sm:py-6">
+    <section id="about" aria-label="In-House Diagnostic Processing Advantage" className="relative bg-white py-14 sm:py-16 lg:py-20 border-b border-slate-100">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div id="trust" className="sr-only" />
       <h2 className="sr-only">In-House Diagnostic Processing Advantage</h2>
 
@@ -94,64 +95,64 @@ export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> =
         initial="hidden"
         whileInView="visible"
         viewport={viewportOnceConfig}
-        className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         {/* PILLAR 1 (THE STAR): Processed In-House Central Advantage */}
-        <div className="peacock-test-card card-star-highlight apple-squircle-card flex items-start gap-3.5 rounded-[20px] p-4 sm:p-5 bg-white border border-[#155E9A]/30">
-          <div className="apple-squircle-inner rounded-[12px] bg-gradient-to-br from-[#0A1128] via-[#102A43] to-[#155E9A] p-2.5 text-white border border-blue-400/30 shadow-xs flex-shrink-0">
-            <Activity className="h-5 w-5 text-cyan-200" />
+        <div className="apple-squircle-card flex items-start gap-3.5 rounded-2xl p-5 bg-white border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.05)] hover:border-slate-300 transition-colors">
+          <div className="rounded-xl bg-[#1D5B9B] p-2.5 text-white border-0 flex-shrink-0">
+            <Activity className="h-5 w-5 text-white" />
           </div>
           <div>
-            <div className="mb-1 inline-flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider text-[#155E9A] bg-blue-50 border border-blue-200/70 rounded-full px-2 py-0.5">
+            <div className="mb-1.5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1D5B9B] bg-blue-50 border-0 rounded-full px-2.5 py-0.5">
               <span>Tested In-House</span>
             </div>
-            <h3 className="font-bold text-[#0A1128] text-sm">Processed In-House</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+            <h3 className="font-bold text-slate-900 text-sm">Processed In-House</h3>
+            <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
               No out-of-town shipping delay. Samples are tested directly at our Loharu Road lab.
             </p>
           </div>
         </div>
 
         {/* PILLAR 2: CLIA & 5-Part Hematology (Calm Clinical Slate) */}
-        <div className="peacock-test-card apple-squircle-card flex items-start gap-3.5 rounded-[20px] p-4 sm:p-5 shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_-2px_rgba(10,17,40,0.05)] bg-white border border-slate-200/80">
-          <div className="apple-squircle-inner rounded-[12px] bg-slate-100 p-2.5 text-[#102A43] border border-slate-200 flex-shrink-0">
-            <ShieldCheck className="h-5 w-5 text-[#155E9A]" />
+        <div className="apple-squircle-card flex items-start gap-3.5 rounded-2xl p-5 shadow-[0_8px_30px_rgb(15,23,42,0.05)] bg-white border border-slate-200/80 hover:border-slate-300 transition-colors">
+          <div className="rounded-xl bg-blue-50 p-2.5 text-[#1D5B9B] border-0 flex-shrink-0">
+            <ShieldCheck className="h-5 w-5 text-[#1D5B9B]" />
           </div>
           <div>
-            <h3 className="font-bold text-[#0A1128] text-sm">CLIA &amp; 5-Part Hematology</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+            <h3 className="font-bold text-slate-900 text-sm">CLIA &amp; 5-Part Hematology</h3>
+            <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
               Chemiluminescence hormone immunoassays, biochemistry &amp; hematology with daily calibrations.
             </p>
           </div>
         </div>
 
         {/* PILLAR 3: Same-Day Digital Reports (Calm Clinical Slate) */}
-        <div className="peacock-test-card apple-squircle-card flex items-start gap-3.5 rounded-[20px] p-4 sm:p-5 shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_-2px_rgba(10,17,40,0.05)] bg-white border border-slate-200/80">
-          <div className="apple-squircle-inner rounded-[12px] bg-slate-100 p-2.5 text-[#102A43] border border-slate-200 flex-shrink-0">
-            <Clock className="h-5 w-5 text-[#155E9A]" />
+        <div className="apple-squircle-card flex items-start gap-3.5 rounded-2xl p-5 shadow-[0_8px_30px_rgb(15,23,42,0.05)] bg-white border border-slate-200/80 hover:border-slate-300 transition-colors">
+          <div className="rounded-xl bg-blue-50 p-2.5 text-[#1D5B9B] border-0 flex-shrink-0">
+            <Clock className="h-5 w-5 text-[#1D5B9B]" />
           </div>
           <div>
-            <h3 className="font-bold text-[#0A1128] text-sm">Same-Day Digital Reports</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
-              Routine blood counts ready in 2–4 hours; PDF reports delivered directly to your WhatsApp.
+            <h3 className="font-bold text-slate-900 text-sm">Same-Day Digital Reports</h3>
+            <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
+              Routine blood counts ready in <span className="whitespace-nowrap tabular-nums">2–4 hours</span>; PDF reports delivered directly to your WhatsApp.
             </p>
           </div>
         </div>
 
         {/* PILLAR 4: Doorstep Blood Collection (Calm Clinical Slate) */}
-        <div className="peacock-test-card apple-squircle-card flex items-start gap-3.5 rounded-[20px] p-4 sm:p-5 shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_-2px_rgba(10,17,40,0.05)] bg-white border border-slate-200/80">
-          <div className="apple-squircle-inner rounded-[12px] bg-slate-100 p-2.5 text-[#102A43] border border-slate-200 flex-shrink-0">
-            <Home className="h-5 w-5 text-[#155E9A]" />
+        <div className="apple-squircle-card flex items-start gap-3.5 rounded-2xl p-5 shadow-[0_8px_30px_rgb(15,23,42,0.05)] bg-white border border-slate-200/80 hover:border-slate-300 transition-colors">
+          <div className="rounded-xl bg-blue-50 p-2.5 text-[#1D5B9B] border-0 flex-shrink-0">
+            <Home className="h-5 w-5 text-[#1D5B9B]" />
           </div>
           <div>
-            <h3 className="font-bold text-[#0A1128] text-sm">Doorstep Blood Collection</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+            <h3 className="font-bold text-slate-900 text-sm">Doorstep Blood Collection</h3>
+            <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
               Single-prick vacutainer collection at your home across Charkhi Dadri, NCR &amp; corridors with cold-chain box.
             </p>
             <button
               type="button"
               onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
-              className="mt-1.5 min-h-11 px-1 py-1 text-left text-xs font-bold text-[#155E9A] hover:underline cursor-pointer inline-flex items-center"
+              className="mt-1.5 min-h-[44px] px-1 py-1 text-left text-xs font-bold text-[#1D5B9B] hover:underline cursor-pointer inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
               <span>Check villages &amp; cities →</span>
             </button>
@@ -164,6 +165,7 @@ export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> =
           <SymptomFilterBar activeFilter={activeFilter} onSelectFilter={onSelectFilter} />
         </div>
       )}
+      </div>
     </section>
   );
 };

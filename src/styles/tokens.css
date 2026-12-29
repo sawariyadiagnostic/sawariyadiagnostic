@@ -51,15 +51,15 @@
   --fluid-card-p: clamp(0.875rem, 0.75rem + 1.25vw, 1.85rem);
   --fluid-radius: clamp(0.875rem, 0.65rem + 1vw, 1.5rem);
   --font-action: clamp(0.75rem, 0.72rem + 0.2vw, 0.875rem);
-  --text-primary: #102A43;
-  --text-muted: #455468;
+  --text-primary: #0F172A;
+  --text-muted: #475569;
   --text-on-action: #FFFFFF;
   --text-on-dark: #E8F1F8;
   --accent-on-dark: #FFD98A;
-  --action-primary: #A61E1E;
-  --action-primary-hover: #7F1717;
-  --action-secondary: #155E9A;
-  --action-secondary-hover: #0F4775;
+  --action-primary: #B91C1C;
+  --action-primary-hover: #991B1B;
+  --action-secondary: #1D5B9B;
+  --action-secondary-hover: #1E40AF;
   --surface-soft: #F8FAFC;
   --radius-control: 1rem;
   --radius-card: 1.25rem;
@@ -74,21 +74,21 @@
   --target-size-min: 44px;
 
   /* Approved Sawariya roles. */
-  --sawariya-red: #C62828;
-  --sawariya-blue: #155E9A;
+  --sawariya-red: #B91C1C;
+  --sawariya-blue: #1D5B9B;
   --sawariya-brown: #7A4B2A;
   --sawariya-cream: #F8FAFC;
-  --brand-red-600: #C62828;
-  --brand-red-700: #A61E1E;
-  --brand-red-deep: #A61E1E;
-  --brand-red-dark: #7F1717;
-  --brand-blue-600: #155E9A;
-  --brand-blue-700: #0F4775;
-  --brand-blue: #155E9A;
-  --brand-blue-deep: #0F4775;
+  --brand-red-600: #B91C1C;
+  --brand-red-700: #991B1B;
+  --brand-red-deep: #991B1B;
+  --brand-red-dark: #7F1D1D;
+  --brand-blue-600: #1D5B9B;
+  --brand-blue-700: #1E40AF;
+  --brand-blue: #1D5B9B;
+  --brand-blue-deep: #1E40AF;
   --brand-brown-700: #7A4B2A;
   --brand-brown: #7A4B2A;
-  --brand-navy-900: #102A43;
+  --brand-navy-900: #0F172A;
   --brand-navy: #102A43;
   --brand-graphite: #1D1D1F;
   --brand-off-white: #F8FAFC;
@@ -96,10 +96,10 @@
   --surface-paper: #F8FAFC;
   --surface-white: #FFFFFF;
   --surface-elevated: #FFFFFF;
-  --text-ink: #102A43;
-  --text-secondary: #455468;
+  --text-ink: #0F172A;
+  --text-secondary: #475569;
   --border-warm: #D7C7B8;
-  --brand-spectrum: linear-gradient(135deg, #A61E1E 0%, #7A4B2A 46%, #155E9A 100%);
+  --brand-spectrum: linear-gradient(135deg, #B91C1C 0%, #7A4B2A 46%, #1D5B9B 100%);
 
   /* ==========================================================================
      SAWARIYA DIAGNOSTIC LAB — "PEACOCK OCELLUS (MOR-PANKH)" DESIGN SYSTEM
@@ -155,7 +155,7 @@
   --peacock-gold-ink: #7C4406;         /* 7.45:1 on #FEF9C3 (AAA) - For light pills */
   --peacock-emerald: #04724D;          /* 5.97:1 vs White (AA) - Replaces #059669 */
   --peacock-emerald-deep: #035439;     /* 8.89:1 vs White (AAA) */
-  --clinical-crimson: #C81E1E;         /* 5.85:1 vs White (AA) - Replaces #E63946 */
+  --clinical-crimson: #B91C1C;         /* 6.47:1 vs White (AA+) */
 
   /* ------------------------------------------------------------------------
      5. HIGH-CONTRAST CLINICAL BADGE TOKENS (Dark Jewel Ink on 10% Pastel)
@@ -211,8 +211,8 @@
   /* =========================================================================
      ISOLATED PRIMARY ACTION & CLINICAL NEUTRAL BADGE TOKENS
      ========================================================================= */
-  --action-isolation-border: rgba(254, 215, 170, 0.55);
-  --action-isolation-glow: 0 4px 16px -2px rgba(198, 40, 40, 0.45);
+  --action-isolation-border: rgba(185, 28, 28, 0.35);
+  --action-isolation-glow: 0 4px 14px -2px rgba(185, 28, 28, 0.25);
   --badge-neutral-bg: #F1F5F9;
   --badge-neutral-border: #CBD5E1;
   --badge-neutral-text: #2C465E;       /* 9.65:1 on White, >7:1 on #F1F5F9 (AAA) */

@@ -64,30 +64,29 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--brand-red-600);
+    background: var(--action-primary);
     color: #FFFFFF !important;
     font-weight: 700;
     font-size: 0.875rem;
-    letter-spacing: 0.015em;
+    letter-spacing: 0.01em;
     border-radius: var(--radius-control, 16px);
-    border: 1px solid var(--brand-red-600);
-    box-shadow: 0 4px 18px rgb(198 40 40 / 24%);
+    border: 1px solid var(--action-primary);
+    box-shadow: 0 4px 14px rgb(185 28 28 / 22%);
     transition: background-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
     cursor: pointer;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
     touch-action: manipulation;
   }
 
   .btn-primary:hover {
-    background: var(--brand-red-700);
-    border-color: var(--brand-red-700);
-    transform: translateY(-1.5px);
-    box-shadow: 0 8px 24px rgb(166 30 30 / 30%);
+    background: var(--action-primary-hover);
+    border-color: var(--action-primary-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgb(153 27 27 / 28%);
   }
 
   .btn-primary:active {
     transform: scale(0.96) translateY(0);
-    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(194, 65, 12, 0.35);
+    box-shadow: 0 2px 8px rgba(153, 27, 27, 0.25);
   }
 
   .btn-peacock {
@@ -277,8 +276,8 @@
 
   .card-star-highlight {
     position: relative;
-    border-color: rgba(21, 94, 154, 0.4) !important;
-    box-shadow: inset 0 2.5px 0 0 #155E9A, 0 8px 24px -4px rgba(16, 42, 67, 0.08) !important;
+    border-color: rgba(29, 91, 155, 0.28) !important;
+    box-shadow: 0 8px 30px rgb(15, 23, 42, 0.06) !important;
   }
 
   .badge-specular-star {
@@ -523,7 +522,7 @@ select {
 @media (max-width: 768px) {
   html,
   body {
-    overflow-x: hidden !important;
+    overflow-x: clip !important;
     width: 100%;
     max-width: 100vw;
   }
@@ -932,21 +931,18 @@ button.ui-calendar-day {
 .peacock-test-card {
   background-color: var(--surface-card);
   border: 1px solid var(--border-card);
-  border-left: 3.5px solid var(--peacock-teal);
-  box-shadow: 0 1px 3px rgba(10, 17, 40, 0.04);
+  box-shadow: 0 8px 30px rgb(15, 23, 42, 0.05);
   transition: border-color 180ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 180ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .peacock-test-card:hover {
-  border-color: var(--peacock-cyan);
-  border-left-color: var(--peacock-pupil);
-  box-shadow: 0 8px 20px -4px rgba(10, 108, 130, 0.12);
+  border-color: rgba(148, 163, 184, 0.65);
+  box-shadow: 0 10px 30px rgb(15, 23, 42, 0.08);
 }
 
 .peacock-test-card[data-selected="true"] {
   background-color: var(--surface-card-selected);
   border-color: var(--peacock-emerald);
-  border-left: 4px solid var(--peacock-emerald);
 }
 
 .spine-biochem    { border-left-color: #0D4968; }
@@ -1187,13 +1183,13 @@ button.ui-calendar-day {
   min-inline-size: var(--target-size-min, 44px);
   padding: 0.625rem 1.25rem;
   border-radius: var(--radius-control, 16px);
-  background: linear-gradient(135deg, #8F1D1D 0%, #C62828 48%, #D96B43 100%);
+  background: var(--action-primary);
   color: #FFFFFF !important;
   font-weight: 700;
   font-size: var(--font-action, 0.875rem);
-  letter-spacing: 0.015em;
-  border: 1px solid var(--action-isolation-border, rgba(254, 215, 170, 0.45));
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.45), var(--action-isolation-glow, 0 4px 16px -2px rgba(198, 40, 40, 0.42));
+  letter-spacing: 0.01em;
+  border: 1px solid var(--action-primary);
+  box-shadow: 0 4px 12px -2px rgba(185, 28, 28, 0.24);
   transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease;
   cursor: pointer;
   user-select: none;
@@ -1202,15 +1198,15 @@ button.ui-calendar-day {
 }
 
 .action-isolated-primary:hover {
-  background: linear-gradient(135deg, #741616 0%, #A61E1E 48%, #C62828 100%);
-  border-color: rgba(254, 240, 138, 0.65);
-  transform: translateY(-1.5px);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.55), 0 8px 24px rgba(198, 40, 40, 0.50);
+  background: var(--action-primary-hover);
+  border-color: var(--action-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(153, 27, 27, 0.30);
 }
 
 .action-isolated-primary:active {
   transform: scale(0.96);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.35), 0 2px 8px rgba(198, 40, 40, 0.35);
+  box-shadow: 0 2px 6px rgba(153, 27, 27, 0.25);
 }
 
 .badge-neutral-clinical {
@@ -1220,7 +1216,7 @@ button.ui-calendar-day {
   padding: 0.2rem 0.55rem;
   border-radius: var(--radius-badge, 0.625rem);
   background-color: var(--badge-neutral-bg, #F1F5F9);
-  border: 1px solid var(--badge-neutral-border, #CBD5E1);
+  border: 0;
   color: var(--badge-neutral-text, #2C465E);
   font-size: 0.75rem;
   font-weight: 600;

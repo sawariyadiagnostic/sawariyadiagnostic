@@ -12,7 +12,7 @@ import { whatsappHref } from '@/config/site';
 import { dispatchCatalogSearch } from '@/lib/catalog-events';
 import { clinicalPanels, panelsById, type ClinicalPanel } from '@/data/clinicalPanelManifest';
 import { testsById } from '@/data/publishedCatalog';
-import { useRequisition } from './requisition/RequisitionContext';
+import { useRequisition } from './requisition/requisition-store';
 import type { SemanticSearchResult } from '@/lib/search-fuse';
 import { formatInr } from '@/lib/utils';
 
@@ -294,7 +294,7 @@ export function Hero() {
   const whatsappPrescriptionUrl = whatsappHref("Hello Sawariya Diagnostic, I would like to share a photo of my doctor's prescription slip to ask about test pricing and home collection.");
 
   return (
-    <div className="relative min-h-screen min-h-[100dvh] w-full overflow-hidden bg-[var(--surface-canvas)]">
+    <div className="relative min-h-screen min-h-[100dvh] w-full overflow-x-clip bg-[var(--surface-canvas)]">
       {/* Liquid Organic Mesh Gradient Background */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none z-0 mix-blend-multiply">
         <div className="absolute top-[-10%] left-[-10%] w-[60vw] h-[60vw] bg-[#155E9A]/5 blur-[100px] mix-blend-multiply" />
@@ -325,43 +325,43 @@ export function Hero() {
       />
 
       {/* Hero Content Area */}
-      <div className="relative z-10 pt-[clamp(7rem,6.25rem+2.5vw,8.5rem)] pb-14 sm:pb-16 md:pb-[clamp(1.75rem,1.25rem+2vw,3.5rem)] w-full max-w-[80rem] mx-auto px-0 md:px-[var(--fluid-container-px)]">
-        <div className="w-full glass-card ui-panel rounded-none md:rounded-[1.25rem] border-x-0 md:border-x border-y border-white/60 px-4 py-5 sm:px-6 sm:py-6 md:p-8 lg:p-9 relative overflow-hidden">
+      <div className="relative z-10 pt-4 sm:pt-7 md:pt-9 pb-12 sm:pb-16 w-full max-w-7xl mx-auto px-0 md:px-6 lg:px-8">
+        <div className="w-full rounded-none md:rounded-2xl border-x-0 md:border border-slate-200/80 bg-white/95 shadow-[0_8px_30px_rgb(15,23,42,0.05)] px-4 py-5 sm:px-6 sm:py-6 md:p-8 lg:p-9 relative overflow-hidden">
           
           <div className="grid lg:grid-cols-12 gap-6 lg:gap-9 items-center relative z-10">
             
             {/* Left Column - Main Value Proposition (7 cols) */}
             <div className="lg:col-span-7 w-full min-w-0 space-y-4 sm:space-y-5 animate-slide-in-left">
               
-              {/* Eyebrow Badge */}
-              <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-md border border-slate-200/80 px-3 sm:px-3.5 py-1.5 rounded-[14px] sm:rounded-full shadow-[0_2px_12px_rgba(0,0,0,0.04)] max-w-full">
+              {/* Eyebrow Badge (Borderless live indicator pill) */}
+              <div className="inline-flex items-center gap-2 bg-slate-100/90 border-0 px-3 sm:px-3.5 py-1.5 rounded-full max-w-full tabular-nums">
                 <span className="flex h-2 w-2 relative flex-shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                 </span>
-                <span className="min-w-0 text-[10.5px] sm:text-xs font-bold tracking-tight text-slate-800 leading-tight sm:whitespace-nowrap">
+                <span className="min-w-0 text-[11px] sm:text-xs font-semibold tracking-tight text-slate-800 leading-tight sm:whitespace-nowrap">
                   24×7 In-House Lab • Opp. R.S. Sangwan Hospital
                 </span>
               </div>
 
               {/* Display Headline */}
               <div className="space-y-2.5 sm:space-y-3">
-                <h1 className="text-[clamp(1.7rem,1.1rem+2.25vw,2.65rem)] font-black text-slate-900 tracking-tight leading-[1.1] break-words">
+                <h1 className="text-[clamp(1.75rem,1.1rem+2.25vw,2.75rem)] font-black text-slate-900 tracking-[-0.025em] leading-[1.08] break-words">
                   Blood &amp; Lab Tests
                   <br />
-                  <span className="text-[#155E9A]">Tested On-Site</span> in{' '}
+                  <span className="text-[#1D5B9B]">Tested On-Site</span> in{' '}
                   <span className="whitespace-nowrap">Charkhi Dadri.</span>
                 </h1>
-                <p className="text-sm sm:text-base text-slate-700 max-w-xl font-medium leading-relaxed">
-                  No outstation sample shipping. Published in-house prices, doorstep collection from 7 AM across Dadri &amp; 185+ villages, and doctor-verified reports in <span className="whitespace-nowrap">2–12 hours</span>.
+                <p className="text-sm sm:text-base text-slate-600 max-w-xl font-normal leading-[1.6]">
+                  No outstation sample shipping. Published in-house prices, doorstep collection from <span className="tabular-nums">7 AM</span> across Dadri &amp; <span className="tabular-nums">185+</span> villages, and doctor-verified reports in <span className="whitespace-nowrap tabular-nums">2–12 hours</span>.
                 </p>
               </div>
 
               {/* Search Bar */}
               <div ref={searchContainerRef} className="space-y-2.5 w-full max-w-xl relative">
                 <form onSubmit={handleSearch} className="relative">
-                  <div className="peacock-search-input relative flex items-center rounded-[18px] sm:rounded-[22px] p-1 sm:p-1.5 duration-300">
-                    <Search className="w-4 h-4 text-slate-500 ml-2.5 sm:ml-3 flex-shrink-0" />
+                  <div className="relative flex items-center rounded-2xl border border-slate-300/90 bg-white p-1 sm:p-1.5 shadow-2xs transition-shadow focus-within:ring-2 focus-within:ring-blue-600/20 focus-within:border-blue-600">
+                    <Search className="w-4 h-4 text-slate-600 ml-2.5 sm:ml-3 flex-shrink-0" />
                     <Input
                       type="text"
                       placeholder="Search CBC, Thyroid, Lipid..."
@@ -426,7 +426,7 @@ export function Hero() {
                     )}
                     <button
                       type="submit"
-                      className="ui-button squircle-btn apple-pressable inline-flex items-center justify-center rounded-[14px] sm:rounded-[16px] px-3.5 sm:px-5 min-h-11 sm:min-h-12 h-auto text-xs sm:text-sm font-bold flex-shrink-0 bg-slate-900 text-white hover:bg-slate-800 border border-slate-900 shadow-sm active:scale-[0.96] cursor-pointer transition-colors"
+                      className="ui-button squircle-btn apple-pressable inline-flex items-center justify-center rounded-[12px] sm:rounded-[14px] px-3.5 sm:px-5 min-h-11 sm:min-h-12 h-auto text-xs sm:text-sm font-bold flex-shrink-0 bg-slate-900 text-white hover:bg-slate-800 border-0 shadow-xs active:scale-[0.96] cursor-pointer transition-colors"
                     >
                       <Search className="w-3.5 h-3.5 mr-1.5 hidden sm:inline shrink-0" />
                       <span className="hidden sm:inline whitespace-nowrap">Check Price</span>
@@ -442,29 +442,29 @@ export function Hero() {
                       aria-label="Semantic search suggestions"
                       className="absolute left-0 right-0 top-[calc(100%+8px)] z-50 bg-white/95 backdrop-blur-2xl rounded-[22px] border border-slate-200/90 shadow-[0_16px_40px_-8px_rgba(16,42,67,0.18)] p-2 space-y-1 animate-in fade-in slide-in-from-top-2 duration-150 max-h-[380px] overflow-y-auto"
                     >
-                      <div className="px-3 py-1.5 flex items-center justify-between text-[10.5px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
-                        <span className="flex items-center gap-1.5 text-[#0A6C82]">
-                          <Sparkles className="w-3.5 h-3.5 text-[#0A6C82]" />
+                      <div className="px-3 py-1.5 flex items-center justify-between text-[10.5px] font-bold text-slate-600 uppercase tracking-wider border-b border-slate-100">
+                        <span className="flex items-center gap-1.5 text-[#1D5B9B]">
+                          <Sparkles className="w-3.5 h-3.5 text-[#1D5B9B]" />
                           Available on our lab list
                         </span>
-                        <span>{semanticResults.length} {semanticResults.length === 1 ? 'match' : 'matches'}</span>
+                        <span className="tabular-nums">{semanticResults.length} {semanticResults.length === 1 ? 'match' : 'matches'}</span>
                       </div>
 
                       {semanticResults.length === 0 ? (
                         <div className="p-4 text-center space-y-1">
                           {isSearchPending ? (
-                            <p className="text-xs font-medium text-slate-500">Searching lab catalog…</p>
+                            <p className="text-xs font-medium text-slate-600">Searching lab catalog…</p>
                           ) : (
                             <>
-                              <p className="text-xs font-bold text-slate-700">No direct match for &quot;{searchQuery}&quot;</p>
-                              <p className="text-[11px] text-slate-500">
+                              <p className="text-xs font-bold text-slate-800">No direct match for &quot;{searchQuery}&quot;</p>
+                              <p className="text-[11px] text-slate-600">
                                 Press Enter to view all results or{' '}
                                 <a
                                   href={whatsappHref(`Hello Sawariya Diagnostic, I searched for "${searchQuery.trim()}" and would like to ask the desk about test availability and price.`)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   onMouseDown={(e) => e.preventDefault()}
-                                  className="font-bold text-[#04724D] underline hover:text-[#035439]"
+                                  className="font-bold text-emerald-700 underline hover:text-emerald-800"
                                 >
                                   ask the desk on WhatsApp
                                 </a>
@@ -488,27 +488,27 @@ export function Hero() {
                               onMouseEnter={() => setActiveSuggestionIndex(index)}
                               onClick={() => handleSelectResult(item)}
                               className={`w-full text-left p-2.5 rounded-[14px] flex items-center justify-between gap-2.5 transition-all cursor-pointer group active:scale-[0.98] ${
-                                isActive ? 'bg-cyan-50/90 ring-1 ring-[#0A6C82]/30' : 'hover:bg-slate-50'
+                                isActive ? 'bg-blue-50/90 ring-1 ring-[#1D5B9B]/30' : 'hover:bg-slate-50'
                               }`}
                             >
                               <div className="flex items-start gap-2.5 min-w-0">
-                                <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 mt-0.5 ${
-                                  isPanel ? 'bg-amber-50 text-amber-800 border border-amber-200/80' : 'bg-cyan-50 text-[#0A6C82] border border-cyan-200/80'
+                                <div className={`w-8 h-8 rounded-[10px] flex items-center justify-center shrink-0 mt-0.5 border-0 ${
+                                  isPanel ? 'bg-amber-50 text-amber-800' : 'bg-blue-50 text-[#1D5B9B]'
                                 }`}>
                                   {isPanel ? <Layers className="w-4 h-4" /> : <TestTube className="w-4 h-4" />}
                                 </div>
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-1.5 flex-wrap">
-                                    <span className="text-xs sm:text-sm font-bold text-[#102A43] group-hover:text-[#0A6C82] transition-colors truncate">
+                                    <span className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#1D5B9B] transition-colors truncate">
                                       {item.name}
                                     </span>
-                                    <span className={`text-[9px] font-bold px-1.5 py-0.2 rounded-full border shrink-0 ${
-                                      isPanel ? 'bg-amber-100/70 text-amber-900 border-amber-200' : 'bg-teal-50 text-teal-800 border-teal-200'
+                                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border-0 shrink-0 ${
+                                      isPanel ? 'bg-amber-50 text-amber-900' : 'bg-blue-50 text-[#1D5B9B]'
                                     }`}>
                                       {isPanel ? 'Health Profile' : 'Individual Test'}
                                     </span>
                                   </div>
-                                  <p className="text-[10.5px] text-slate-500 truncate mt-0.5">
+                                  <p className="text-[11px] text-slate-600 truncate mt-0.5">
                                     {item.subtitle}
                                   </p>
                                 </div>
@@ -516,16 +516,16 @@ export function Hero() {
 
                               <div className="text-right shrink-0 flex items-center gap-2">
                                 <div>
-                                  <span className="text-xs font-black text-[#102A43] block">
+                                  <span className="text-xs font-black text-slate-900 block tabular-nums">
                                     {formatInr(item.price)}
                                   </span>
                                   {item.matchReason && (
-                                    <span className="text-[9px] font-semibold text-[#0A6C82] block">
+                                    <span className="text-[10px] font-semibold text-[#1D5B9B] block">
                                       {item.matchReason}
                                     </span>
                                   )}
                                 </div>
-                                <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0A6C82] group-hover:translate-x-0.5 transition-all shrink-0" />
+                                <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-[#1D5B9B] group-hover:translate-x-0.5 transition-all shrink-0" />
                               </div>
                             </button>
                           );
@@ -533,12 +533,12 @@ export function Hero() {
                       )}
 
                       {/* Footer row */}
-                      <div className="p-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                        <span>Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-700 border">Enter</kbd> to search full catalog</span>
+                      <div className="p-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-600">
+                        <span>Press <kbd className="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-800 border border-slate-200">Enter</kbd> to search full catalog</span>
                         <button
                           type="button"
                           onClick={handleSearch}
-                          className="text-[#155E9A] hover:underline font-bold text-[11px] cursor-pointer inline-flex items-center gap-1"
+                          className="text-[#1D5B9B] hover:underline font-bold text-[11px] cursor-pointer inline-flex items-center gap-1"
                         >
                           <span>View all results</span>
                           <span>➔</span>
@@ -550,15 +550,15 @@ export function Hero() {
 
                 {/* Popular price-anchored quick chips: horizontal scroll with right-edge fade on mobile, single row on tablet/desktop */}
                 <div className="relative w-full max-w-full">
-                  <div className="flex items-center gap-1.5 overflow-x-auto md:overflow-visible md:flex-nowrap pb-1 pt-0.5 pr-9 sm:pr-0 w-full max-w-full scrollbar-none text-xs">
-                    <span className="font-bold text-slate-500 mr-0.5 text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0">Popular:</span>
+                  <div className="flex items-center gap-1.5 overflow-x-auto md:overflow-x-auto lg:overflow-visible md:flex-nowrap pb-1 pt-0.5 pr-9 md:pr-0 w-full max-w-full scrollbar-none text-xs">
+                    <span className="font-bold text-slate-600 mr-0.5 text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0">Popular:</span>
                     {quickSearchTags.map((tag) => (
                       <button
                         key={tag.label}
                         type="button"
                         onClick={() => handleQuickTagClick(tag)}
                         aria-label={`Search ${tag.label}`}
-                        className={`ui-control-button squircle-btn apple-pressable h-auto min-h-11 px-2.5 rounded-[14px] ${tag.color} shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_rgba(0,0,0,0.04)] text-[11px] font-bold text-slate-700 hover:text-[#0A6C82] transition-surface duration-200 active:scale-[0.96] cursor-pointer inline-flex items-center whitespace-nowrap shrink-0 tabular-nums`}
+                        className="ui-control-button squircle-btn apple-pressable h-auto min-h-11 px-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-blue-600 hover:bg-blue-50/50 text-[11px] font-semibold text-slate-800 hover:text-[#1D5B9B] transition-surface duration-200 active:scale-[0.96] cursor-pointer inline-flex items-center whitespace-nowrap shrink-0 tabular-nums"
                       >
                         {tag.label}
                       </button>
@@ -577,7 +577,7 @@ export function Hero() {
                   <Button
                     id="hero-primary-cta"
                     size="xl"
-                    className="btn-primary squircle-btn apple-pressable w-full sm:w-auto action-button min-h-12 h-auto px-5 sm:px-6 text-xs sm:text-sm font-bold rounded-[16px] shadow-md hover:shadow-lg active:scale-[0.96] min-w-0"
+                    className="btn-primary squircle-btn apple-pressable w-full sm:w-auto action-button min-h-12 h-auto px-5 sm:px-6 text-xs sm:text-sm font-bold rounded-[14px] shadow-sm hover:shadow-md active:scale-[0.96] min-w-0"
                     onClick={openHomeBookingForm}
                   >
                     <span className="whitespace-nowrap">Book Home Collection</span>
@@ -590,7 +590,7 @@ export function Hero() {
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="Send prescription for quote on WhatsApp"
-                      className="ui-button squircle-btn apple-pressable w-full sm:w-auto min-h-12 h-auto px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold rounded-[16px] inline-flex items-center justify-center gap-2 border-2 border-[#04724D] bg-white text-[#04724D] hover:bg-emerald-50 hover:border-[#035439] hover:text-[#035439] shadow-xs active:scale-[0.96] transition-colors cursor-pointer min-w-0"
+                      className="ui-button squircle-btn apple-pressable w-full sm:w-auto min-h-12 h-auto px-4 sm:px-5 py-3 text-xs sm:text-sm font-bold rounded-[14px] inline-flex items-center justify-center gap-2 border-2 border-emerald-700 bg-white text-emerald-700 hover:bg-emerald-50 hover:border-emerald-800 hover:text-emerald-800 active:scale-[0.96] transition-colors cursor-pointer min-w-0"
                     >
                       <Camera className="w-4 h-4 shrink-0" />
                       <span className="whitespace-nowrap">Send Prescription for Quote</span>
@@ -598,14 +598,14 @@ export function Hero() {
                   )}
                 </div>
 
-                <p className="text-xs text-slate-500 font-medium leading-relaxed">
+                <p className="text-xs text-slate-600 font-medium leading-[1.6]">
                   Pay after collection (Cash / UPI) • Sealed single-use vacutainers • Reports on WhatsApp
                 </p>
 
                 <button
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
-                  className="inline-flex items-center gap-1.5 min-h-11 py-1 -my-1 text-xs sm:text-sm font-semibold text-[#155E9A] hover:text-[#0F4775] hover:underline underline-offset-4 transition-colors cursor-pointer group text-left"
+                  className="inline-flex items-center gap-1.5 min-h-11 py-1 -my-1 text-xs sm:text-sm font-semibold text-[#1D5B9B] hover:text-blue-800 hover:underline underline-offset-4 transition-colors cursor-pointer group text-left tabular-nums"
                 >
                   <MapPin className="w-3.5 h-3.5 shrink-0" />
                   <span>Check doorstep coverage across Dadri &amp; 185+ villages</span>
@@ -613,25 +613,25 @@ export function Hero() {
                 </button>
               </div>
 
-              {/* Apple Health Trust Micro-Metrics */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-3.5 border-t border-black/[0.06] w-full max-w-xl">
+              {/* Cohesive Clinical Blue/Slate Trust Micro-Metrics */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-4 pt-3.5 border-t border-slate-100 w-full max-w-xl">
                 <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[12px] bg-blue-50 flex items-center justify-center border border-blue-200/80 flex-shrink-0">
-                    <Clock className="w-4 h-4 text-blue-700" />
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 flex items-center justify-center border-0 flex-shrink-0">
+                    <Clock className="w-4 h-4 text-[#1D5B9B]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug">Reports within 12 hrs</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">Routine CBC in 2–4 hrs</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug whitespace-nowrap tabular-nums">Reports in 2–12 hrs</p>
+                    <p className="text-[11px] text-slate-600 leading-snug whitespace-nowrap tabular-nums">Routine CBC in 2–4 hrs</p>
                   </div>
                 </div>
 
                 <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[12px] bg-green-50 flex items-center justify-center border border-green-200/80 flex-shrink-0">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+                  <div className="w-9 h-9 rounded-xl bg-slate-100 flex items-center justify-center border-0 flex-shrink-0">
+                    <CheckCircle2 className="w-4 h-4 text-slate-700" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug">Loharu Rd Hub</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-500 leading-snug">Lab open 24×7</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug whitespace-nowrap">Loharu Rd Hub</p>
+                    <p className="text-[11px] text-slate-600 leading-snug whitespace-nowrap tabular-nums">Lab open 24×7</p>
                   </div>
                 </div>
 
@@ -639,14 +639,14 @@ export function Hero() {
                   type="button"
                   onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
                   aria-label="Check home collection service areas across Charkhi Dadri, NCR, and villages"
-                  className="min-h-11 w-full flex items-center gap-2 sm:gap-2.5 min-w-0 text-left rounded-[12px] p-1 -m-1 hover:bg-blue-50/70 transition-colors cursor-pointer group"
+                  className="min-h-11 w-full flex items-center gap-2 sm:gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-blue-50/70 transition-colors cursor-pointer group"
                 >
-                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-[12px] bg-[#F8FAFC] group-hover:bg-blue-100/70 flex items-center justify-center border border-slate-200 flex-shrink-0 transition-colors">
-                    <ShieldCheck className="w-4 h-4 text-[#7A4B2A]" />
+                  <div className="w-9 h-9 rounded-xl bg-blue-50 group-hover:bg-blue-100/80 flex items-center justify-center border-0 flex-shrink-0 transition-colors">
+                    <ShieldCheck className="w-4 h-4 text-[#1D5B9B]" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 group-hover:text-[#155E9A] text-xs sm:text-sm leading-snug transition-colors">Doorstep Care</p>
-                    <p className="text-[10px] sm:text-[11px] text-slate-600 leading-snug">Dadri &amp; 185+ places</p>
+                    <p className="font-bold text-slate-900 group-hover:text-[#1D5B9B] text-xs sm:text-sm leading-snug whitespace-nowrap transition-colors">Doorstep Care</p>
+                    <p className="text-[11px] text-slate-600 leading-snug whitespace-nowrap tabular-nums">Dadri &amp; 185+ places</p>
                   </div>
                 </button>
               </div>
@@ -658,13 +658,13 @@ export function Hero() {
               <div className="relative w-full max-w-2xl lg:max-w-[460px] mx-auto min-w-0">
                 <section
                   aria-labelledby="most-booked-tests-heading"
-                  className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(15,23,42,0.06)] p-5 sm:p-6"
+                  className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_30px_rgb(15,23,42,0.05)] p-5 sm:p-6"
                 >
                   <div className="flex items-start justify-between gap-3 pb-3.5 border-b border-slate-100">
                     <div className="min-w-0">
                       <h2
                         id="most-booked-tests-heading"
-                        className="text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-tight"
+                        className="text-base sm:text-lg font-bold tracking-[-0.02em] text-slate-900 leading-tight"
                       >
                         Most Booked Tests
                       </h2>
@@ -672,8 +672,8 @@ export function Hero() {
                         Published in-house rates
                       </p>
                     </div>
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50/80 border-0 px-2.5 py-1 text-xs font-medium text-blue-700 shrink-0">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-blue-600 shrink-0" aria-hidden="true" />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50/90 border-0 px-2.5 py-1 text-xs font-medium text-[#1D5B9B] shrink-0">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#1D5B9B] shrink-0" aria-hidden="true" />
                       Transparent Pricing
                     </span>
                   </div>
@@ -699,16 +699,16 @@ export function Hero() {
                             onClick={() => setActiveDetailPanel(panel)}
                             className="text-left group cursor-pointer flex-1 min-w-0 min-h-[44px] py-0.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                           >
-                            <span className="block text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-blue-700 transition-colors">
+                            <span className="block text-[15px] font-semibold leading-snug text-slate-900 group-hover:text-[#1D5B9B] transition-colors">
                               {displayName}
                             </span>
-                            <span className="mt-1 flex flex-col sm:flex-row sm:items-center sm:gap-1.5 text-[13px] font-medium text-slate-600">
+                            <span className="mt-1 flex flex-col sm:flex-row sm:items-center sm:gap-1.5 text-[13px] font-medium text-slate-600 tabular-nums">
                               <span>{summaryLabel}</span>
-                              <span className="hidden sm:inline text-slate-400" aria-hidden="true">•</span>
-                              <span>{formatReportTurnaround(panel.turnaroundEstimate)}</span>
+                              <span className="hidden sm:inline text-slate-500" aria-hidden="true">•</span>
+                              <span className="whitespace-nowrap">{formatReportTurnaround(panel.turnaroundEstimate)}</span>
                             </span>
                             {fastingLabel && (
-                              <span className="inline-flex items-center mt-1.5 text-[11px] font-medium text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded">
+                              <span className="inline-flex items-center mt-1.5 text-[11px] font-medium text-amber-800 bg-amber-50 border-0 px-2 py-0.5 rounded">
                                 {fastingLabel}
                               </span>
                             )}
@@ -716,7 +716,7 @@ export function Hero() {
 
                           <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
                             <div className="tabular-nums text-right min-w-[68px] shrink-0">
-                              <span className="text-[0.85em] font-medium text-slate-500 mr-0.5" aria-hidden="true">₹</span>
+                              <span className="text-[0.85em] font-medium text-slate-600 mr-0.5" aria-hidden="true">₹</span>
                               <span className="text-[17px] font-bold text-slate-900">
                                 {panel.transparentPrice.toLocaleString('en-IN')}
                               </span>
@@ -733,8 +733,8 @@ export function Hero() {
                               }
                               className={`squircle-btn apple-pressable inline-flex items-center justify-center gap-1 min-w-[88px] min-h-[44px] sm:min-h-[38px] px-3 rounded-lg text-sm font-semibold transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 ${
                                 added
-                                  ? 'border border-emerald-600 bg-emerald-50 text-emerald-800 hover:bg-emerald-100/70'
-                                  : 'border border-slate-300 bg-white text-slate-800 hover:border-blue-600 hover:text-blue-700 hover:bg-blue-50/50'
+                                  ? 'border border-emerald-700 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/70'
+                                  : 'border border-slate-300 bg-white text-slate-800 hover:border-[#1D5B9B] hover:text-[#1D5B9B] hover:bg-blue-50/50'
                               }`}
                             >
                               {added ? (
@@ -759,12 +759,12 @@ export function Hero() {
                     {selectedCount === 0 ? (
                       <>
                         <p className="text-xs font-medium text-slate-600 leading-snug" aria-live="polite">
-                          No hidden visit fees <span className="text-slate-400" aria-hidden="true">•</span> Verified WhatsApp PDF
+                          No hidden visit fees <span className="text-slate-500" aria-hidden="true">•</span> Verified WhatsApp PDF
                         </p>
                         <button
                           type="button"
                           onClick={() => scrollToSection('tests')}
-                          className="inline-flex items-center gap-1 min-h-[44px] px-1 text-sm font-semibold text-blue-700 hover:text-blue-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                          className="inline-flex items-center gap-1 min-h-[44px] px-1 text-sm font-semibold text-[#1D5B9B] hover:text-blue-800 whitespace-nowrap shrink-0 cursor-pointer transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
                         >
                           <span>All 12 panels</span>
                           <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
@@ -780,11 +780,11 @@ export function Hero() {
                             <button
                               type="button"
                               onClick={() => scrollToSection('tests')}
-                              className="font-medium text-blue-700 hover:text-blue-800 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
+                              className="font-medium text-[#1D5B9B] hover:text-blue-800 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
                             >
                               All panels
                             </button>
-                            <span className="text-slate-400" aria-hidden="true">•</span>
+                            <span className="text-slate-500" aria-hidden="true">•</span>
                             <button
                               type="button"
                               onClick={clearRequest}
@@ -797,7 +797,7 @@ export function Hero() {
                         <button
                           type="button"
                           onClick={openHomeBookingForm}
-                          className="squircle-btn apple-pressable inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-[var(--brand-red-600)] hover:bg-[var(--brand-red-700)] px-3.5 py-2 text-sm font-semibold text-white shadow-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C62828] focus-visible:ring-offset-2"
+                          className="squircle-btn apple-pressable inline-flex items-center justify-center gap-1.5 min-h-[44px] rounded-lg bg-[#B91C1C] hover:bg-[#991B1B] px-3.5 py-2 text-sm font-semibold text-white shadow-sm whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2"
                         >
                           <span>Book Selected</span>
                           <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />

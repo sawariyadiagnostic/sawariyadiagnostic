@@ -372,7 +372,7 @@ test('catalog topic links filter to approved tests and home collection', async (
 test('catalog cards show real test descriptions in details view', async ({ page }) => {
   await openPage(page);
   const catalog = await openTestsTab(page);
-  const card = catalog.locator('.glass-card').filter({ hasText: /COMPLETE BLOOD COUNT/i }).first();
+  const card = catalog.locator('[data-test-id]').filter({ hasText: /COMPLETE BLOOD COUNT/i }).first();
   await expect(card).toBeVisible();
   await card.getByRole('button', { name: /View details for/i }).click();
   const dialog = page.getByRole('dialog', { name: /COMPLETE BLOOD COUNT/i });
@@ -433,7 +433,7 @@ test('patient controls use 44px targets and a readable search placeholder at 360
     };
   });
   expect(result.undersized).toEqual([]);
-  expect(result.placeholderColor).toBe('rgb(69, 84, 104)');
+  expect(result.placeholderColor).toBe('rgb(71, 85, 105)');
   expect(result.placeholderOpacity).toBe('1');
 });
 

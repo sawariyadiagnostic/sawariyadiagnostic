@@ -141,3 +141,9 @@ export function getTestTurnaround(test: MedicalTest): string {
   // Routine Hematology & Biochemistry
   return 'TAT: 4–6 Hours';
 }
+
+const CITRATE_TUBE_REGEX = /\b(?:pt|inr|aptt|coagulation|d-dimer|prothrombin(?:\s+time)?)\b/i;
+
+export function needsCitrateTube(text: string): boolean {
+  return CITRATE_TUBE_REGEX.test(text);
+}

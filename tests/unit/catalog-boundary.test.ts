@@ -177,7 +177,7 @@ describe('approved public catalog', () => {
 
   it('announces catalog search result counts to assistive technology', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/components/TestCatalog.tsx'), 'utf8');
-    expect(source).toContain('role="status" aria-live="polite" className="text-xs text-slate-600 mb-4 px-1 font-medium"');
+    expect(source).toContain('role="status" aria-live="polite" className="text-xs text-slate-600 mb-4 px-1 font-medium tabular-nums"');
   });
 
   it('keeps test cards free of nested interactive semantics', () => {

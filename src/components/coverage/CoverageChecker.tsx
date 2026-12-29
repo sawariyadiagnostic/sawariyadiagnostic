@@ -24,7 +24,7 @@ import {
   type CoverageCity,
 } from '@/data/serviceCoverage';
 import { formatInr } from '@/lib/utils';
-import { useRequisition } from '@/components/requisition/RequisitionContext';
+import { useRequisition } from '@/components/requisition/requisition-store';
 
 export interface CoverageCheckerProps {
   variant?: 'dark' | 'light';
@@ -117,8 +117,8 @@ export function CoverageChecker({
       ? 'w-full md:w-80 relative shrink-0'
       : 'w-full relative',
     input: isDark
-      ? 'ui-control w-full min-h-11 pl-10 pr-12 py-2.5 rounded-[14px] bg-white/10 border border-white/25 text-base sm:text-sm text-white placeholder-slate-300 focus:outline-none focus:border-teal-300 transition-colors'
-      : 'ui-control w-full min-h-11 pl-10 pr-12 py-2.5 rounded-[14px] bg-white border border-slate-300 text-base sm:text-sm text-[#102A43] placeholder-slate-500 focus:outline-none focus:border-[#155E9A] transition-colors shadow-2xs',
+      ? 'ui-control w-full min-h-[44px] pl-10 pr-12 py-2.5 rounded-xl bg-white/10 border border-white/25 text-base sm:text-sm text-white placeholder-slate-300 focus-visible:outline-none focus-visible:border-blue-400 focus-visible:ring-2 focus-visible:ring-blue-400/30 transition-colors'
+      : 'ui-control w-full min-h-[44px] pl-10 pr-12 py-2.5 rounded-xl bg-white border border-slate-300 text-base sm:text-sm text-slate-900 placeholder-slate-500 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20 transition-colors shadow-2xs',
     clearBtn: isDark
       ? 'absolute right-1 top-1/2 -translate-y-1/2 h-11 w-11 min-h-11 min-w-11 flex items-center justify-center text-slate-300 hover:text-white rounded-full transition-colors cursor-pointer'
       : 'absolute right-1 top-1/2 -translate-y-1/2 h-11 w-11 min-h-11 min-w-11 flex items-center justify-center text-slate-500 hover:text-[#102A43] rounded-full transition-colors cursor-pointer',
@@ -148,7 +148,7 @@ export function CoverageChecker({
             Home Sample Collection Across Charkhi Dadri, NCR &amp; 185+ Towns &amp; Villages
           </h3>
           <p className={surface.subtext}>
-            Central 24*7 hub at {CENTRAL_LAB_HUB.locality} with daily morning phlebotomy across Dadri, Badhra, Jhojhu Kalan, Bond Kalan, Loharu, Mahendragarh &amp; Narnaul corridors — plus extended ₹1,000+ home collection across Haryana, Delhi &amp; Rajasthan.
+            Central 24×7 hub at {CENTRAL_LAB_HUB.locality} with daily morning phlebotomy across Dadri, Badhra, Jhojhu Kalan, Bond Kalan, Loharu, Mahendragarh &amp; Narnaul corridors — plus extended ₹1,000+ home collection across Haryana, Delhi &amp; Rajasthan.
           </p>
         </div>
 
@@ -377,7 +377,7 @@ export function CoverageChecker({
                           : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
                     }`}
                   >
-                    24*7 Hub
+                    24×7 Hub
                   </span>
                 )}
               </button>

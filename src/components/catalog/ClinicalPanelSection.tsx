@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Check, Clock, MessageSquare, Plus, Search } from 'lucide-react';
 import { clinicalPanels, matchesPanelCategory, matchesPanelSearch, type ClinicalPanel } from '@/data/clinicalPanelManifest';
 import { expandSearchTerms } from '@/lib/search-fuse';
-import { useRequisition } from '../requisition/RequisitionContext';
+import { useRequisition } from '../requisition/requisition-store';
 import { whatsappHref } from '@/config/site';
 import { formatInr } from '@/lib/utils';
 import { Button } from '../ui/button';
@@ -94,20 +94,20 @@ export function ClinicalPanelSection({
     <div className="mb-8 sm:mb-12">
       {/* Cross-Section Companion Banner (Synchronized Live Search) */}
       {filteredPanels.length > 0 && matchingTestsCount > 0 && (searchQuery.trim().length > 0 || selectedCategory !== 'all') && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 mb-3.5 rounded-[16px] bg-gradient-to-r from-blue-50/90 to-slate-50 border border-blue-200/70 text-xs shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3.5 mb-4 rounded-2xl bg-blue-50/80 border-0 text-xs">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-full bg-blue-100 text-[#155E9A] flex items-center justify-center shrink-0 font-bold text-[11px]">
+            <span className="w-6 h-6 rounded-full bg-blue-100 text-[#1D5B9B] flex items-center justify-center shrink-0 font-bold text-[11px]">
               🔬
             </span>
-            <span className="text-slate-700 font-medium">
-              Also found <strong className="text-[#102A43]">{matchingTestsCount}</strong> individual test{matchingTestsCount > 1 ? 's' : ''} matching this search
+            <span className="text-slate-700 font-medium tabular-nums">
+              Also found <strong className="text-slate-900">{matchingTestsCount}</strong> individual test{matchingTestsCount > 1 ? 's' : ''} matching this search
             </span>
           </div>
           {onSwitchToTests && (
             <button
               type="button"
               onClick={onSwitchToTests}
-              className="text-[#155E9A] hover:text-[#0f4470] font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap self-end sm:self-auto text-xs active:scale-[0.98] transition-transform"
+              className="text-[#1D5B9B] hover:text-blue-800 font-bold inline-flex items-center gap-1 cursor-pointer whitespace-nowrap self-end sm:self-auto text-xs min-h-[44px] px-1 active:scale-[0.98] transition-transform"
             >
               <span>View Individual Tests ({matchingTestsCount})</span>
               <span>➔</span>
@@ -118,9 +118,9 @@ export function ClinicalPanelSection({
 
       {/* Mobile Sideways Swipe Indicator */}
       {filteredPanels.length > 0 && (
-        <div className="flex items-center justify-between text-xs text-slate-500 font-semibold mb-2 px-1 md:hidden">
+        <div className="flex items-center justify-between text-xs text-slate-600 font-semibold mb-2 px-1 md:hidden tabular-nums">
           <span>Showing {filteredPanels.length} test panels</span>
-          <span className="inline-flex items-center gap-1 text-[#155E9A] font-bold">
+          <span className="inline-flex items-center gap-1 text-[#1D5B9B] font-bold">
             <span>Swipe sideways</span>
             <span>➔</span>
           </span>
@@ -187,21 +187,23 @@ export function ClinicalPanelSection({
                 data-price-inr={panel.transparentPrice}
                 data-panel-department={panel.department}
                 data-fasting-hours={panel.fastingHours}
-                className={`w-[85vw] sm:w-[320px] md:w-auto max-w-full min-w-0 shrink-0 snap-center md:shrink peacock-test-card glass-card apple-squircle-card p-4 flex flex-col justify-between bg-white rounded-[22px] border scroll-mt-28 transition-all duration-300 overflow-hidden ${
+                className={`w-[85vw] sm:w-[320px] md:w-auto max-w-full min-w-0 shrink-0 snap-center md:shrink peacock-test-card apple-squircle-card p-4 sm:p-5 flex flex-col justify-between bg-white rounded-2xl border scroll-mt-28 transition-all duration-300 overflow-hidden ${
                   highlightedPanelId === panel.id
-                    ? 'ring-4 ring-[#0A6C82] shadow-[0_0_35px_rgba(10,108,130,0.35)] scale-[1.015] border-[#0A6C82]/60 bg-cyan-50/30'
-                    : 'border-slate-200/90 shadow-[inset_0_1px_0_0_#FFFFFF,0_2px_8px_-2px_rgba(10,17,40,0.05)] hover:shadow-[inset_0_1px_0_0_#FFFFFF,0_8px_20px_-4px_rgba(10,108,130,0.14)]'
+                    ? 'ring-2 ring-[#1D5B9B] shadow-[0_8px_30px_rgb(29,91,155,0.16)] border-[#1D5B9B] bg-blue-50/20'
+                    : 'border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.05)] hover:shadow-[0_10px_30px_rgb(15,23,42,0.08)]'
                 } ${panel.spineClass}`}
               >
                 <div className="space-y-2.5 min-w-0">
-                  {/* Top Meta Bar: 1x Fasting + Department Pill (Zero TAT redundancy here) */}
-                  <div className="flex items-center justify-between text-xs pb-2 border-b border-slate-100">
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-[8px] border inline-flex items-center gap-1.5 bg-slate-100 text-slate-700 border-slate-200/90">
+                  {/* Top Meta Bar: Borderless Dept + Clear Fasting Pill */}
+                  <div className="flex items-center justify-between gap-2 text-xs pb-2 border-b border-slate-100">
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-lg border-0 inline-flex items-center gap-1.5 bg-slate-100 text-slate-700">
                       <span className={`w-1.5 h-1.5 rounded-full ${panel.tubeColorClass}`} />
                       {panel.department}
                     </span>
-                    <span className="inline-flex items-center gap-1 text-slate-500 font-semibold text-[11px]">
-                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                    <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md border-0 tabular-nums ${
+                      panel.fastingHours > 0 ? 'bg-amber-50 text-amber-800' : 'text-slate-600'
+                    }`}>
+                      <Clock className="w-3.5 h-3.5 text-current shrink-0" />
                       {panel.fastingHours > 0 ? `${panel.fastingHours}h Fasting` : 'Non-Fasting'}
                     </span>
                   </div>
@@ -211,15 +213,15 @@ export function ClinicalPanelSection({
                     <button
                       type="button"
                       onClick={() => setDetailPanel(panel)}
-                      className="text-left group/title w-full cursor-pointer focus:outline-none"
+                      className="text-left group/title w-full cursor-pointer rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-1"
                       aria-label={`View details for ${panel.name}`}
                     >
                       <div className="flex items-center gap-1.5 flex-wrap min-h-[2.5rem]">
-                        <h3 className="text-sm sm:text-[15px] font-bold text-[#102A43] group-hover/title:text-[#155E9A] leading-snug transition-colors line-clamp-2" title={panel.name}>
+                        <h3 className="text-[15px] font-bold text-slate-900 group-hover/title:text-[#1D5B9B] leading-snug transition-colors line-clamp-2" title={panel.name}>
                           {panel.name}
                         </h3>
                         {panel.shortCode && (
-                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-[6px] bg-slate-100 text-slate-700 text-[10px] font-bold tracking-tight border border-slate-200/80">
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold tracking-tight border-0">
                             {panel.shortCode}
                           </span>
                         )}
@@ -227,8 +229,8 @@ export function ClinicalPanelSection({
                     </button>
                   </div>
 
-                  {/* Compact Parameters Scope */}
-                  <div className="p-2 rounded-[12px] bg-slate-50 border border-slate-100 apple-squircle-inner">
+                  {/* Compact Parameters Scope (Soft borderless sub-surface) */}
+                  <div className="p-2.5 rounded-xl bg-slate-50/70 border-0 tabular-nums">
                     <MetricDisplay size="sm" value={panel.parameters.length} label="Parameters included" />
                   </div>
 
@@ -237,41 +239,48 @@ export function ClinicalPanelSection({
                     type="button"
                     onClick={() => setDetailPanel(panel)}
                     aria-label={`View clinical details for ${panel.name}`}
-                    className="w-full py-1.5 px-2.5 rounded-[10px] bg-blue-50/70 hover:bg-blue-100/70 border border-blue-200/60 text-xs font-bold text-[#155E9A] flex items-center justify-between transition-colors cursor-pointer active:scale-[0.98]"
+                    className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border-0 text-xs font-bold text-[#1D5B9B] flex items-center justify-between transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                   >
                     <span>View Details &amp; Clinical Advice</span>
                     <span>➔</span>
                   </button>
                 </div>
 
-                {/* Price, Single TAT Tag, and Action Button */}
-                <div className="pt-2.5 mt-3 border-t border-slate-100 flex flex-col gap-2">
+                {/* Price, Single TAT Tag, and Zero-CLS Action Button */}
+                <div className="pt-3 mt-3 border-t border-slate-100 flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-heading text-xl sm:text-2xl font-black text-[#102A43] tracking-tight tabular-nums">
-                      {formatInr(panel.transparentPrice)}
-                    </span>
-                    <span className="badge-neutral-clinical inline-flex items-center gap-1">
-                      <Clock className="w-3 h-3 text-slate-400 shrink-0" />
-                      <span>{panel.turnaroundEstimate}</span>
+                    <div className="tabular-nums leading-none">
+                      <span className="text-[0.85em] font-medium text-slate-600 mr-0.5" aria-hidden="true">₹</span>
+                      <span className="font-heading text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">
+                        {panel.transparentPrice.toLocaleString('en-IN')}
+                      </span>
+                      <span className="sr-only">{panel.transparentPrice} rupees</span>
+                    </div>
+                    <span className="badge-neutral-clinical inline-flex items-center gap-1 tabular-nums text-slate-600">
+                      <Clock className="w-3 h-3 text-slate-600 shrink-0" />
+                      <span className="whitespace-nowrap">{panel.turnaroundEstimate}</span>
                     </span>
                   </div>
 
                   <Button
                     type="button"
                     size="sm"
+                    aria-pressed={allSelected}
                     onClick={() => handleTogglePanel(panel)}
-                    className={`squircle-btn apple-pressable h-auto min-h-11 w-full min-w-0 rounded-[14px] px-2 text-xs font-bold active:scale-[0.96] cursor-pointer shadow-md ${
-                      allSelected ? 'btn-specular-emerald text-white' : 'action-isolated-primary'
+                    className={`squircle-btn apple-pressable h-auto min-h-[44px] w-full min-w-0 rounded-xl px-3 text-xs sm:text-sm font-semibold active:scale-[0.96] cursor-pointer transition-colors ${
+                      allSelected
+                        ? 'border border-emerald-700 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/80 shadow-none'
+                        : 'btn-primary shadow-sm'
                     }`}
                   >
                     {allSelected ? (
                       <>
-                        <Check className="h-3.5 w-3.5 mr-1.5 shrink-0 stroke-[2.5]" />
+                        <Check className="h-4 w-4 mr-1.5 shrink-0 stroke-[2.5]" />
                         <span>Panel Added</span>
                       </>
                     ) : (
                       <>
-                        <Plus className="h-3.5 w-3.5 mr-1.5 shrink-0" />
+                        <Plus className="h-4 w-4 mr-1.5 shrink-0" />
                         <span>Add Complete Panel</span>
                       </>
                     )}

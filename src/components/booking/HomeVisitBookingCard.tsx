@@ -5,7 +5,7 @@ import { TurnstileWidget } from '@/components/ui/TurnstileWidget';
 import { siteConfig, whatsappHref } from '@/config/site';
 import { formatInr } from '@/lib/utils';
 import { buildWhatsAppBookingUrl, type CartItem } from '@/utils/whatsappCart';
-import { useRequisition } from '../requisition/RequisitionContext';
+import { useRequisition } from '../requisition/requisition-store';
 
 const REPORT_PROXY_BASE = (import.meta.env.VITE_REPORT_PROXY_URL || '').replace(/\/$/, '');
 const CRM_BOOK_BASE = REPORT_PROXY_BASE ? REPORT_PROXY_BASE.replace(/\/reports$/, '/crm') : '';
@@ -21,7 +21,7 @@ const HOME_SLOTS = [
 
 const WALKIN_SLOTS = [
   ...HOME_SLOTS,
-  'Evening / Night Walk-In (Lab Open 24*7)',
+  'Evening / Night Walk-In (Lab Open 24×7)',
 ] as const;
 
 interface BookingReceipt {
@@ -279,7 +279,7 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
           </div>
           {receipt.reportReady && (
             <p className="text-[11px] font-bold text-emerald-700 pt-1">
-              Reports are marked ready — tap Report assistance below to download via OTP.
+              Reports are marked ready — tap Report Assistance below to download via OTP.
             </p>
           )}
         </div>
@@ -326,30 +326,30 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-[20px] bg-slate-50 border border-slate-200/90 p-3.5 sm:p-4 space-y-3 text-left">
+    <form onSubmit={handleSubmit} className="rounded-2xl bg-slate-50/70 border-0 p-4 space-y-3 text-left">
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
-        <span className="text-xs font-bold text-[#102A43] flex items-center gap-1.5">
-          <Calendar className="w-3.5 h-3.5 text-[#155E9A]" />
+        <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+          <Calendar className="w-3.5 h-3.5 text-[#1D5B9B]" />
           <span>Direct Lab Reception Booking</span>
         </span>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="text-[11px] font-bold text-slate-500 hover:text-[#102A43] px-2 py-1 rounded-md cursor-pointer"
+            className="min-h-[44px] min-w-[44px] text-xs font-bold text-slate-600 hover:text-slate-900 px-2 py-1 rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             Close
           </button>
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-[14px] border border-slate-200" role="group" aria-label="Visit type">
+      <div className="grid grid-cols-2 gap-1.5 bg-white p-1 rounded-xl border border-slate-200" role="group" aria-label="Visit type">
         <button
           type="button"
           onClick={() => handleModeSwitch('Home Collection')}
           aria-pressed={bookingType === 'Home Collection'}
-          className={`min-h-11 px-2 py-1.5 rounded-[10px] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-            bookingType === 'Home Collection' ? 'bg-[#102A43] text-white' : 'text-slate-600 hover:text-[#102A43]'
+          className={`min-h-11 px-2 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+            bookingType === 'Home Collection' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <Home className="w-3.5 h-3.5 shrink-0" />
@@ -359,8 +359,8 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
           type="button"
           onClick={() => handleModeSwitch('Lab Walk-In (Loharu Road)')}
           aria-pressed={bookingType === 'Lab Walk-In (Loharu Road)'}
-          className={`min-h-11 px-2 py-1.5 rounded-[10px] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer ${
-            bookingType === 'Lab Walk-In (Loharu Road)' ? 'bg-[#102A43] text-white' : 'text-slate-600 hover:text-[#102A43]'
+          className={`min-h-11 px-2 py-1.5 rounded-lg text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+            bookingType === 'Lab Walk-In (Loharu Road)' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900'
           }`}
         >
           <Stethoscope className="w-3.5 h-3.5 shrink-0" />
@@ -370,7 +370,7 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label htmlFor="hc-name" className="block text-[11px] font-bold text-[#102A43] mb-1">
+          <label htmlFor="hc-name" className="block text-xs font-bold text-slate-900 mb-1">
             Patient Name *
           </label>
           <input
@@ -380,23 +380,23 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
             value={firstName}
             onChange={(e) => setFirstName(e.target.value)}
             placeholder="Full name"
-            className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
             required
           />
         </div>
         <div>
-          <label htmlFor="hc-mobile" className="block text-[11px] font-bold text-[#102A43] mb-1">
+          <label htmlFor="hc-mobile" className="block text-xs font-bold text-slate-900 mb-1">
             Mobile Number (+91) *
           </label>
           <input
             id="hc-mobile"
             type="tel"
-            inputMode="numeric"
+            inputMode="tel"
             autoComplete="tel"
             value={mobile}
             onChange={(e) => setMobile(e.target.value)}
             placeholder="10-digit mobile"
-            className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
             required
           />
         </div>
@@ -404,7 +404,7 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
 
       <div className="grid grid-cols-2 gap-2.5">
         <div>
-          <label htmlFor="hc-age" className="block text-[11px] font-bold text-[#102A43] mb-1">
+          <label htmlFor="hc-age" className="block text-xs font-bold text-slate-900 mb-1">
             Age (Years) *
           </label>
           <input
@@ -416,19 +416,19 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
             value={age}
             onChange={(e) => setAge(e.target.value)}
             placeholder="e.g. 42"
-            className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
             required
           />
         </div>
         <div>
-          <label htmlFor="hc-gender" className="block text-[11px] font-bold text-[#102A43] mb-1">
+          <label htmlFor="hc-gender" className="block text-xs font-bold text-slate-900 mb-1">
             Gender *
           </label>
           <select
             id="hc-gender"
             value={gender}
             onChange={(e) => setGender(e.target.value as 'male' | 'female' | 'other')}
-            className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
           >
             <option value="male">Male</option>
             <option value="female">Female</option>
@@ -439,7 +439,7 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
         <div>
-          <label htmlFor="hc-date" className="block text-[11px] font-bold text-[#102A43] mb-1">
+          <label htmlFor="hc-date" className="block text-xs font-bold text-slate-900 mb-1">
             Preferred Date *
           </label>
           <input
@@ -449,19 +449,19 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
             max={dates.maxDate}
             value={preferredDate}
             onChange={(e) => setPreferredDate(e.target.value)}
-            className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
             required
           />
         </div>
         <div>
-          <label htmlFor="hc-slot" className="block text-[11px] font-bold text-[#102A43] mb-1">
+          <label htmlFor="hc-slot" className="block text-xs font-bold text-slate-900 mb-1">
             Time Window *
           </label>
           <select
             id="hc-slot"
             value={preferredSlot}
             onChange={(e) => setPreferredSlot(e.target.value)}
-            className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+            className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
           >
             {slotOptions.map((slot) => (
               <option key={slot} value={slot}>
@@ -475,8 +475,8 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
       {bookingType === 'Home Collection' && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
           <div className="sm:col-span-2">
-            <label htmlFor="hc-address" className="block text-[11px] font-bold text-[#102A43] mb-1">
-              <MapPin className="w-3 h-3 inline mr-1 text-[#155E9A]" />
+            <label htmlFor="hc-address" className="block text-xs font-bold text-slate-900 mb-1">
+              <MapPin className="w-3 h-3 inline mr-1 text-[#1D5B9B]" />
               Collection Address &amp; Landmark *
             </label>
             <input
@@ -486,12 +486,12 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
               value={address}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="House no., street / sector, town"
-              className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
               required
             />
           </div>
           <div>
-            <label htmlFor="hc-pincode" className="block text-[11px] font-bold text-[#102A43] mb-1">
+            <label htmlFor="hc-pincode" className="block text-xs font-bold text-slate-900 mb-1">
               Pincode
             </label>
             <input
@@ -502,14 +502,14 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
               value={pincode}
               onChange={(e) => setPincode(e.target.value)}
               placeholder="127306"
-              className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+              className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
             />
           </div>
         </div>
       )}
 
       <div>
-        <label htmlFor="hc-notes" className="block text-[11px] font-bold text-[#102A43] mb-1">
+        <label htmlFor="hc-notes" className="block text-xs font-bold text-slate-900 mb-1">
           Notes for Lab Desk (Optional)
         </label>
         <input
@@ -519,13 +519,13 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="e.g. Fasting sample, tests if not selected above"
-          className="w-full min-h-11 px-3 py-2 rounded-[12px] border border-slate-300 bg-white text-sm text-[#102A43] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#155E9A]/30"
+          className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
         />
       </div>
 
       {selectedItems.length > 0 && (
-        <p className="text-[11px] text-slate-600 bg-white border border-slate-200 rounded-[12px] px-3 py-2">
-          Includes <strong>{selectedItems.length}</strong> selected catalog {selectedItems.length === 1 ? 'item' : 'items'} ({formatInr(subtotal)} published tariff estimate).
+        <p className="text-xs text-slate-600 bg-white border-0 rounded-xl px-3 py-2 tabular-nums">
+          Includes <strong className="text-slate-900">{selectedItems.length}</strong> selected catalog {selectedItems.length === 1 ? 'item' : 'items'} ({formatInr(subtotal)} published tariff estimate).
         </p>
       )}
 
@@ -540,15 +540,20 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
       )}
 
       {errorMsg && (
-        <p role="alert" className="text-xs font-semibold text-[#C62828] bg-red-50 border border-red-200 rounded-[12px] p-2.5">
+        <p role="alert" className="text-xs font-semibold text-[#B91C1C] bg-red-50 border border-red-200 rounded-xl p-2.5">
           {errorMsg}
         </p>
       )}
 
+      <p className="text-xs font-semibold text-emerald-700 bg-emerald-50/80 border-0 rounded-xl px-3 py-2 flex items-center gap-2">
+        <ShieldCheck className="w-4 h-4 shrink-0 text-emerald-700" aria-hidden="true" />
+        <span>Pay after collection (Cash / UPI) — zero advance fee required</span>
+      </p>
+
       <Button
         type="submit"
         disabled={busy || Boolean(CRM_BOOK_BASE && TURNSTILE_SITE_KEY && !turnstileToken)}
-        className="action-button btn-primary squircle-btn apple-pressable w-full min-h-12 h-auto text-sm font-bold rounded-[14px] active:scale-[0.96]"
+        className="action-button btn-primary squircle-btn apple-pressable w-full min-h-12 h-auto text-sm font-bold rounded-xl active:scale-[0.96]"
       >
         {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
         <span>
@@ -560,9 +565,9 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
         </span>
       </Button>
 
-      <p className="text-[10.5px] text-center text-slate-500">
+      <p className="text-xs text-center text-slate-600 leading-[1.6]">
         {CRM_BOOK_BASE
-          ? 'Sent directly to Sawariya Diagnostic Lab reception (`Pay Later`). Slot confirmation follows by phone/WhatsApp.'
+          ? 'Sent directly to Sawariya Diagnostic Lab reception. Slot confirmation follows by phone/WhatsApp.'
           : 'Static copy: request opens WhatsApp to the lab desk. Final slot confirmation follows by phone/WhatsApp.'}
       </p>
     </form>

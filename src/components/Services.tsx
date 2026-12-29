@@ -27,33 +27,27 @@ export function Services() {
   };
 
   return (
-    <section id="services" className="relative fluid-section bg-[#F8FAFC] overflow-hidden">
-      
-      {/* Liquid Mesh Overlay */}
-      <div className="absolute inset-0 pointer-events-none z-0">
-        <div className="absolute top-[10%] right-[-10%] w-[40vw] h-[40vw] bg-teal-600/5 blur-[80px] mix-blend-multiply" />
-      </div>
-
-      <div className="fluid-container relative z-10">
+    <section id="services" className="relative py-14 sm:py-16 lg:py-20 bg-slate-50/60 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         
         {/* Section Header */}
         <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-12 space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 bg-white/80 backdrop-blur-md border border-slate-200/80 px-3.5 py-1 rounded-full shadow-2xs">
-            <Activity className="w-3.5 h-3.5 text-[#0B6E66]" />
-            <span className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">Clinical Specialities</span>
+          <div className="inline-flex items-center gap-1.5 bg-blue-50/90 border-0 px-3.5 py-1 rounded-full">
+            <Activity className="w-3.5 h-3.5 text-[#1D5B9B]" />
+            <span className="text-xs font-bold text-[#1D5B9B] uppercase tracking-wider">Clinical Specialities</span>
           </div>
           
-          <h2 className="text-[clamp(1.75rem,1.2rem+2.5vw,2.75rem)] font-black text-[#0A1128] tracking-tight leading-tight">
+          <h2 className="text-[clamp(1.75rem,1.2rem+2.5vw,2.75rem)] font-black text-slate-900 tracking-[-0.02em] leading-tight">
             Lab Tests We Run Here
           </h2>
           
-          <p className="text-sm sm:text-base text-slate-600 font-normal leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 font-normal leading-[1.6]">
             Routine blood counts, thyroid, and hormone tests are run on our own machines opposite R.S. Sangwan Hospital.
           </p>
         </div>
 
         {/* Services Grid with Peacock Department Spines & Biomarker Tags */}
-        <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 overflow-x-auto sm:overflow-visible pb-3.5 sm:pb-0 scrollbar-none snap-x snap-mandatory">
+        <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto sm:overflow-visible pb-3.5 sm:pb-0 scrollbar-none snap-x snap-mandatory">
           {servicesList.map((service, index) => (
             <m.div
               key={service.title}
@@ -62,33 +56,33 @@ export function Services() {
               transition={{ duration: 0.4, delay: index * 0.05 }}
               viewport={{ once: true }}
               onClick={() => navigateToTests(service.searchQuery)}
-              className={`peacock-test-card ${service.spineClass || 'spine-biochem'} min-w-[270px] sm:min-w-0 snap-start flex-shrink-0 sm:flex-shrink p-4 sm:p-5 cursor-pointer flex flex-col justify-between group rounded-[22px] bg-white border border-slate-200/80 transition-all duration-300 hover:shadow-lg relative overflow-hidden`}
+              className="min-w-[270px] sm:min-w-0 snap-start flex-shrink-0 sm:flex-shrink p-5 cursor-pointer flex flex-col justify-between group rounded-2xl bg-white border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.05)] transition-all duration-300 hover:border-slate-300 hover:shadow-[0_10px_30px_rgb(15,23,42,0.08)] relative overflow-hidden"
             >
               <div>
-                {/* Header: Icon + Method Badge */}
+                {/* Header: Icon + Borderless Method Badge */}
                 <div className="flex items-center justify-between mb-4">
-                  <div className="w-[48px] h-[44px] rounded-[14px] border border-slate-200/90 bg-slate-50 text-[#102A43] flex items-center justify-center group-hover:bg-[#102A43] group-hover:text-white transition-colors duration-200 shadow-2xs">
+                  <div className="w-12 h-11 rounded-xl border-0 bg-blue-50 text-[#1D5B9B] flex items-center justify-center group-hover:bg-[#1D5B9B] group-hover:text-white transition-colors duration-200">
                     <service.icon className="w-5 h-5 sm:w-6 sm:h-6" />
                   </div>
                   {service.methodBadge && (
-                    <span className="flex items-center gap-1 text-[10px] sm:text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-slate-200/80 bg-slate-100 text-slate-700 shadow-2xs">
-                      <ShieldCheck className="w-3 h-3 text-[#155E9A]" /> {service.methodBadge}
+                    <span className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border-0 bg-slate-100 text-slate-700">
+                      <ShieldCheck className="w-3 h-3 text-[#1D5B9B]" /> {service.methodBadge}
                     </span>
                   )}
                 </div>
                 
                 {/* Content */}
-                <h3 className="font-bold text-base sm:text-lg text-[#0A1128] mb-1.5 group-hover:text-[#155E9A] transition-colors leading-snug">
+                <h3 className="font-bold text-base sm:text-lg text-slate-900 mb-1.5 group-hover:text-[#1D5B9B] transition-colors leading-snug">
                   {service.title}
                 </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                <p className="text-xs sm:text-sm text-slate-600 leading-[1.6] font-normal">
                   {service.description}
                 </p>
 
                 {/* Clickable Biomarker Tags */}
                 {service.biomarkers && service.biomarkers.length > 0 && (
                   <div className="mt-3.5 pt-3 border-t border-slate-100">
-                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                    <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 mb-1.5">
                       Key Biomarkers &amp; Tests:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -100,7 +94,7 @@ export function Services() {
                             e.stopPropagation();
                             navigateToTests(biomarker);
                           }}
-                          className="text-[11px] font-semibold px-2 py-0.5 rounded-[10px] bg-slate-50 border border-slate-200/90 text-slate-700 hover:bg-[#0A1128] hover:text-white hover:border-[#0A1128] transition-colors cursor-pointer shadow-2xs squircle-btn apple-pressable active:scale-[0.96]"
+                          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-50/70 border border-slate-200/80 text-slate-700 hover:bg-[#1D5B9B] hover:text-white hover:border-[#1D5B9B] transition-colors cursor-pointer squircle-btn apple-pressable active:scale-[0.96]"
                         >
                           {biomarker}
                         </button>
@@ -112,7 +106,7 @@ export function Services() {
 
               {/* Bottom Action Hint */}
               <div className="pt-3.5 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
-                <span className="text-[11px] text-slate-500 font-medium">
+                <span className="text-[11px] text-slate-600 font-medium">
                   In-House Testing
                 </span>
                 <button
@@ -122,7 +116,7 @@ export function Services() {
                     navigateToTests(service.searchQuery);
                   }}
                   aria-label={`View tests for ${service.title}`}
-                  className="flex items-center gap-1 text-[#155E9A] group-hover:text-[#0F4775] font-bold transition-transform group-hover:translate-x-0.5 text-xs cursor-pointer px-2.5 -mr-2.5 rounded-[10px] hover:bg-blue-50/70 squircle-btn apple-pressable"
+                  className="min-h-[44px] flex items-center gap-1 text-[#1D5B9B] group-hover:text-blue-800 font-bold transition-transform group-hover:translate-x-0.5 text-xs cursor-pointer px-2.5 -mr-2.5 rounded-lg hover:bg-blue-50/70 squircle-btn apple-pressable focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   <span>View Tests</span>
                   <ArrowRight className="w-3.5 h-3.5 ml-0.5" aria-hidden="true" />
@@ -137,9 +131,9 @@ export function Services() {
           <button
             type="button"
             onClick={() => navigateToTests('', 'tests')}
-            className="action-button btn-specular-sapphire squircle-btn apple-pressable px-6 py-3.5 text-xs sm:text-sm font-bold active:scale-[0.96] shadow-md inline-flex items-center gap-2 cursor-pointer"
+            className="action-button squircle-btn apple-pressable min-h-12 px-6 py-3 rounded-xl bg-[#1D5B9B] hover:bg-blue-800 text-white text-xs sm:text-sm font-bold active:scale-[0.96] shadow-sm inline-flex items-center gap-2 cursor-pointer transition-colors tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
           >
-            <Activity className="w-4 h-4 text-cyan-200" />
+            <Activity className="w-4 h-4 text-blue-100" />
             <span>Explore All {publishedTests.length} Individual Lab Tests</span>
             <ArrowRight className="w-4 h-4" />
           </button>

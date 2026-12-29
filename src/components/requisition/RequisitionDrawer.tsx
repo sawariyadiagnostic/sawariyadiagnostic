@@ -6,13 +6,8 @@ import { MetricDisplay } from '@/components/ui/MetricDisplay';
 import { siteConfig, whatsappHref } from '@/config/site';
 import { OUTSTATION_COLLECTION_POLICY } from '@/data/serviceCoverage';
 import { formatInr } from '@/lib/utils';
-import { useRequisition } from './RequisitionContext';
-
-const CITRATE_TUBE_REGEX = /\b(?:pt|inr|aptt|coagulation|d-dimer|prothrombin(?:\s+time)?)\b/i;
-
-export function needsCitrateTube(text: string): boolean {
-  return CITRATE_TUBE_REGEX.test(text);
-}
+import { needsCitrateTube } from '@/utils/clinicalMetadata';
+import { useRequisition } from './requisition-store';
 
 export function RequisitionDrawer() {
   const { selectedTests, selectedPanels, clearRequest, toggleTest, togglePanel, isOpen, setOpen } = useRequisition();
@@ -182,24 +177,24 @@ export function RequisitionDrawer() {
             )}
 
             <ul className="space-y-2" aria-label="Selected tests">
-              {selectedPanels.map((panel) => <li key={panel.id} className="flex items-center justify-between gap-3 rounded-[14px] border border-blue-200/80 bg-blue-50/30 p-3 apple-squircle-inner">
+              {selectedPanels.map((panel) => <li key={panel.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-blue-50/40 p-3 apple-squircle-inner">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <h3 className="text-sm font-bold leading-snug text-[#102A43]">{panel.name}</h3>
-                    {panel.shortCode && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100/80 text-[#155E9A]">{panel.shortCode}</span>}
+                    <h3 className="text-sm font-bold leading-snug text-slate-900">{panel.name}</h3>
+                    {panel.shortCode && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100/80 text-[#1D5B9B]">{panel.shortCode}</span>}
                   </div>
-                  <p className="text-[11px] text-slate-500 mt-0.5">{panel.parameters.length} parameters • {panel.turnaroundEstimate}</p>
-                  <button type="button" onClick={() => togglePanel(panel.id)} aria-label={`Remove ${panel.name} from request`} className="mt-2 min-h-11 px-2.5 py-1 text-xs font-bold text-[#C62828] hover:bg-red-50 rounded-[10px] squircle-btn apple-pressable active:scale-[0.96] cursor-pointer inline-flex items-center">Remove</button>
+                  <p className="text-xs text-slate-600 mt-0.5 tabular-nums">{panel.parameters.length} parameters • {panel.turnaroundEstimate}</p>
+                  <button type="button" onClick={() => togglePanel(panel.id)} aria-label={`Remove ${panel.name} from request`} className="mt-2 min-h-11 px-2.5 py-1 text-xs font-bold text-[#B91C1C] hover:bg-red-50 rounded-lg squircle-btn apple-pressable active:scale-[0.96] cursor-pointer inline-flex items-center">Remove</button>
                 </div>
-                <strong className="shrink-0 text-sm text-[#102A43]">{formatInr(panel.transparentPrice)}</strong>
+                <strong className="shrink-0 text-sm text-slate-900 tabular-nums">{formatInr(panel.transparentPrice)}</strong>
               </li>)}
 
-              {selectedTests.map((test) => <li key={test.id} className="flex items-center justify-between gap-3 rounded-[14px] border border-slate-200 p-3 apple-squircle-inner">
+              {selectedTests.map((test) => <li key={test.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 p-3 apple-squircle-inner">
                 <div className="min-w-0">
-                  <h3 className="text-sm font-bold leading-snug text-[#102A43]">{test.name}</h3>
-                  <button type="button" onClick={() => toggleTest(test.id)} aria-label={`Remove ${test.name} from request`} className="mt-2 min-h-11 px-2.5 py-1 text-xs font-bold text-[#C62828] hover:bg-red-50 rounded-[10px] squircle-btn apple-pressable active:scale-[0.96] cursor-pointer inline-flex items-center">Remove</button>
+                  <h3 className="text-sm font-bold leading-snug text-slate-900">{test.name}</h3>
+                  <button type="button" onClick={() => toggleTest(test.id)} aria-label={`Remove ${test.name} from request`} className="mt-2 min-h-11 px-2.5 py-1 text-xs font-bold text-[#B91C1C] hover:bg-red-50 rounded-lg squircle-btn apple-pressable active:scale-[0.96] cursor-pointer inline-flex items-center">Remove</button>
                 </div>
-                <strong className="shrink-0 text-sm text-[#102A43]">{formatInr(test.price)}</strong>
+                <strong className="shrink-0 text-sm text-slate-900 tabular-nums">{formatInr(test.price)}</strong>
               </li>)}
             </ul>
             <div className="mt-5 rounded-[14px] border border-slate-200/90 bg-slate-50/90 p-3.5 flex items-center justify-between apple-squircle-inner">

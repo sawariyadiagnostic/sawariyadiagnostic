@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0",
-  "generatedAt": "2026-12-28T20:20:37.557Z",
+  "generatedAt": "2026-12-29T00:00:00.000Z",
   "lab": {
     "name": "Sawariya Diagnostic Lab",
     "address": "1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306",
@@ -12,7 +12,7 @@
     "phone": "+91 99919 41207",
     "whatsapp": "919991941207",
     "email": "info@sawariyadiagnostics.com",
-    "labHours": "Lab open 24*7",
+    "labHours": "Lab open 24×7",
     "homeCollectionHours": "07:00 AM–07:00 PM",
     "reportTurnaround": "Reports verified within 12 hours",
     "mapsUrl": "https://maps.app.goo.gl/Kcxzwy1dq65FB6g8A"
@@ -34,7 +34,7 @@
       "region": "Haryana",
       "postalCode": "127306",
       "country": "IN",
-      "labHours": "Lab open 24*7",
+      "labHours": "Lab open 24×7",
       "homeCollectionHours": "07:00 AM–07:00 PM",
       "reportTurnaround": "Reports verified within 12 hours",
       "phone": "+91 99919 41207",
@@ -67,10 +67,10 @@
         "id": "charkhi-dadri",
         "name": "Charkhi Dadri",
         "state": "Haryana",
-        "corridor": "Charkhi Dadri Central 24*7 Hub",
-        "routeWindow": "07:00 AM – 07:00 PM (Lab open 24*7)",
+        "corridor": "Charkhi Dadri Central 24×7 Hub",
+        "routeWindow": "07:00 AM – 07:00 PM (Lab open 24×7)",
         "minOrderInr": 0,
-        "note": "Central 24*7 laboratory at 1st Floor, Opp. R.S. Sangwan Hospital, Loharu Road, with daily city & village doorstep routes.",
+        "note": "Central 24×7 laboratory at 1st Floor, Opp. R.S. Sangwan Hospital, Loharu Road, with daily city & village doorstep routes.",
         "synonyms": [
           "Dadri",
           "Charkhi",

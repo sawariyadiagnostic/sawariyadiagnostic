@@ -267,7 +267,7 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
     await expect(dialog).toBeVisible();
 
     const mobileInput = dialog.getByLabel(/Registered 10-Digit Mobile/i);
-    await expect(mobileInput).toHaveAttribute('inputmode', 'numeric');
+    await expect(mobileInput).toHaveAttribute('inputmode', 'tel');
     await mobileInput.fill('8307633852');
     await dialog.getByRole('button', { name: /Send Verification OTP/i }).click();
 
