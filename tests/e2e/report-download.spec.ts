@@ -55,7 +55,7 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
   let flabsUrl = '';
   const mockHttpsBase = 'https://flabs.e2e.test';
   let appUrl = '';
-  let mode: 'runa' | 'empty' | 'outage' = 'runa';
+  let mode: 'runa' | 'family' | 'empty' | 'outage' = 'runa';
   let phoneCounter = 0;
 
   test.beforeAll(async () => {
@@ -129,18 +129,27 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
           res.end('[]');
           return;
         }
-        res.end(
-          JSON.stringify([
-            {
-              _id: '6b28f0b1c14a1d82c8c0ff01',
-              reportUrl: `${mockHttpsBase}/report/6b28f0b1c14a1d82c8c0ff01.pdf`,
-              reportDate: '2026-12-21T18:56:11.222Z',
-              labName: 'Sawariya Diagnostic Lab',
-              patientName: 'RUNA DEVI ',
-              tests: ['HAEMOGRAM (CBC+ESR)', 'THYROID PROFILE FREE ', 'TOTAL IgE'],
-            },
-          ]),
-        );
+        const items = [
+          {
+            _id: '6b28f0b1c14a1d82c8c0ff01',
+            reportUrl: `${mockHttpsBase}/report/6b28f0b1c14a1d82c8c0ff01.pdf`,
+            reportDate: '2026-12-21T18:56:11.222Z',
+            labName: 'Sawariya Diagnostic Lab',
+            patientName: 'RUNA DEVI ',
+            tests: ['HAEMOGRAM (CBC+ESR)', 'THYROID PROFILE FREE ', 'TOTAL IgE'],
+          },
+        ];
+        if (mode === 'family') {
+          items.push({
+            _id: '6b28f0b1c14a1d82c8c0ff02',
+            reportUrl: `${mockHttpsBase}/report/6b28f0b1c14a1d82c8c0ff02.pdf`,
+            reportDate: '2026-12-22T09:30:00.000Z',
+            labName: 'Sawariya Diagnostic Lab',
+            patientName: 'AMIT KUMAR',
+            tests: ['SENSITIVE PANEL'],
+          });
+        }
+        res.end(JSON.stringify(items));
         return;
       }
 
@@ -268,6 +277,7 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
 
     const mobileInput = dialog.getByLabel(/Registered 10-Digit Mobile/i);
     await expect(mobileInput).toHaveAttribute('inputmode', 'tel');
+    await expect(dialog).toContainText(/By requesting an OTP, you confirm you are the patient/i);
     await mobileInput.fill('8307633852');
     await dialog.getByRole('button', { name: /Send Verification OTP/i }).click();
 
@@ -350,9 +360,27 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
 
     await homeSection.getByLabel(/Patient Name/i).fill('Runa Devi');
     await homeSection.getByLabel(/Mobile Number/i).fill('8307633852');
-    await homeSection.getByLabel(/Age \(Years\)/i).fill('42');
+    await homeSection.getByLabel(/Age \(Years\)/i).fill('10');
     await homeSection.getByLabel(/Collection Address/i).fill('Loharu Road, Charkhi Dadri');
-    await homeSection.getByRole('button', { name: /Send Booking to Lab Software/i }).click();
+
+    const submitBtn = homeSection.getByRole('button', { name: /Send Booking to Lab Software/i });
+
+    // Submitting without DPDP consent is blocked cleanly
+    await submitBtn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await submitBtn.click();
+    await expect(homeSection).toContainText(/Please accept the data processing consent notice/i);
+
+    // Minor age requires Guardian Confirmation before submitting
+    await homeSection.getByLabel(/I consent to Sawariya Diagnostic Lab processing/i).check();
+    await expect(homeSection.getByLabel(/Guardian Confirmation \(Under 18\)/i)).toBeVisible();
+    await submitBtn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await submitBtn.click();
+    await expect(homeSection).toContainText(/parent or legal guardian consent/i);
+
+    // Adult age + unchecked minor requirement submits cleanly
+    await homeSection.getByLabel(/Age \(Years\)/i).fill('42');
+    await submitBtn.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    await submitBtn.click();
 
     await expect(homeSection.getByText('Request Received at Lab Desk')).toBeVisible({ timeout: 10_000 });
     await expect(homeSection.getByText('Pre-Booked')).toBeVisible();
@@ -375,5 +403,25 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
     expect(overflow).toBe(false);
+  });
+
+  test('protects shared family numbers until patient profile is explicitly chosen', async ({ page }) => {
+    test.setTimeout(90_000);
+    mode = 'family';
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto(appUrl, { waitUntil: 'load' });
+
+    await page.getByRole('button', { name: /Report assistance/i }).first().click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel(/Registered 10-Digit Mobile/i).fill('8307633855');
+    await dialog.getByRole('button', { name: /Send Verification OTP/i }).click();
+    await dialog.getByLabel(/Enter 4-Digit OTP/i).fill('2052');
+    await dialog.getByRole('button', { name: /Verify & View Reports/i }).click();
+
+    await expect(dialog).toContainText(/Shared family mobile detected/i);
+    await expect(dialog).not.toContainText('SENSITIVE PANEL');
+    await dialog.getByRole('button', { name: 'RUNA DEVI' }).click();
+    await expect(dialog).toContainText('HAEMOGRAM (CBC+ESR)');
+    await expect(dialog).not.toContainText('SENSITIVE PANEL');
   });
 });

@@ -371,7 +371,7 @@ export function HomeCollection() {
                   <div className="text-xs">
                     <span className="font-extrabold text-amber-800 tabular-nums">02:00 PM • Digital Report Verification</span>
                     <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
-                      Doctor-verified PDF report delivered straight to your WhatsApp with full biomarker breakdown.
+                      Doctor-verified PDF report ready via OTP-verified online download (or WhatsApp on patient request) with full biomarker breakdown.
                     </p>
                   </div>
                 </div>

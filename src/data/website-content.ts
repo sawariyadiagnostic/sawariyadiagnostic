@@ -268,6 +268,6 @@ export const homeCollection = {
     "Charkhi Dadri & Surrounding Areas",
     "Early Fasting Slots (From 07:00 AM)",
     "Senior Citizen Priority Care",
-    "Digital WhatsApp PDF Reports"
+    "OTP-Verified Online Report Download"
   ]
 };

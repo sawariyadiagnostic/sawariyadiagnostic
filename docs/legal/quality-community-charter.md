@@ -7,7 +7,7 @@ Document Identifier: SDL-QMS-CC-2026-V2
 Document Classification: Public Clinical Governance & Community Operations Charter
 Version: 2.0-Legal Standard
 Operating Facility: Sawariya Diagnostic Lab, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
-Official Communications: +91 99919 41207 | sawariyadiagnosticckd11@gmail.com
+Official Communications: +91 99919 41207 | info@sawariyadiagnostics.com
 Applicable Quality Standards: NABL ISO 15189:2022 Principles | Clinical Establishments Act Framework | DPDP Act, 2023
 ________________
 REGULATORY AND CLINICAL PREAMBLE:
@@ -254,7 +254,7 @@ Statutory Designation
 	Direct Contact Helpline
 	+91 99919 41207
 	Official Grievance Email
-	sawariyadiagnosticckd11@gmail.com
+	info@sawariyadiagnostics.com
 	Standard Operating Timelines
 	Initial Acknowledgment: 24–48 Hours
 	

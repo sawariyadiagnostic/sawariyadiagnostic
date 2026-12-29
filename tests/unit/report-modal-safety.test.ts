@@ -117,6 +117,8 @@ describe('ReportDownloadModal safety helpers', () => {
     expect(reportModalSource).toContain('aria-describedby="report-otp-hint"');
     expect(reportModalSource).toContain('VITE_TURNSTILE_SITE_KEY');
     expect(reportModalSource).toContain('turnstileToken');
+    expect(reportModalSource).toContain('patientNameMatch');
+    expect(reportModalSource).toContain('By requesting an OTP, you confirm you are the patient or authorized to access reports linked to this number.');
     expect(drawerSource).toContain('aria-modal="true"');
   });
 });

@@ -900,4 +900,73 @@ describe('Flabs patient report proxy worker contract', () => {
     const evictedRes = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken: 'fifo-tok-0' }, '192.0.2.200', fifoEnv);
     expect(evictedRes.status).toBe(200);
   });
+
+  it('records 365-day hashed KV audit logs and filters shared family reports by patientNameMatch', async () => {
+    const kvWrites: Array<{ key: string; value: string; ttl?: number }> = [];
+    const auditKv = {
+      async get() {
+        return null;
+      },
+      async put(key: string, value: string, opts?: { expirationTtl?: number }) {
+        kvWrites.push({ key, value, ttl: opts?.expirationTtl });
+      },
+    };
+
+    state.reportsByLab['68c2b27bef5480d06eccd24d'] = [
+      {
+        _id: 'rep-runa',
+        reportUrl: `${baseUrl}/report/rep-runa.pdf`,
+        reportDate: '2026-12-21T18:56:11.222Z',
+        labName: 'Sawariya Diagnostic Lab',
+        patientName: 'RUNA DEVI',
+        tests: ['HAEMOGRAM (CBC+ESR)'],
+      },
+      {
+        _id: 'rep-amit',
+        reportUrl: `${baseUrl}/report/rep-amit.pdf`,
+        reportDate: '2026-12-22T10:00:00.000Z',
+        labName: 'Sawariya Diagnostic Lab',
+        patientName: 'AMIT KUMAR',
+        tests: ['HIV SCREENING'],
+      },
+    ];
+
+    const envWithKv = { ...makeEnv({ FLABS_CLIENT_ID: 'client-id-audit' }), REPORT_STATE: auditKv };
+    const reqRes = await callWorker('/api/reports/otp/request', { mobile: '8307633859' }, '203.0.113.210', envWithKv);
+    expect(reqRes.status).toBe(200);
+    const { otpToken } = (await reqRes.json()) as { otpToken: string };
+
+    const verRes = await callWorker('/api/reports/otp/verify', { otp: '2052', otpToken }, '203.0.113.210', envWithKv);
+    expect(verRes.status).toBe(200);
+    const { patientToken } = (await verRes.json()) as { patientToken: string };
+
+    const filteredRes = await callWorker(
+      '/api/reports/list',
+      { patientToken, patientNameMatch: 'runa' },
+      '203.0.113.210',
+      envWithKv,
+    );
+    expect(filteredRes.status).toBe(200);
+    const filteredJson = (await filteredRes.json()) as {
+      reports: Array<{ patientName: string; fileToken: string }>;
+    };
+    expect(filteredJson.reports).toHaveLength(1);
+    expect(filteredJson.reports[0].patientName).toBe('RUNA DEVI');
+
+    const dlRes = await callWorker(
+      '/api/reports/file',
+      { fileToken: filteredJson.reports[0].fileToken, filename: 'Sawariya-Report-2026-12-21.pdf' },
+      '203.0.113.210',
+      envWithKv,
+    );
+    expect(dlRes.status).toBe(200);
+
+    const auditEntries = kvWrites.filter((entry) => entry.key.startsWith('audit:'));
+    expect(auditEntries.length).toBe(4);
+    for (const entry of auditEntries) {
+      expect(entry.ttl).toBe(365 * 24 * 60 * 60);
+      expect(entry.value).not.toContain('8307633859');
+      expect(entry.value).not.toContain('203.0.113.210');
+    }
+  });
 });

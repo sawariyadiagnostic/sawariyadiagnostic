@@ -80,6 +80,8 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
   const [address, setAddress] = useState('');
   const [pincode, setPincode] = useState('');
   const [notes, setNotes] = useState('');
+  const [dpdpConsent, setDpdpConsent] = useState(false);
+  const [guardianConsent, setGuardianConsent] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState('');
   const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -105,6 +107,9 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
 
   const subtotal = useMemo(() => selectedItems.reduce((sum, i) => sum + i.price, 0), [selectedItems]);
   const slotOptions = bookingType === 'Home Collection' ? HOME_SLOTS : WALKIN_SLOTS;
+  const parsedAgeValue = Number(age);
+  const isMinorPatient =
+    age.trim() !== '' && Number.isFinite(parsedAgeValue) && parsedAgeValue >= 0 && parsedAgeValue < 18;
 
   const handleModeSwitch = (mode: 'Home Collection' | 'Lab Walk-In (Loharu Road)') => {
     setBookingType(mode);
@@ -139,6 +144,14 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
     }
     if (pincode.trim() && !/^\d{6}$/.test(pincode.trim())) {
       setErrorMsg('Pincode must be 6 digits or left blank.');
+      return;
+    }
+    if (!dpdpConsent) {
+      setErrorMsg('Please accept the data processing consent notice before submitting.');
+      return;
+    }
+    if (isMinorPatient && !guardianConsent) {
+      setErrorMsg('For a patient under 18, please confirm parent or legal guardian consent.');
       return;
     }
 
@@ -316,6 +329,8 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
           onClick={() => {
             setReceipt(null);
             setErrorMsg('');
+            setDpdpConsent(false);
+            setGuardianConsent(false);
           }}
           className="w-full min-h-11 text-xs font-bold text-slate-600 hover:text-[#102A43] underline decoration-dotted cursor-pointer"
         >
@@ -414,7 +429,10 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
             max={120}
             inputMode="numeric"
             value={age}
-            onChange={(e) => setAge(e.target.value)}
+            onChange={(e) => {
+              setAge(e.target.value);
+              setErrorMsg('');
+            }}
             placeholder="e.g. 42"
             className="w-full min-h-[44px] px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-900 tabular-nums focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
             required
@@ -539,6 +557,57 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
         />
       )}
 
+      <div className="rounded-xl bg-white border border-slate-200/90 p-3 space-y-2.5 text-xs text-slate-700">
+        <p className="leading-[1.55]">
+          <strong className="text-slate-900">DPDP Consent &amp; Data Notice:</strong> We collect your name, mobile, age, gender, address, and test selection solely to schedule sample collection and issue diagnostic reports. You may withdraw consent or request access, correction, or erasure via{' '}
+          <a href={`mailto:${siteConfig.contact.email}`} className="font-semibold text-[#1D5B9B] hover:underline">
+            {siteConfig.contact.email}
+          </a>{' '}
+          (with the right to complain to the Data Protection Board of India if unresolved).{' '}
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-legal', { detail: 'privacy' }))}
+            className="font-bold text-[#1D5B9B] hover:underline cursor-pointer"
+          >
+            View Privacy Policy
+          </button>
+        </p>
+
+        <label htmlFor="hc-dpdp-consent" className="flex items-start gap-2.5 min-h-[44px] py-1 cursor-pointer select-none">
+          <input
+            id="hc-dpdp-consent"
+            type="checkbox"
+            checked={dpdpConsent}
+            onChange={(e) => {
+              setDpdpConsent(e.target.checked);
+              setErrorMsg('');
+            }}
+            className="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-[#1D5B9B] focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer"
+          />
+          <span className="leading-[1.45] text-slate-800">
+            I consent to Sawariya Diagnostic Lab processing these details for sample collection and diagnostic reporting. *
+          </span>
+        </label>
+
+        {isMinorPatient && (
+          <label htmlFor="hc-minor-consent" className="flex items-start gap-2.5 min-h-[44px] py-1 cursor-pointer select-none rounded-lg bg-amber-50/70 px-2.5">
+            <input
+              id="hc-minor-consent"
+              type="checkbox"
+              checked={guardianConsent}
+              onChange={(e) => {
+                setGuardianConsent(e.target.checked);
+                setErrorMsg('');
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-amber-400 text-[#1D5B9B] focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer"
+            />
+            <span className="leading-[1.45] text-amber-950 font-medium">
+              Guardian Confirmation (Under 18): I confirm that I am the parent or legal guardian giving verifiable consent for minor testing. *
+            </span>
+          </label>
+        )}
+      </div>
+
       {errorMsg && (
         <p role="alert" className="text-xs font-semibold text-[#B91C1C] bg-red-50 border border-red-200 rounded-xl p-2.5">
           {errorMsg}
@@ -553,7 +622,7 @@ export function HomeVisitBookingCard({ onClose }: { onClose?: () => void }) {
       <Button
         type="submit"
         disabled={busy || Boolean(CRM_BOOK_BASE && TURNSTILE_SITE_KEY && !turnstileToken)}
-        className="action-button btn-primary squircle-btn apple-pressable w-full min-h-12 h-auto text-sm font-bold rounded-xl active:scale-[0.96]"
+        className="action-button btn-primary squircle-btn apple-pressable w-full min-h-12 h-auto text-sm font-bold rounded-xl active:scale-[0.96] scroll-mb-28"
       >
         {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
         <span>

@@ -134,7 +134,7 @@ export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> =
           <div>
             <h3 className="font-bold text-slate-900 text-sm">Same-Day Digital Reports</h3>
             <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
-              Routine blood counts ready in <span className="whitespace-nowrap tabular-nums">2–4 hours</span>; PDF reports delivered directly to your WhatsApp.
+              Routine blood counts ready in <span className="whitespace-nowrap tabular-nums">2–4 hours</span>; PDF reports available via OTP-verified download (WhatsApp copy on request).
             </p>
           </div>
         </div>

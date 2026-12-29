@@ -271,7 +271,7 @@ export function RequisitionDrawer() {
                 <span>Have a Doctor's Prescription Slip?</span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
-                Skip manual test searches. Share a photo of your doctor's slip on WhatsApp to confirm tests and collection times.
+                Skip manual test searches. Share a photo of your doctor&apos;s slip on WhatsApp to confirm tests and pricing (photos are deleted from reception devices within 30 days).
               </p>
               <Button asChild className="btn-secondary squircle-btn apple-pressable min-h-11 w-full text-xs font-bold text-white rounded-[14px] active:scale-[0.96]">
                 <a href={prescriptionWhatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Share doctor prescription on WhatsApp">

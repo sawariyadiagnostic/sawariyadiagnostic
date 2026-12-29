@@ -8,7 +8,7 @@ Document Version: 2.0-Operative Standard
 Effective Date: October 1, 2025
 Governing Jurisdiction: Republic of India (DPDP Act, 2023 Compliance Architecture)
 Registered Facility: Sawariya Diagnostic Lab, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
-Official Communications Desk:  +91 99919 41207 | sawariyadiagnosticckd11@gmail.com
+Official Communications Desk:  +91 99919 41207 | info@sawariyadiagnostics.com
 
 
 ________________
@@ -127,7 +127,7 @@ ________________
 
 
 * Immutability of Verified Clinical Reports: A diagnostic report verified and digitally signed by our consulting pathologist is an official legal-medical document. In accordance with clinical accreditation standards, verified diagnostic records cannot be retroactively altered, expunged, or deleted on request. If a clinical re-evaluation or test rerun occurs, an official "Amended Supplementary Report" is issued, preserving the original test result and providing an unalterable audit log explaining the clinical adjustment.
-* Digital Communication Security: Electronic report dispatch via WhatsApp, SMS, or Email provides accessible patient care. While our transport infrastructure is encrypted, end-user terminal privacy depends on your device security. You are responsible for maintaining custody of your phone number and downloaded files. Physical hard-copy reports remain available at our laboratory reception desk at all times.
+* Digital Communication Security & OTP Download: Verified diagnostic PDFs are accessed primarily through our OTP-verified online report download flow using short-lived (15-minute), single-session signed links over HTTPS/TLS. Digital sharing via WhatsApp or Email is provided only upon explicit patient request. Prescription photos shared via WhatsApp for rate quotes are used solely to confirm test pricing and home collection scheduling and are deleted from reception devices within 30 days. Physical hard-copy reports remain available at our laboratory reception desk at all times.
 * Medical Advisory Disclaimer: Laboratory test findings reflect analytical values of the specific specimen submitted at a given time. Analytical values must be evaluated in conjunction with clinical symptoms, medical history, and physical examination by a registered physician. Laboratory reports do not constitute independent prescriptions, medical diagnoses, or therapeutic directives.
 
 
@@ -139,7 +139,7 @@ Sawariya Diagnostic Lab implements technical, organizational, and physical safeg
 * Data Encryption Standards: All digital web transit and API endpoints utilize Transport Layer Security (TLS 1.3). LIS database backups and archived records are encrypted at rest using Advanced Encryption Standard (AES-256).
 * Role-Based Access Control (RBAC): Technical access is compartmentalized. Front-desk receptionists are limited to demographic and billing modules; phlebotomists access sample collection queues; laboratory technicians access instrument entry portals; only authorized pathologists possess cryptographic signing keys to validate diagnostic reports.
 * Physical Laboratory Perimeter Security: Central processing analyzer suites, cold-storage units, and server consoles are housed within controlled-access zones protected by continuous CCTV monitoring and physical authorization checks.
-* Comprehensive Audit Trails: The LIS captures immutable, time-stamped audit logs for every record creation, test modification, report view, download, or printing event.
+* Comprehensive Audit Trails: The LIS and our OTP report gateway capture time-stamped audit logs (for 1 year per DPDP Rules, 2025) recording OTP verification requests, report queries, and PDF download events using non-PII cryptographic hashes alongside LIS accession trails.
 * Breach Notification Protocol: In the event of a confirmed personal data breach posing risk to Data Principals, the Lab will notify the Data Protection Board of India (DPBI) and affected individuals in full accordance with the DPDP Act, 2023.
 ________________
 7. Data Retention and Statutory Disposal Schedule
@@ -163,9 +163,12 @@ Record Category
 	Tax Invoices, Billing Logs & Accounts
 	8 Financial Years
 	Central Goods and Services Tax (CGST) Act, 2017; Income Tax Act, 1961.
-	Web Server & System Access Logs
-	180 Days
-	CERT-In Cyber Security Directions (Section 70B, IT Act).
+	Web Server, OTP Access & Download Audit Logs
+	Minimum 1 Year (365 Days)
+	DPDP Rules, 2025 audit trail retention & CERT-In Cyber Security Directions (Section 70B, IT Act).
+	Prescription Quote Images (WhatsApp Reception Chat)
+	Up to 30 Days
+	Used solely to prepare price quotes and collection slots; purged from reception devices after quoting.
 	________________
 8. Patient Choices and Statutory Rights
 
@@ -185,7 +188,7 @@ ________________
 9. Cookies and Web Technologies
 
 
-Our website uses strictly necessary session cookies required for core functionalities, including Cross-Site Request Forgery (CSRF) protection and secure report verification sessions. We do not employ third-party advertising trackers, cross-site profiling cookies, or invasive marketing pixels. Disabling essential cookies via browser settings may prevent appointment submission and online report lookup features.
+Our website does not use third-party advertising trackers, behavioral profiling pixels, or marketing cookies. OTP report lookup sessions are held strictly in volatile browser memory (never persisted in cookies, localStorage, or sessionStorage) and wipe automatically on dialog close or idle timeout. Cloudflare Turnstile bot-protection checks may be used on booking and OTP forms strictly to prevent automated abuse.
 ________________
 10. Policy Governance and Revisions
 
@@ -195,10 +198,11 @@ ________________
 11. Statutory Grievance Redressal and Contact Details
 
 
-In accordance with the Digital Personal Data Protection Act, 2023, and Rule 3(2) of the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, Sawariya Diagnostic Lab has appointed an official Grievance Redressal Officer:
-* Designation: Grievance Redressal & Data Protection Officer
+In accordance with the Digital Personal Data Protection Act, 2023 (Sections 8(10) and 11–14), the DPDP Rules, 2025, and Rule 3(2) of the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, Sawariya Diagnostic Lab maintains a designated Grievance Redressal Officer for patient data access, correction, erasure, consent withdrawal, and complaint escalation:
+* Named Officer / Designation: Rupesh Kadian — Grievance Redressal & Data Protection Officer
 * Entity: Sawariya Diagnostic Lab
-* Facility Address: Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
-* Direct Telephone: +91 99919 41207
-* Official Privacy & Grievance Desk: sawariyadiagnosticckd11@gmail.com
-* Resolution Standard: Written acknowledgement issued within 48 business hours; complete grievance investigation and final disposition provided within 30 calendar days.
+* Facility Address: 1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
+* Direct Telephone: +91 83076 33852
+* Official Privacy & Grievance Desk: info@sawariyadiagnostics.com
+* Resolution Standard: Written acknowledgement issued within 48 business hours; complete grievance investigation and final disposition within 30 calendar days (and never exceeding the 90-day statutory ceiling under DPDP Rules, 2025).
+* Escalation to Data Protection Board of India: If a grievance remains unresolved or you are unsatisfied with our response, you retain the statutory right under Section 13 of the DPDP Act, 2023 to file a complaint with the Data Protection Board of India (DPBI).

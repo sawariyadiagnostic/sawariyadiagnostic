@@ -105,7 +105,11 @@ test('current privacy policy dialog exposes the operative version and source con
   const policyContent = dialog.locator('pre');
   await expect(policyContent).toContainText('Document Version: 2.0-Operative Standard');
   await expect(policyContent).toContainText('11. Statutory Grievance Redressal and Contact Details');
-  await expect(policyContent).toContainText('sawariyadiagnosticckd11@gmail.com');
+  await expect(policyContent).toContainText('info@sawariyadiagnostics.com');
+  await expect(policyContent).toContainText('Rupesh Kadian — Grievance Redressal & Data Protection Officer');
+  await expect(policyContent).toContainText('+91 83076 33852');
+  await expect(policyContent).not.toContainText('Managing Director');
+  await expect(policyContent).toContainText('Data Protection Board of India');
 
   await dialog.getByRole('button', { name: 'Back from Privacy & Medical Data Policy' }).click();
 

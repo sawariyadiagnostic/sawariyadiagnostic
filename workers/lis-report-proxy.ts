@@ -72,6 +72,33 @@ const MAX_IP_REQUESTS = 30;
 const MAX_WRONG_OTP_ATTEMPTS = 5;
 const FILE_TOKEN_TTL_MS = 15 * 60_000;
 const OTP_LOCKOUT_RETRY_AFTER_SEC = 600;
+const AUDIT_LOG_TTL_SEC = 365 * 24 * 60 * 60;
+
+async function recordComplianceAuditEvent(
+  env: Env,
+  trace: RequestTrace,
+  event: 'audit.otp_request' | 'audit.otp_verify' | 'audit.reports_list' | 'audit.report_download',
+  clientIp: string,
+  subjectRaw: string,
+  outcome: 'success' | 'rejected' | 'error',
+  status: number,
+): Promise<void> {
+  try {
+    const ipHash = (await sha256Hex(clientIp || 'unknown')).slice(0, 16);
+    const subjectHash = subjectRaw ? (await sha256Hex(subjectRaw)).slice(0, 16) : 'none';
+    const ts = new Date().toISOString();
+    logTrace(outcome === 'success' ? 'info' : 'warn', event, trace, { status });
+    if (env.REPORT_STATE) {
+      await env.REPORT_STATE.put(
+        `audit:${ts.slice(0, 10)}:${trace.requestId}`,
+        JSON.stringify({ ts, event, outcome, status, ipHash, subjectHash }),
+        { expirationTtl: AUDIT_LOG_TTL_SEC },
+      );
+    }
+  } catch {
+    // Non-blocking audit trail write
+  }
+}
 
 const ipGeneralAttempts = new Map<string, { count: number; resetAt: number }>();
 const ipOtpAttempts = new Map<string, { count: number; resetAt: number }>();
@@ -359,6 +386,7 @@ export default {
         pruneMap(mobileCooldowns);
         mobileCooldowns.set(cooldownKey, Date.now());
         await safeKvPut(env.REPORT_STATE, kvCooldownKey, '1', 60, trace);
+        await recordComplianceAuditEvent(env, trace, 'audit.otp_request', clientIp, mobile, 'success', 200);
         return respond({ otpToken: data.otpToken, expiresInSec: 600, cooldownSec: 60 }, 200);
       }
 
@@ -432,6 +460,7 @@ export default {
         usedOtpTokens.add(otpToken);
         otpFailureCounts.delete(otpToken);
         await safeKvPut(env.REPORT_STATE, kvUsedKey, '1', 600, trace);
+        await recordComplianceAuditEvent(env, trace, 'audit.otp_verify', clientIp, tokenDigest, 'success', 200);
 
         return respond({ patientToken: data.patientToken, expiresInSec: 1800 }, 200);
       }
@@ -439,6 +468,7 @@ export default {
       // 3. List Patient Reports across active branches
       if (path.endsWith('/reports/list') || path.endsWith('/reports')) {
         const patientToken = typeof body.patientToken === 'string' ? body.patientToken.trim() : '';
+        const patientNameMatch = typeof body.patientNameMatch === 'string' ? body.patientNameMatch.trim().toLowerCase() : '';
         if (!patientToken) {
           return respond({ error: 'Verification session is required.' }, 400);
         }
@@ -519,9 +549,14 @@ export default {
             if (seenIds.has(dedupeKey)) continue;
             seenIds.add(dedupeKey);
 
+            const patientName = typeof item.patientName === 'string' ? item.patientName.trim() : '';
+            if (patientNameMatch.length >= 2 && !patientName.toLowerCase().includes(patientNameMatch)) {
+              continue;
+            }
+
             normalized.push({
               id: dedupeKey,
-              patientName: typeof item.patientName === 'string' ? item.patientName.trim() : '',
+              patientName,
               labName: typeof item.labName === 'string' ? item.labName.trim() : 'Sawariya Diagnostic Lab',
               reportDate: typeof item.reportDate === 'string' ? item.reportDate.trim() : '',
               tests: Array.isArray(item.tests)
@@ -538,6 +573,7 @@ export default {
         }
 
         normalized.sort((a, b) => (b.reportDate || '').localeCompare(a.reportDate || ''));
+        await recordComplianceAuditEvent(env, trace, 'audit.reports_list', clientIp, patientToken, 'success', 200);
         return respond({ reports: normalized }, 200);
       }
 
@@ -594,6 +630,7 @@ export default {
         }
 
         const filename = sanitizeFilename(body.filename, new Date().toISOString().slice(0, 10));
+        await recordComplianceAuditEvent(env, trace, 'audit.report_download', clientIp, reportUrl, 'success', 200);
         return new Response(pdfBytes, {
           status: 200,
           headers: withObservabilityHeaders(corsHeaders, trace, {

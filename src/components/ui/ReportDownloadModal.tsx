@@ -78,6 +78,8 @@ export function ReportDownloadModal({
 
   const [step, setStep] = useState<'mobile' | 'otp' | 'reports'>('mobile');
   const [mobile, setMobile] = useState('');
+  const [patientFilter, setPatientFilter] = useState('');
+  const [selectedFamilyPatient, setSelectedFamilyPatient] = useState<string | null>(null);
   const [otp, setOtp] = useState('');
   const [otpToken, setOtpToken] = useState('');
   const [reports, setReports] = useState<PatientReportItem[]>([]);
@@ -108,6 +110,8 @@ export function ReportDownloadModal({
   const resetSessionState = useCallback((options?: { broadcast?: boolean; statusMessage?: string }) => {
     setStep('mobile');
     setMobile('');
+    setPatientFilter('');
+    setSelectedFamilyPatient(null);
     setOtp('');
     setOtpToken('');
     setReports([]);
@@ -275,10 +279,14 @@ export function ReportDownloadModal({
       }
 
       listTimeout = createTimeoutSignal();
+      const cleanPatientFilter = patientFilter.trim();
       const listRes = await fetch(`${REPORT_PROXY_BASE}/reports/list`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ patientToken: verData.patientToken }),
+        body: JSON.stringify({
+          patientToken: verData.patientToken,
+          ...(cleanPatientFilter ? { patientNameMatch: cleanPatientFilter } : {}),
+        }),
         signal: listTimeout.signal,
       });
       const listData = (await listRes.json().catch(() => ({}))) as {
@@ -294,10 +302,12 @@ export function ReportDownloadModal({
           ? verData.expiresInSec * 1000
           : REPORT_IDLE_LOCK_MS;
       const lockMs = Math.min(serverTtlMs, REPORT_IDLE_LOCK_MS);
+      const nextReports = Array.isArray(listData.reports) ? listData.reports : [];
       setSessionExpiresAt(Date.now() + lockMs);
       setRemainingSec(Math.ceil(lockMs / 1000));
       setMaskDetails(false);
-      setReports(Array.isArray(listData.reports) ? listData.reports : []);
+      setSelectedFamilyPatient(null);
+      setReports(nextReports);
       setOtp('');
       setOtpToken('');
       setStep('reports');
@@ -432,6 +442,20 @@ export function ReportDownloadModal({
                       />
                     </div>
                   </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="report-patient-filter" className="block text-xs font-bold text-[#102A43]">
+                      Patient Name (Optional — for shared family numbers)
+                    </label>
+                    <input
+                      id="report-patient-filter"
+                      type="text"
+                      maxLength={80}
+                      value={patientFilter}
+                      onChange={(e) => setPatientFilter(e.target.value)}
+                      placeholder="Enter name if multiple patients share this number"
+                      className="w-full min-h-[44px] px-3 py-2 rounded-[14px] border border-slate-300 bg-white text-sm text-slate-900 focus-visible:outline-none focus-visible:border-blue-600 focus-visible:ring-2 focus-visible:ring-blue-600/20"
+                    />
+                  </div>
                   {TURNSTILE_SITE_KEY && (
                     <TurnstileWidget
                       siteKey={TURNSTILE_SITE_KEY}
@@ -449,6 +473,16 @@ export function ReportDownloadModal({
                     {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
                     <span>{busy ? 'Sending OTP...' : 'Send Verification OTP'}</span>
                   </Button>
+                  <p className="text-[11px] text-slate-600 leading-[1.5] text-center">
+                    By requesting an OTP, you confirm you are the patient or authorized to access reports linked to this number.{' '}
+                    <button
+                      type="button"
+                      onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-legal', { detail: 'privacy' }))}
+                      className="font-bold text-[#1D5B9B] hover:underline cursor-pointer"
+                    >
+                      View our Privacy Policy
+                    </button>
+                  </p>
                 </form>
               )}
 
@@ -540,81 +574,130 @@ export function ReportDownloadModal({
                     </button>
                   </div>
 
-                  {reports.length > 0 ? (
-                    <ul className="space-y-2.5">
-                      {reports.map((report) => {
-                        const { display } = formatReportDate(report.reportDate);
-                        const isBusy = downloadingId === report.id;
-                        const displayPatientName = maskDetails
-                          ? maskPatientName(report.patientName || '')
-                          : report.patientName || 'Patient Report';
-                        return (
-                          <li
-                            key={report.id}
-                            className="rounded-[16px] border border-slate-200 bg-slate-50/90 p-3.5 space-y-2.5 min-w-0"
-                          >
-                            <div className="flex items-start justify-between gap-2 min-w-0">
-                              <div className="min-w-0">
-                                <p className="text-sm font-extrabold text-[#102A43] truncate">
-                                  {displayPatientName}
-                                </p>
-                                <p className="text-[11px] font-medium text-slate-600 truncate">
-                                  {report.labName} • {display}
-                                </p>
-                              </div>
-                              <span className="shrink-0 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[10.5px] font-bold text-[#155E9A]">
-                                {report.tests.length} {report.tests.length === 1 ? 'test' : 'tests'}
-                              </span>
+                  {(() => {
+                    const distinctPatients = Array.from(
+                      new Set(reports.map((r) => r.patientName.trim()).filter(Boolean)),
+                    );
+                    const needsFamilyChoice = distinctPatients.length > 1;
+                    const visibleReports = needsFamilyChoice
+                      ? selectedFamilyPatient
+                        ? reports.filter((r) => r.patientName.trim() === selectedFamilyPatient)
+                        : []
+                      : reports;
+
+                    if (reports.length === 0) {
+                      return (
+                        <div className="rounded-[16px] border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-slate-700 leading-relaxed">
+                          <p className="font-bold text-[#102A43] mb-1">No report PDF unlocked yet</p>
+                          <p>
+                            {patientFilter.trim()
+                              ? `No finalized reports matched "${patientFilter.trim()}" on this mobile number. Testing may still be in progress, or a payment balance may be pending at reception.`
+                              : 'Testing may still be in progress (reports are ready within 12 hours), or a payment balance may be pending at the lab desk. Reach our team below for immediate assistance.'}
+                          </p>
+                        </div>
+                      );
+                    }
+
+                    return (
+                      <div className="space-y-3">
+                        {needsFamilyChoice && (
+                          <div className="rounded-[16px] border border-blue-200 bg-blue-50/70 p-3.5 space-y-2 text-xs text-slate-800">
+                            <p className="font-bold text-[#102A43]">
+                              Shared family mobile detected — select the patient profile to unlock their reports:
+                            </p>
+                            <div className="flex flex-wrap gap-2">
+                              {distinctPatients.map((patientName) => {
+                                const active = selectedFamilyPatient === patientName;
+                                return (
+                                  <button
+                                    key={patientName}
+                                    type="button"
+                                    onClick={() => setSelectedFamilyPatient(active ? null : patientName)}
+                                    className={`min-h-[44px] px-3 py-1.5 rounded-xl text-xs font-bold border transition-colors cursor-pointer ${
+                                      active
+                                        ? 'bg-[#1D5B9B] text-white border-[#1D5B9B]'
+                                        : 'bg-white text-slate-800 border-slate-300 hover:border-[#1D5B9B]'
+                                    }`}
+                                  >
+                                    {maskDetails ? maskPatientName(patientName) : patientName}
+                                  </button>
+                                );
+                              })}
                             </div>
+                          </div>
+                        )}
 
-                            {report.tests.length > 0 && (
-                              <p className="text-[11px] text-slate-600 leading-relaxed break-words">
-                                {maskDetails
-                                  ? 'Test details hidden for privacy.'
-                                  : `${report.tests.slice(0, 6).join(', ')}${report.tests.length > 6 ? ` +${report.tests.length - 6} more` : ''}`}
-                              </p>
-                            )}
-
-                            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                              <Button
-                                type="button"
-                                disabled={isBusy}
-                                onClick={() => handleDownloadPdf(report)}
-                                className="action-button flex-1 min-h-11 h-auto btn-primary squircle-btn apple-pressable rounded-[12px] text-xs font-bold"
-                              >
-                                {isBusy ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Download className="w-3.5 h-3.5 mr-1.5" />}
-                                <span>{isBusy ? 'Preparing PDF...' : 'Download PDF'}</span>
-                              </Button>
-                              {canShareFile && (
-                                <Button
-                                  type="button"
-                                  variant="outline"
-                                  disabled={isBusy}
-                                  onClick={() => handleSharePdf(report)}
-                                  className="action-button min-h-11 h-auto btn-outline squircle-btn apple-pressable rounded-[12px] text-xs font-bold px-3"
+                        {visibleReports.length > 0 && (
+                          <ul className="space-y-2.5">
+                            {visibleReports.map((report) => {
+                              const { display } = formatReportDate(report.reportDate);
+                              const isBusy = downloadingId === report.id;
+                              const displayPatientName = maskDetails
+                                ? maskPatientName(report.patientName || '')
+                                : report.patientName || 'Patient Report';
+                              return (
+                                <li
+                                  key={report.id}
+                                  className="rounded-[16px] border border-slate-200 bg-slate-50/90 p-3.5 space-y-2.5 min-w-0"
                                 >
-                                  <Share2 className="w-3.5 h-3.5 mr-1.5 text-[#155E9A]" />
-                                  <span>Share PDF</span>
-                                </Button>
-                              )}
-                            </div>
-                            {canShareFile && (
-                              <p className="text-[10.5px] text-slate-500">
-                                Sharing sends a copy of the PDF outside this browser.
-                              </p>
-                            )}
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
-                    <div className="rounded-[16px] border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-slate-700 leading-relaxed">
-                      <p className="font-bold text-[#102A43] mb-1">No report PDF unlocked yet</p>
-                      <p>
-                        Testing may still be in progress (reports are ready within 12 hours), or a payment balance may be pending at the lab desk. Reach our team below for immediate assistance.
-                      </p>
-                    </div>
-                  )}
+                                  <div className="flex items-start justify-between gap-2 min-w-0">
+                                    <div className="min-w-0">
+                                      <p className="text-sm font-extrabold text-[#102A43] truncate">
+                                        {displayPatientName}
+                                      </p>
+                                      <p className="text-[11px] font-medium text-slate-600 truncate">
+                                        {report.labName} • {display}
+                                      </p>
+                                    </div>
+                                    <span className="shrink-0 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[10.5px] font-bold text-[#155E9A]">
+                                      {report.tests.length} {report.tests.length === 1 ? 'test' : 'tests'}
+                                    </span>
+                                  </div>
+
+                                  {report.tests.length > 0 && (
+                                    <p className="text-[11px] text-slate-600 leading-relaxed break-words">
+                                      {maskDetails
+                                        ? 'Test details hidden for privacy.'
+                                        : `${report.tests.slice(0, 6).join(', ')}${report.tests.length > 6 ? ` +${report.tests.length - 6} more` : ''}`}
+                                    </p>
+                                  )}
+
+                                  <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                                    <Button
+                                      type="button"
+                                      disabled={isBusy}
+                                      onClick={() => handleDownloadPdf(report)}
+                                      className="action-button flex-1 min-h-11 h-auto btn-primary squircle-btn apple-pressable rounded-[12px] text-xs font-bold"
+                                    >
+                                      {isBusy ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Download className="w-3.5 h-3.5 mr-1.5" />}
+                                      <span>{isBusy ? 'Preparing PDF...' : 'Download PDF'}</span>
+                                    </Button>
+                                    {canShareFile && (
+                                      <Button
+                                        type="button"
+                                        variant="outline"
+                                        disabled={isBusy}
+                                        onClick={() => handleSharePdf(report)}
+                                        className="action-button min-h-11 h-auto btn-outline squircle-btn apple-pressable rounded-[12px] text-xs font-bold px-3"
+                                      >
+                                        <Share2 className="w-3.5 h-3.5 mr-1.5 text-[#155E9A]" />
+                                        <span>Share PDF</span>
+                                      </Button>
+                                    )}
+                                  </div>
+                                  {canShareFile && (
+                                    <p className="text-[10.5px] text-slate-500">
+                                      Sharing sends a copy of the PDF outside this browser.
+                                    </p>
+                                  )}
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </div>
+                    );
+                  })()}
 
                   <button
                     type="button"

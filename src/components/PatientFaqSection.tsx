@@ -19,7 +19,7 @@ const PATIENT_FAQS: FaqItem[] = [
     id: 'report-delivery',
     question: 'When are diagnostic reports ready and how do I receive them?',
     answer:
-      'Routine blood counts such as Complete Hemogram (CBC + ESR) are typically ready in 2–4 hours, and reports are verified within 12 hours. Digital PDF reports can be shared on WhatsApp or collected at the lab desk.',
+      'Routine blood counts such as Complete Hemogram (CBC + ESR) are typically ready in 2–4 hours, and reports are verified within 12 hours. Digital PDF reports are available via OTP-verified online download, at our lab desk, or on WhatsApp by explicit patient request.',
   },
   {
     id: 'fasting-prep',
@@ -31,7 +31,7 @@ const PATIENT_FAQS: FaqItem[] = [
     id: 'prescription-whatsapp',
     question: 'Can I send a doctor prescription photo to confirm test rates?',
     answer:
-      'Yes. Tap "Send Prescription for Quote" to share your doctor slip directly on WhatsApp. Our lab desk confirms the test list, published test prices, preparation steps, and preferred home collection timing.',
+      'Yes. Tap "Send Prescription for Quote" to share your doctor slip on WhatsApp. Prescription images are used solely to confirm your test pricing and home collection timing, and are deleted from reception devices within 30 days.',
   },
   {
     id: 'single-prick',

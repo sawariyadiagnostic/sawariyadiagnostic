@@ -599,7 +599,10 @@ export function Hero() {
                 </div>
 
                 <p className="text-xs text-slate-600 font-medium leading-[1.6]">
-                  Pay after collection (Cash / UPI) • Sealed single-use vacutainers • Reports on WhatsApp
+                  Pay after collection (Cash / UPI) • Sealed single-use vacutainers • OTP-verified online report download
+                </p>
+                <p className="text-[11px] text-slate-600 leading-[1.5]">
+                  Prescription photos sent on WhatsApp are used solely for test quoting and deleted within 30 days.
                 </p>
 
                 <button
@@ -759,7 +762,7 @@ export function Hero() {
                     {selectedCount === 0 ? (
                       <>
                         <p className="text-xs font-medium text-slate-600 leading-snug" aria-live="polite">
-                          No hidden visit fees <span className="text-slate-500" aria-hidden="true">•</span> Verified WhatsApp PDF
+                          No hidden visit fees <span className="text-slate-500" aria-hidden="true">•</span> OTP-verified report download
                         </p>
                         <button
                           type="button"

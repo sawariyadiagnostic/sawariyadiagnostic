@@ -6,7 +6,7 @@ Sawariya Diagnostic Lab — Master Terms of Service & Patient Rights Charter
 Version: 2.0-Legal Standard
 Operational Status: Formally Reviewed Legal Framework
 Governing Entity: Sawariya Diagnostic Lab, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
-Official Communications: +91 99919 41207 | sawariyadiagnosticckd11@gmail.com
+Official Communications: +91 99919 41207 | info@sawariyadiagnostics.com
 
 
 ________________
@@ -126,7 +126,7 @@ The Laboratory bears no liability for delayed, failed, or intercepted communicat
 * Device-level spam filters, firewall blocks, or full email inboxes.
 * Unauthorized access to an unlocked, lost, or shared mobile device belonging to the patient.
 * 6.3 Official Communication Channels
-Official communications from the Laboratory originate solely from our published phone line (+91 99919 41207) and registered email address (sawariyadiagnosticckd11@gmail.com). The Laboratory disclaims liability for communications or transactions conducted through unauthorized third parties claiming affiliation with us.
+Official communications from the Laboratory originate solely from our published phone line (+91 99919 41207) and registered email address (info@sawariyadiagnostics.com). The Laboratory disclaims liability for communications or transactions conducted through unauthorized third parties claiming affiliation with us.
 ________________
 7. Commercial Terms, Billing, Cancellations, Re-Testing & Refunds
 
@@ -276,11 +276,11 @@ Statutory Designation
 	Official Helpline
 	+91 99919 41207
 	Institutional Email
-	sawariyadiagnosticckd11@gmail.com
+	info@sawariyadiagnostics.com
 	Operational Hours
 	Monday through Saturday, 08:00 AM – 08:00 PM IST
 	Statutory Response Timelines
-	Formal acknowledgment within forty-eight (48) hours; complete administrative or clinical resolution within fifteen (15) business days.
+	Formal acknowledgment within forty-eight (48) hours; complete resolution within fifteen (15) business days for operational queries and within thirty (30) to ninety (90) calendar days maximum for DPDP data-protection grievances (with the right to escalate unresolved data-protection complaints to the Data Protection Board of India).
 	________________
 17. Version Control, Document History & Formal Execution Ledger
 

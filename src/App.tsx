@@ -5,6 +5,7 @@ import { Hero } from './components/Hero'
 import { ClinicalTrustSection } from './components/ClinicalTrustSection'
 import { Services } from './components/Services'
 import { ReportDownloadModal } from './components/ui/ReportDownloadModal'
+import type { PolicyType } from './components/ui/LegalModal'
 import { LoadingSpinner, SectionSkeleton } from './components/ui/LoadingSpinner'
 import { SectionErrorBoundary } from './components/ui/SectionErrorBoundary'
 import { approvedGuideManifest } from './data/approvedGuideManifest'
@@ -22,12 +23,14 @@ const PatientFaqSection = lazy(() => import('./components/PatientFaqSection').th
 const Contact = lazy(() => import('./components/Contact').then(module => ({ default: module.Contact })))
 const Footer = lazy(() => import('./components/Footer').then(module => ({ default: module.Footer })))
 const CoverageCheckerModal = lazy(() => import('./components/coverage/CoverageCheckerModal').then(module => ({ default: module.CoverageCheckerModal })))
+const LegalModal = lazy(() => import('./components/ui/LegalModal').then(module => ({ default: module.LegalModal })))
 const TestGuidePage = lazy(() => import('./components/TestGuidePage').then(module => ({ default: module.TestGuidePage })))
 
 export default function App() {
   const [coverageModalOpen, setCoverageModalOpen] = useState(false)
   const [coverageInitialQuery, setCoverageInitialQuery] = useState('')
   const [reportModalOpen, setReportModalOpen] = useState(false)
+  const [legalModalType, setLegalModalType] = useState<PolicyType>(null)
 
   useEffect(() => {
     const handleOpenCoverage = (event: Event) => {
@@ -35,8 +38,18 @@ export default function App() {
       setCoverageInitialQuery(detail?.query ?? '')
       setCoverageModalOpen(true)
     }
+    const handleOpenLegal = (event: Event) => {
+      const policyType = (event as CustomEvent<PolicyType>).detail
+      if (policyType === 'privacy' || policyType === 'terms' || policyType === 'charter') {
+        setLegalModalType(policyType)
+      }
+    }
     window.addEventListener('sawariya:open-coverage', handleOpenCoverage)
-    return () => window.removeEventListener('sawariya:open-coverage', handleOpenCoverage)
+    window.addEventListener('sawariya:open-legal', handleOpenLegal)
+    return () => {
+      window.removeEventListener('sawariya:open-coverage', handleOpenCoverage)
+      window.removeEventListener('sawariya:open-legal', handleOpenLegal)
+    }
   }, [])
 
   const pathname = window.location.pathname.replace(siteConfig.publicBasePath, '').replace(/^\/+/, '')
@@ -106,7 +119,7 @@ export default function App() {
           </main>
           <WhatsAppButton />
           <MobileBottomDock
-            isAnyModalOpen={coverageModalOpen || reportModalOpen}
+            isAnyModalOpen={coverageModalOpen || reportModalOpen || Boolean(legalModalType)}
             onOpenReportModal={() => setReportModalOpen(true)}
           />
           <RequisitionDrawer />
@@ -125,6 +138,16 @@ export default function App() {
             open={reportModalOpen}
             onOpenChange={setReportModalOpen}
           />
+          {legalModalType && (
+            <SectionErrorBoundary>
+              <Suspense fallback={null}>
+                <LegalModal
+                  type={legalModalType}
+                  onClose={() => setLegalModalType(null)}
+                />
+              </Suspense>
+            </SectionErrorBoundary>
+          )}
           <Toaster position="bottom-center" />
         </div>
       </RequisitionProvider>
