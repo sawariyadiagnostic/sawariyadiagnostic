@@ -71,73 +71,67 @@ export function HomeCollection() {
       icon: ShieldCheck,
       title: 'Single-Use Vacuum Tubes',
       description: 'Fresh sealed vacutainer supplies opened in your direct presence',
-      iconStyle: 'bg-green-600/20 text-green-400 border-green-600/40',
+      iconStyle: 'bg-emerald-50 text-emerald-700 border-0',
     },
     {
       icon: CheckCircle2,
       title: 'Gentle Phlebotomy',
       description: 'Experienced collection care for seniors, children & delicate veins',
-      iconStyle: 'bg-blue-500/20 text-cyan-400 border-cyan-500/40',
+      iconStyle: 'bg-blue-50 text-[#1D5B9B] border-0',
     },
     {
       icon: Clock,
       title: 'Cold-Chain Sample Transit',
       description: 'Temperature-controlled transport directly to our central lab',
-      iconStyle: 'bg-[#7A4B2A]/15 text-[#F1C27D] border-[#7A4B2A]/30',
+      iconStyle: 'bg-blue-50 text-[#1D5B9B] border-0',
     },
   ];
 
   return (
-    <section id="home-collection" className="relative py-14 sm:py-16 lg:py-20 bg-[#102A43] text-white overflow-hidden border-y border-white/10">
-      <div className="absolute inset-0 pointer-events-none overflow-hidden z-0">
-        <div className="absolute top-10 left-10 w-[40vw] h-[40vw] bg-[#102A43]/40 rounded-full blur-[100px] mix-blend-screen" />
-        <div className="absolute bottom-10 right-10 w-[50vw] h-[50vw] bg-[#B91C1C]/20 rounded-full blur-[120px] mix-blend-screen" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[60vw] bg-[#1D5B9B]/10 rounded-full blur-[140px] mix-blend-screen" />
-      </div>
-
+    <section id="home-collection" className="relative py-14 sm:py-16 lg:py-20 bg-white text-slate-900 overflow-x-clip border-t border-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <m.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            viewport={{ once: true }}
+            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 'some' }}
             className="lg:col-span-7 space-y-5 sm:space-y-6"
           >
-            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-white/20 shadow-[0_2px_12px_rgba(0,0,0,0.1)]">
-              <Home className="w-3.5 h-3.5 text-blue-200" />
-              <span className="text-xs font-bold text-blue-100">Single-Prick Multi-Test Consolidation • Sealed Cold-Chain Transit</span>
+            <div className="inline-flex items-center gap-2 bg-blue-50 px-3.5 py-1 rounded-full border-0">
+              <Home className="w-3.5 h-3.5 text-[#1D5B9B]" />
+              <span className="text-xs font-bold text-[#1D5B9B]">Single-Prick Multi-Test Consolidation • Sealed Cold-Chain Transit</span>
             </div>
 
             <div className="space-y-2 sm:space-y-3">
-              <h2 className="text-[clamp(1.9rem,1.3rem+3.2vw,3.25rem)] font-black text-white tracking-tight leading-[1.1]">
+              <h2 className="text-[clamp(1.75rem,1.2rem+2.5vw,2.75rem)] font-black text-slate-900 tracking-[-0.02em] leading-[1.12]">
                 Comfortable Diagnostics.
                 <br />
-                <span className="bg-clip-text text-transparent bg-gradient-to-r from-teal-200 via-emerald-300 to-amber-200">
+                <span className="text-[#1D5B9B]">
                   Directly At Your Home.
                 </span>
               </h2>
-              <p className="text-sm sm:text-base md:text-lg text-slate-200 max-w-xl font-medium leading-relaxed">
+              <p className="text-sm sm:text-base text-slate-600 max-w-xl font-normal leading-[1.6]">
                 Schedule a gentle doorstep visit at your preferred morning or evening slot. All blood and biological specimens are collected using single-use vacuum tubes and transferred with temperature logs to our central laboratory.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
               {benefits.map((benefit) => (
-                <div key={benefit.title} className="glass-panel-dark rounded-[24px] p-4 space-y-1.5">
-                  <div className={`w-9 h-9 rounded-[12px] flex items-center justify-center border ${benefit.iconStyle}`}>
+                <div key={benefit.title} className="rounded-2xl p-4 space-y-2 bg-slate-50/80 border border-slate-200/70">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${benefit.iconStyle}`}>
                     <benefit.icon className="w-4 h-4" />
                   </div>
-                  <h3 className="font-bold text-xs sm:text-sm text-white leading-tight">{benefit.title}</h3>
-                  <p className="text-[11px] text-slate-300 leading-normal font-normal">{benefit.description}</p>
+                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight">{benefit.title}</h3>
+                  <p className="text-xs text-slate-600 leading-[1.5] font-normal">{benefit.description}</p>
                 </div>
               ))}
             </div>
 
-            <div className="pt-2 border-t border-white/10 flex flex-wrap gap-2">
+            <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
               {homeCollection.features.map((area) => (
-                <div key={area} className="flex items-center gap-1.5 bg-white/5 border border-white/10 px-3 py-1 rounded-full text-xs text-blue-100 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-green-400" />
+                <div key={area} className="flex items-center gap-1.5 bg-slate-100 border-0 px-3 py-1 rounded-full text-xs text-slate-700 font-medium">
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
                   <span>{area}</span>
                 </div>
               ))}
@@ -145,13 +139,13 @@ export function HomeCollection() {
           </m.div>
 
           <m.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            viewport={{ once: true }}
+            transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+            viewport={{ once: true, amount: 'some' }}
             className="lg:col-span-5"
           >
-            <div className="bg-white p-5 sm:p-7 shadow-[0_8px_30px_rgb(15,23,42,0.18)] text-slate-900 relative overflow-hidden rounded-2xl border border-slate-200/80">
+            <div className="bg-white p-5 sm:p-7 shadow-[0_8px_30px_rgb(15,23,42,0.06)] text-slate-900 relative overflow-hidden rounded-2xl border border-slate-200/90">
               <div className="mb-5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight">Arrange a Home Visit</h3>
@@ -239,16 +233,16 @@ export function HomeCollection() {
         </div>
 
         {/* Caregiver Pre-Analytical Clarity & Evening OPD Catchment Grid */}
-        <div className="mt-10 sm:mt-14 pt-8 border-t border-white/10">
+        <div className="mt-10 sm:mt-12 pt-8 border-t border-slate-100">
           {/* Mobile Bento Tab Switcher */}
-          <div className="flex md:hidden gap-1.5 p-1 bg-white/10 backdrop-blur-md rounded-[16px] mb-4 border border-white/10">
+          <div className="flex md:hidden gap-1.5 p-1 bg-slate-100 rounded-2xl mb-4">
             <button
               type="button"
               onClick={() => setActiveBentoTab('fasting')}
-              className={`min-h-11 flex-1 py-2 px-2.5 rounded-[12px] text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-11 flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeBentoTab === 'fasting'
-                  ? 'bg-white text-[#102A43] shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               💧 Fasting &amp; Chai Rules
@@ -256,77 +250,77 @@ export function HomeCollection() {
             <button
               type="button"
               onClick={() => setActiveBentoTab('opd')}
-              className={`min-h-11 flex-1 py-2 px-2.5 rounded-[12px] text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-11 flex-1 py-2 px-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 activeBentoTab === 'opd'
-                  ? 'bg-white text-[#102A43] shadow-sm'
-                  : 'text-slate-300 hover:text-white'
+                  ? 'bg-white text-slate-900 shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               ⏱️ Evening OPD Timeline
             </button>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 sm:gap-8">
+          <div className="grid md:grid-cols-2 gap-5 sm:gap-6">
             {/* Caregiver Fasting Checklist */}
-            <div className={`glass-panel-dark rounded-[24px] p-5 sm:p-6 space-y-4 border border-white/15 ${activeBentoTab === 'fasting' ? 'block' : 'hidden md:block'}`}>
-            <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center justify-center shrink-0">
+            <div className={`rounded-2xl p-5 sm:p-6 space-y-4 bg-slate-50/70 border border-slate-200/80 ${activeBentoTab === 'fasting' ? 'block' : 'hidden md:block'}`}>
+            <div className="flex items-center gap-2.5">
+              <span className="w-8 h-8 rounded-xl bg-amber-50 text-amber-800 border-0 flex items-center justify-center shrink-0">
                 <Coffee className="w-4 h-4" />
               </span>
               <div>
-                <h4 className="text-sm sm:text-base font-bold text-white">
+                <h4 className="text-sm sm:text-base font-bold text-slate-900">
                   &quot;Can Dad Drink Chai or Take His BP Pill?&quot;
                 </h4>
-                <p className="text-[11px] text-slate-300">
+                <p className="text-xs text-slate-600">
                   Morning fasting tips before your blood test
                 </p>
               </div>
             </div>
 
             <div className="space-y-2.5 text-xs">
-              <div className="flex items-start gap-2.5 p-2.5 rounded-[14px] bg-white/5 border border-white/10">
-                <span className="p-1 rounded-full bg-emerald-500/20 text-emerald-400 mt-0.5 shrink-0">
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200/70">
+                <span className="p-1 rounded-full bg-emerald-50 text-emerald-700 mt-0.5 shrink-0">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                 </span>
                 <div>
-                  <strong className="text-white">Plain Drinking Water: Allowed</strong>
-                  <p className="text-slate-300 text-[11px] mt-0.5">
+                  <strong className="text-slate-900">Plain Drinking Water: Allowed</strong>
+                  <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
                     1–2 glasses of water are recommended. Well-hydrated veins are easier to access, helping make blood collection smoother and more comfortable.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 p-2.5 rounded-[14px] bg-white/5 border border-white/10">
-                <span className="p-1 rounded-full bg-rose-500/20 text-rose-400 mt-0.5 shrink-0">
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200/70">
+                <span className="p-1 rounded-full bg-rose-50 text-[#B91C1C] mt-0.5 shrink-0">
                   <Coffee className="w-3.5 h-3.5" />
                 </span>
                 <div>
-                  <strong className="text-white">Morning Chai, Coffee &amp; Milk: Hold Until After Draw</strong>
-                  <p className="text-slate-300 text-[11px] mt-0.5">
+                  <strong className="text-slate-900">Morning Chai, Coffee &amp; Milk: Hold Until After Draw</strong>
+                  <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
                     Milk fat, caffeine, and sugar interfere with lipid, enzyme, and glucose assays. Please have morning tea right after sample collection.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 p-2.5 rounded-[14px] bg-white/5 border border-white/10">
-                <span className="p-1 rounded-full bg-blue-500/20 text-cyan-400 mt-0.5 shrink-0">
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200/70">
+                <span className="p-1 rounded-full bg-blue-50 text-[#1D5B9B] mt-0.5 shrink-0">
                   <Pill className="w-3.5 h-3.5" />
                 </span>
                 <div>
-                  <strong className="text-white">Blood Pressure &amp; Heart Meds: Take With Water</strong>
-                  <p className="text-slate-300 text-[11px] mt-0.5">
+                  <strong className="text-slate-900">Blood Pressure &amp; Heart Meds: Take With Water</strong>
+                  <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
                     Never skip routine blood pressure medicines. Take with a small sip of water, unless your cardiologist specifically directs otherwise.
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 p-2.5 rounded-[14px] bg-white/5 border border-white/10">
-                <span className="p-1 rounded-full bg-amber-500/20 text-amber-400 mt-0.5 shrink-0">
+              <div className="flex items-start gap-2.5 p-3 rounded-xl bg-white border border-slate-200/70">
+                <span className="p-1 rounded-full bg-amber-50 text-amber-800 mt-0.5 shrink-0">
                   <Syringe className="w-3.5 h-3.5" />
                 </span>
                 <div>
-                  <strong className="text-white">Diabetic Medication &amp; Insulin: Hold for Breakfast</strong>
-                  <p className="text-slate-300 text-[11px] mt-0.5">
+                  <strong className="text-slate-900">Diabetic Medication &amp; Insulin: Hold for Breakfast</strong>
+                  <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
                     Fasting glucose must reflect your natural morning baseline. Keep morning diabetes pills or insulin ready to take with breakfast right after the prick.
                   </p>
                 </div>
@@ -335,73 +329,75 @@ export function HomeCollection() {
           </div>
 
           {/* Evening OPD Catchment Clock */}
-          <div className={`glass-panel-dark rounded-[24px] p-5 sm:p-6 space-y-4 border border-white/15 ${activeBentoTab === 'opd' ? 'block' : 'hidden md:block'}`}>
-            <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-[10px] bg-blue-500/20 text-cyan-300 border border-blue-500/30 flex items-center justify-center shrink-0">
-                <Clock className="w-4 h-4" />
-              </span>
-              <div>
-                <h4 className="text-sm sm:text-base font-bold text-white">
-                  Evening OPD Clock: In Time for Doctor&apos;s Clinic
-                </h4>
-                <p className="text-[11px] text-slate-300">
-                  Predictable workflow so you never have to visit the doctor twice
-                </p>
+          <div className={`rounded-2xl p-5 sm:p-6 space-y-4 bg-slate-50/70 border border-slate-200/80 flex flex-col justify-between ${activeBentoTab === 'opd' ? 'block' : 'hidden md:flex'}`}>
+            <div className="space-y-4">
+              <div className="flex items-center gap-2.5">
+                <span className="w-8 h-8 rounded-xl bg-blue-50 text-[#1D5B9B] border-0 flex items-center justify-center shrink-0">
+                  <Clock className="w-4 h-4" />
+                </span>
+                <div>
+                  <h4 className="text-sm sm:text-base font-bold text-slate-900">
+                    Evening OPD Clock: In Time for Doctor&apos;s Clinic
+                  </h4>
+                  <p className="text-xs text-slate-600">
+                    Predictable workflow so you never have to visit the doctor twice
+                  </p>
+                </div>
+              </div>
+
+              <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+                <div className="relative">
+                  <div className="absolute -left-6 top-1.5 w-2.5 h-2.5 rounded-full bg-[#1D5B9B] ring-4 ring-slate-50" />
+                  <div className="text-xs">
+                    <span className="font-extrabold text-[#1D5B9B] tabular-nums">07:00 AM – 10:30 AM • Doorstep Draw</span>
+                    <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
+                      Sample collected at your home and sealed in a temperature-monitored cold-chain box.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <div className="absolute -left-6 top-1.5 w-2.5 h-2.5 rounded-full bg-blue-500 ring-4 ring-slate-50" />
+                  <div className="text-xs">
+                    <span className="font-extrabold text-slate-900 tabular-nums">11:00 AM • Sample Reaches Our Lab</span>
+                    <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
+                      Your sample is logged, spun, and tested on our own lab machines.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <div className="absolute -left-6 top-1.5 w-2.5 h-2.5 rounded-full bg-amber-600 ring-4 ring-slate-50" />
+                  <div className="text-xs">
+                    <span className="font-extrabold text-amber-800 tabular-nums">02:00 PM • Digital Report Verification</span>
+                    <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
+                      Doctor-verified PDF report delivered straight to your WhatsApp with full biomarker breakdown.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="relative">
+                  <div className="absolute -left-6 top-1.5 w-2.5 h-2.5 rounded-full bg-emerald-600 ring-4 ring-slate-50" />
+                  <div className="text-xs">
+                    <span className="font-extrabold text-emerald-800 tabular-nums">05:00 PM • Ready for Doctor&apos;s Evening OPD</span>
+                    <p className="text-slate-600 text-xs mt-0.5 leading-[1.5]">
+                      Walk into your treating doctor&apos;s clinic with completed diagnostic reports ready on your phone.
+                    </p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div className="relative pl-6 space-y-4 before:absolute before:left-2 before:top-2 before:bottom-2 before:w-0.5 before:bg-white/20">
-              <div className="relative">
-                <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-teal-400 ring-4 ring-slate-900" />
-                <div className="text-xs">
-                  <span className="font-extrabold text-teal-300">07:00 AM – 10:30 AM • Doorstep Draw</span>
-                  <p className="text-slate-300 text-[11px] mt-0.5">
-                    Sample collected at your home and sealed in a temperature-monitored cold-chain box.
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative">
-                <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-blue-400 ring-4 ring-slate-900" />
-                <div className="text-xs">
-                  <span className="font-extrabold text-blue-300">11:00 AM • Sample Reaches Our Lab</span>
-                  <p className="text-slate-300 text-[11px] mt-0.5">
-                    Your sample is logged, spun, and tested on our own lab machines.
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative">
-                <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-amber-400 ring-4 ring-slate-900" />
-                <div className="text-xs">
-                  <span className="font-extrabold text-amber-300">02:00 PM • Digital Report Verification</span>
-                  <p className="text-slate-300 text-[11px] mt-0.5">
-                    Doctor-verified PDF report delivered straight to your WhatsApp with full biomarker breakdown.
-                  </p>
-                </div>
-              </div>
-
-              <div className="relative">
-                <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-4 ring-slate-900" />
-                <div className="text-xs">
-                  <span className="font-extrabold text-emerald-300">05:00 PM • Ready for Doctor&apos;s Evening OPD</span>
-                  <p className="text-slate-300 text-[11px] mt-0.5">
-                    Walk into your treating doctor&apos;s clinic with completed diagnostic reports ready on your phone.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="p-2.5 rounded-[12px] bg-white/5 border border-white/10 text-[11px] text-slate-300 flex items-center gap-2">
-              <Sparkles className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <div className="p-3 rounded-xl bg-white border border-slate-200/70 text-xs text-slate-700 flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#1D5B9B] shrink-0" />
               <span>One blood draw covers multiple tests, sparing elders extra needle pricks.</span>
             </div>
           </div>
         </div>
 
-        {/* Expanded Service Coverage Checker across Charkhi Dadri, NCR, Haryana, Delhi & Rajasthan */}
-        <div id="service-coverage" className="mt-10 sm:mt-14 pt-8 border-t border-white/10">
-          <CoverageChecker variant="dark" />
+        {/* Compact, Collapsible Service Coverage Checker across Charkhi Dadri, NCR, Haryana, Delhi & Rajasthan */}
+        <div id="service-coverage" className="mt-10 sm:mt-12 pt-8 border-t border-slate-100">
+          <CoverageChecker variant="light" />
         </div>
       </div>
       </div>

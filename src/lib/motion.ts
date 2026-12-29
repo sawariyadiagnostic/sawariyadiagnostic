@@ -91,15 +91,15 @@ export function rubberBandClamp(
  */
 export const viewportOnceConfig = {
   once: true,
-  amount: 0.15,
+  amount: 'some',
 } as const;
 
 export const sectionRevealVariants: Variants = {
-  hidden: { opacity: 0, y: 14 },
+  hidden: { opacity: 0, y: 10 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: gentleSpring,
+    transition: { duration: 0.32, ease: [0.16, 1, 0.3, 1] },
   },
 };
 

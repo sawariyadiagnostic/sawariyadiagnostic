@@ -44,6 +44,7 @@ export function CoverageCheckerModal({
           <CoverageChecker
             key={open ? initialQuery : 'closed'}
             variant="light"
+            embedded
             initialQuery={initialQuery}
             onActionNavigate={() => onOpenChange(false)}
           />

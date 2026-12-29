@@ -46,27 +46,28 @@ export function Services() {
           </p>
         </div>
 
-        {/* Services Grid with Peacock Department Spines & Biomarker Tags */}
+        {/* Services Grid */}
         <div className="flex sm:grid sm:grid-cols-2 lg:grid-cols-4 gap-4 overflow-x-auto sm:overflow-visible pb-3.5 sm:pb-0 scrollbar-none snap-x snap-mandatory">
           {servicesList.map((service, index) => (
             <m.div
               key={service.title}
-              initial={{ opacity: 0, y: 16 }}
+              initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: index * 0.05 }}
-              viewport={{ once: true }}
+              transition={{ duration: 0.32, delay: index * 0.04, ease: [0.16, 1, 0.3, 1] }}
+              viewport={{ once: true, amount: 'some' }}
               onClick={() => navigateToTests(service.searchQuery)}
-              className="min-w-[270px] sm:min-w-0 snap-start flex-shrink-0 sm:flex-shrink p-5 cursor-pointer flex flex-col justify-between group rounded-2xl bg-white border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.05)] transition-all duration-300 hover:border-slate-300 hover:shadow-[0_10px_30px_rgb(15,23,42,0.08)] relative overflow-hidden"
+              className="w-[84vw] max-w-[330px] sm:w-auto sm:max-w-none min-w-0 snap-start shrink-0 sm:shrink p-5 cursor-pointer flex flex-col justify-between group rounded-2xl bg-white border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.05)] transition-all duration-300 hover:border-slate-300 hover:shadow-[0_10px_30px_rgb(15,23,42,0.08)] relative overflow-hidden"
             >
-              <div>
+              <div className="min-w-0">
                 {/* Header: Icon + Borderless Method Badge */}
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-12 h-11 rounded-xl border-0 bg-blue-50 text-[#1D5B9B] flex items-center justify-center group-hover:bg-[#1D5B9B] group-hover:text-white transition-colors duration-200">
-                    <service.icon className="w-5 h-5 sm:w-6 sm:h-6" />
+                <div className="flex items-center justify-between gap-2 flex-wrap mb-4">
+                  <div className="w-11 h-11 rounded-xl border-0 bg-blue-50 text-[#1D5B9B] flex items-center justify-center shrink-0 group-hover:bg-[#1D5B9B] group-hover:text-white transition-colors duration-200">
+                    <service.icon className="w-5 h-5" />
                   </div>
                   {service.methodBadge && (
-                    <span className="flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border-0 bg-slate-100 text-slate-700">
-                      <ShieldCheck className="w-3 h-3 text-[#1D5B9B]" /> {service.methodBadge}
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full border-0 bg-slate-100 text-slate-700 max-w-full">
+                      <ShieldCheck className="w-3 h-3 text-[#1D5B9B] shrink-0" />
+                      <span className="truncate">{service.methodBadge}</span>
                     </span>
                   )}
                 </div>
