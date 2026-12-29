@@ -47,6 +47,8 @@ test('default static build keeps report assistance contact-only without failing 
 });
 
 test.describe('live Flabs OTP report integration (real Worker + mock Flabs server)', () => {
+  test.describe.configure({ mode: 'serial' });
+
   let tmpDist = '';
   let flabsServer: http.Server;
   let appServer: http.Server;
@@ -57,6 +59,7 @@ test.describe('live Flabs OTP report integration (real Worker + mock Flabs serve
   let phoneCounter = 0;
 
   test.beforeAll(async () => {
+    test.setTimeout(120_000);
     tmpDist = fs.mkdtempSync(path.join(os.tmpdir(), 'sawariya-report-e2e-'));
     const prevProxyUrl = process.env.VITE_REPORT_PROXY_URL;
     process.env.VITE_REPORT_PROXY_URL = '/api/reports';
