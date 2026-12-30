@@ -1,6 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import { m } from 'framer-motion';
-import { ArrowRight, Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Coffee, Home, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Home, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
 import { homeCollection } from '@/data/website-content';
 import { Button } from './ui/button';
@@ -51,10 +51,10 @@ export function HomeCollection() {
 
   // Auto-collapse inline booking panel when the requisition drawer opens so overlays never stack
   useEffect(() => {
-    if (isDrawerOpen && showBookingForm) {
+    if (isDrawerOpen) {
       setShowBookingForm(false);
     }
-  }, [isDrawerOpen, showBookingForm]);
+  }, [isDrawerOpen]);
 
   // Open inline booking form automatically when triggered from Hero or mobile dock
   useEffect(() => {
@@ -138,11 +138,12 @@ export function HomeCollection() {
           </m.div>
 
           <m.div
+            id="home-booking-panel"
             initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.35, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
             viewport={{ once: true, amount: 'some' }}
-            className="lg:col-span-5"
+            className="lg:col-span-5 scroll-mt-24"
           >
             <div className="bg-white p-5 sm:p-7 shadow-[0_8px_30px_rgb(15,23,42,0.06)] text-slate-900 relative overflow-hidden rounded-2xl border border-slate-200/90">
               <div className="mb-5 space-y-1.5">
@@ -223,43 +224,21 @@ export function HomeCollection() {
                 </div>
               </div>
 
-              <p className="text-[11px] text-center text-slate-600 pt-3 font-medium flex items-center justify-center gap-1.5">
+              <p className="text-[11px] text-center text-slate-600 pt-3 font-medium flex items-center justify-center gap-1.5 flex-wrap">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 inline shrink-0" />
-                <span>Sealed Cold-Chain Transit • Morning fasting guidance provided with slot confirmation</span>
+                <span>
+                  Sealed Cold-Chain Transit •{' '}
+                  <a href="./preparation-guide.html" className="text-[#1D5B9B] hover:underline font-semibold">
+                    Fasting &amp; prep guide
+                  </a>
+                </span>
               </p>
             </div>
           </m.div>
         </div>
 
-        {/* Compact Patient Preparation & Same-Day OPD Guide Card (full details hosted on dedicated static SEO page) */}
-        <div className="mt-10 sm:mt-12 pt-8 border-t border-slate-100">
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 sm:gap-6">
-            <div className="flex items-start gap-3.5 max-w-3xl">
-              <span className="w-10 h-10 rounded-xl bg-blue-50 text-[#1D5B9B] flex items-center justify-center shrink-0 mt-0.5">
-                <Coffee className="w-5 h-5" aria-hidden="true" />
-              </span>
-              <div className="space-y-1">
-                <h3 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
-                  Fasting, Morning Chai &amp; Medication Guide + Same-Day OPD Timeline
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 leading-[1.6]">
-                  See plain water vs. tea/chai rules, test-by-test fasting hours, and how <span className="whitespace-nowrap tabular-nums">7:00 AM</span> doorstep draws reach OTP download in <span className="whitespace-nowrap tabular-nums">2–12 hours</span>. Never adjust diabetes, insulin, BP, or thyroid medicines without consulting your prescribing doctor.
-                </p>
-              </div>
-            </div>
-
-            <a
-              href="./preparation-guide.html"
-              className="inline-flex items-center justify-center gap-2 min-h-11 px-4 sm:px-5 py-2.5 rounded-xl bg-white hover:bg-blue-50 border border-slate-200/90 hover:border-blue-300 text-xs sm:text-sm font-bold text-[#1D5B9B] shrink-0 transition-colors"
-            >
-              <span>Read Preparation &amp; OPD Guide</span>
-              <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
-            </a>
-          </div>
-        </div>
-
         {/* Compact, Collapsible Service Coverage Checker across Charkhi Dadri, NCR, Haryana, Delhi & Rajasthan */}
-        <div id="service-coverage" className="mt-8 sm:mt-10 pt-8 border-t border-slate-100 space-y-3">
+        <div id="service-coverage" className="mt-10 sm:mt-12 pt-8 border-t border-slate-100 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2 px-1">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
               <MapPin className="w-3.5 h-3.5 text-[#1D5B9B]" aria-hidden="true" />

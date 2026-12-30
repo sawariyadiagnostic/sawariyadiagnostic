@@ -104,12 +104,21 @@ describe('public copy claim boundary', () => {
       'src/components/HomeCollection.tsx',
       'src/components/PatientFaqSection.tsx',
       'src/components/PreparationGuidePage.tsx',
+      'src/components/catalog/ClinicalPanelDetailModal.tsx',
+      'src/components/catalog/TestDetailModal.tsx',
       'src/data/preparationGuide.ts',
       'src/data/clinicalPanelManifest.ts',
       'index.html',
     ].map((file) => readFileSync(resolve(process.cwd(), file), 'utf8')).join('\n');
-    expect(clinicalGuidanceFiles).not.toMatch(/Hold for Breakfast|Never skip routine blood pressure medicines|take daily thyroid medicine after the morning draw|Take your daily thyroid medicine.*AFTER the morning blood draw/i);
+    expect(clinicalGuidanceFiles).not.toMatch(/Hold for Breakfast|Hold diabetes insulin|Never skip routine blood pressure medicines|take daily thyroid medicine after the morning draw|Take your daily thyroid medicine.*AFTER the morning blood draw/i);
     expect(clinicalGuidanceFiles).toMatch(/prescribing doctor/i);
+  });
+
+  it('normalizes .html suffix in App.tsx so Cloudflare clean URLs render subpages properly', () => {
+    const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
+    expect(appSource).toContain("replace(/\\.html$/i, '')");
+    expect(appSource).toContain("normalizedRoute === 'preparation-guide'");
+    expect(appSource).toContain("normalizedRoute === 'service-areas'");
   });
 
   it('never claims NABL accreditation or ISO 15189 compliance anywhere in public files or legal charters', () => {

@@ -193,6 +193,14 @@ export function TestDetailModal({ item, isOpen, onClose }: TestDetailModalProps)
                 <span className="min-w-0 font-bold text-slate-800 mt-0.5 block break-words">
                   <span className="break-words">{item.preparation || 'Preparation instructions are provided with the appointment'}</span>
                 </span>
+                {/fast|morning|avoid|hours|empty stomach|overnight/i.test(item.preparation || '') && (
+                  <a
+                    href="./preparation-guide.html"
+                    className="mt-1.5 inline-block text-[11px] font-bold text-[#1D5B9B] hover:underline"
+                  >
+                    Fasting &amp; chai rules →
+                  </a>
+                )}
               </div>
             </div>
 

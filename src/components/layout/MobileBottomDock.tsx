@@ -75,9 +75,9 @@ export function MobileBottomDock({
       onOpenVisitModal();
     } else {
       window.dispatchEvent(new CustomEvent('sawariya:open-booking'));
-      const el = document.getElementById('home-collection');
+      const el = document.getElementById('home-booking-panel') ?? document.getElementById('home-collection');
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
     }
   };

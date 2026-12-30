@@ -55,7 +55,8 @@ export default function App() {
   }, [])
 
   const pathname = window.location.pathname.replace(siteConfig.publicBasePath, '').replace(/^\/+/, '')
-  const guideMatch = pathname.match(/^guide\/([^/]+?)(-hi)?\.html$/)
+  const normalizedRoute = pathname.replace(/\/+$/, '').replace(/\.html$/i, '')
+  const guideMatch = pathname.match(/^guide\/([^/]+?)(-hi)?(?:\.html)?\/?$/i)
   const guide = guideMatch ? approvedGuideManifest.find((item) => item.slug === guideMatch[1]) : undefined
   if (guide) {
     return (
@@ -67,7 +68,7 @@ export default function App() {
     )
   }
 
-  if (pathname === 'preparation-guide.html') {
+  if (normalizedRoute === 'preparation-guide') {
     return (
       <LazyMotion features={domAnimation} strict>
         <SectionErrorBoundary>
@@ -79,7 +80,7 @@ export default function App() {
     )
   }
 
-  if (pathname === 'service-areas.html') {
+  if (normalizedRoute === 'service-areas') {
     return (
       <LazyMotion features={domAnimation} strict>
         <RequisitionProvider>

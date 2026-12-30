@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { ClipboardList, Trash2, Camera, Syringe, MapPin } from 'lucide-react';
+import { Calendar, Camera, ClipboardList, MapPin, MessageCircle, Syringe, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { MetricDisplay } from '@/components/ui/MetricDisplay';
@@ -73,7 +73,7 @@ export function RequisitionDrawer() {
   ];
 
   const message = totalCount
-    ? `*${siteConfig.name} — TEST REQUEST*\n\n${requestLines.map((line, index) => `${index + 1}. ${line}`).join('\n')}\n\nPublished test-price subtotal: ${formatInr(subtotal)}\n\nPlease confirm availability, final collection charges, preparation instructions, and the appointment with the lab desk. No appointment is booked until the lab confirms.`
+    ? `*${siteConfig.name} — TEST QUERY*\n\n${requestLines.map((line, index) => `${index + 1}. ${line}`).join('\n')}\n\nPublished test-price subtotal: ${formatInr(subtotal)}\n\nI have a question about preparation instructions, availability, or collection charges before booking. No appointment is booked until the lab confirms.`
     : '';
   const whatsappUrl = whatsappHref(message);
   const prescriptionWhatsappUrl = whatsappHref("Hello Sawariya Diagnostic, I have a doctor's prescription slip and would like to share a photo to confirm test prices and book home collection.");
@@ -93,6 +93,20 @@ export function RequisitionDrawer() {
         block: 'start',
       });
     }, 150);
+  };
+
+  const bookSelectedInLabSoftware = () => {
+    setOpen(false);
+    setTimeout(() => {
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent('sawariya:open-booking'));
+      }
+      const target = document.getElementById('home-booking-panel') ?? document.getElementById('home-collection');
+      target?.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    }, 180);
   };
 
   return <>
@@ -246,13 +260,30 @@ export function RequisitionDrawer() {
                 </button>
               )}
             </div>
-            <div className="mt-3 rounded-[14px] border border-slate-200/80 bg-slate-50 p-3 flex items-center justify-between gap-3 text-xs apple-squircle-inner">
-              <span className="text-slate-600 font-medium">Have a handwritten doctor's prescription slip?</span>
-              <a href={prescriptionWhatsappUrl} target="_blank" rel="noopener noreferrer" className="font-bold text-emerald-700 hover:underline shrink-0">
-                Send photo
-              </a>
+            <div className="mt-3 rounded-[14px] border border-slate-200/80 bg-slate-50 p-3 space-y-2 text-xs apple-squircle-inner">
+              {whatsappUrl && (
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-slate-600 font-medium">Need help or have a test question?</span>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Ask query on WhatsApp"
+                    className="inline-flex items-center gap-1.5 min-h-11 px-2 font-bold text-emerald-700 hover:underline shrink-0 whitespace-nowrap"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <span>Ask query on WhatsApp</span>
+                  </a>
+                </div>
+              )}
+              <div className="flex items-center justify-between gap-3 border-t border-slate-200/70 pt-2">
+                <span className="text-slate-600 font-medium">Have a handwritten doctor&apos;s prescription slip?</span>
+                <a href={prescriptionWhatsappUrl} target="_blank" rel="noopener noreferrer" className="min-h-11 inline-flex items-center px-2 font-bold text-emerald-700 hover:underline shrink-0 whitespace-nowrap">
+                  Send photo
+                </a>
+              </div>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-slate-600">The lab confirms availability and any collection charges; no appointment is booked until confirmed.</p>
+            <p className="mt-3 text-xs leading-relaxed text-slate-600">Continue below to submit your booking directly into our lab software — or use WhatsApp only for queries. No appointment is booked until the lab confirms.</p>
           </> : <div className="space-y-4">
             <div className="rounded-[16px] border border-slate-200 bg-slate-50 p-4 space-y-3 text-sm text-slate-600 apple-squircle-inner">
               <p>No tests selected. Return to the catalog to choose tests.</p>
@@ -285,9 +316,16 @@ export function RequisitionDrawer() {
 
         <footer className="flex flex-col gap-2 border-t border-slate-200 bg-white p-4 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] sm:flex-row sm:p-5">
           {totalCount > 0 && <Button type="button" variant="outline" onClick={clearRequest} className="action-button btn-outline squircle-btn apple-pressable min-h-11 rounded-[14px] font-bold"><Trash2 className="mr-2 h-4 w-4" /> Clear tests</Button>}
-          {whatsappUrl && <Button asChild className="btn-secondary squircle-btn apple-pressable min-h-[48px] w-full px-4 font-bold text-white rounded-[16px] active:scale-[0.96] sm:min-w-0 sm:flex-1 sm:px-5">
-            <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" aria-label="Send test request on WhatsApp"><ClipboardList className="mr-2 h-4 w-4" /> Send test request on WhatsApp</a>
-          </Button>}
+          {totalCount > 0 && (
+            <Button
+              type="button"
+              onClick={bookSelectedInLabSoftware}
+              className="btn-primary squircle-btn apple-pressable min-h-[48px] w-full px-4 font-bold text-white rounded-[16px] active:scale-[0.96] sm:min-w-0 sm:flex-1 sm:px-5 bg-[#B91C1C] hover:bg-[#991B1B]"
+            >
+              <Calendar className="mr-2 h-4 w-4 shrink-0" />
+              <span>Book Home Visit (Lab Software)</span>
+            </Button>
+          )}
         </footer>
       </DialogContent>
     </Dialog>

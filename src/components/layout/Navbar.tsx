@@ -139,7 +139,15 @@ export function Navbar({
               className="hidden md:inline-flex btn-primary squircle-btn apple-pressable action-button min-h-11 h-auto px-4 sm:px-5 rounded-[12px] text-xs sm:text-sm font-bold shadow-sm active:scale-[0.96] transition-surface cursor-pointer"
               onClick={() => {
                 window.dispatchEvent(new CustomEvent('sawariya:open-booking'));
-                scrollToSection('home-collection');
+                const panel = document.getElementById('home-booking-panel');
+                if (panel) {
+                  panel.scrollIntoView({
+                    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                    block: 'start',
+                  });
+                } else {
+                  scrollToSection('home-collection');
+                }
               }}
             >
               <span>Book Home Visit</span>

@@ -134,9 +134,19 @@ export function ClinicalPanelDetailModal({
 
           {/* Pre-Analytical Fasting & Medication Guidelines */}
           <div className="p-4 rounded-[18px] bg-white border border-slate-200 shadow-2xs space-y-2.5">
-            <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
-              Fasting &amp; Pre-Collection Guidelines
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-slate-800 uppercase tracking-wider block">
+                Fasting &amp; Pre-Collection Guidelines
+              </span>
+              {(panel.fastingHours > 0 || !panel.chaiAllowed) && (
+                <a
+                  href="./preparation-guide.html"
+                  className="text-[11px] font-bold text-[#1D5B9B] hover:underline"
+                >
+                  Fasting &amp; chai rules →
+                </a>
+              )}
+            </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="flex items-start gap-2 p-2.5 rounded-[12px] bg-slate-50 border border-slate-100">
@@ -176,12 +186,11 @@ export function ClinicalPanelDetailModal({
               </div>
 
               <div className="flex items-start gap-2 p-2.5 rounded-[12px] bg-slate-50 border border-slate-100">
-                <Pill className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                <Pill className="w-4 h-4 text-[#1D5B9B] shrink-0 mt-0.5" />
                 <div>
                   <strong className="text-slate-800">Prescription Medicines</strong>
-                  <p className="text-[11px] text-slate-500 mt-0.5">
-                    {panel.bpMedsAllowed ? 'BP medicines allowed with water. ' : ''}
-                    {panel.diabetesMedsHold ? 'Hold diabetes insulin until breakfast.' : 'Consult your doctor.'}
+                  <p className="text-[11px] text-slate-600 mt-0.5">
+                    Never stop or delay morning insulin, diabetes, BP, or thyroid medicines without consulting your prescribing doctor.
                   </p>
                 </div>
               </div>

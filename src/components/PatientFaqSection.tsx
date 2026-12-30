@@ -100,9 +100,14 @@ export function PatientFaqSection() {
                     id={panelId}
                     role="region"
                     aria-labelledby={buttonId}
-                    className="px-4 sm:px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-600 leading-[1.6] border-t border-slate-100 bg-slate-50/40"
+                    className="px-4 sm:px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-600 leading-[1.6] border-t border-slate-100 bg-slate-50/40 space-y-1.5"
                   >
-                    {item.answer}
+                    <p>{item.answer}</p>
+                    {item.id === 'fasting-prep' && (
+                      <a href="./preparation-guide.html" className="inline-block text-xs font-bold text-[#1D5B9B] hover:underline">
+                        View fasting &amp; morning medication guide →
+                      </a>
+                    )}
                   </div>
                 )}
               </div>
@@ -111,13 +116,7 @@ export function PatientFaqSection() {
         </div>
 
         {whatsappQuestionUrl && (
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <a
-              href="./preparation-guide.html"
-              className="inline-flex items-center justify-center gap-2 min-h-11 px-5 py-2.5 rounded-[14px] bg-white hover:bg-blue-50 border border-slate-200/90 hover:border-blue-300 text-xs sm:text-sm font-bold text-[#1D5B9B] transition-colors"
-            >
-              <span>Read Fasting &amp; Preparation Guide →</span>
-            </a>
+          <div className="mt-6 text-center">
             <a
               href={whatsappQuestionUrl}
               target="_blank"

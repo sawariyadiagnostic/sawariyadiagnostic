@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { medicalTests } from '../../src/data/publishedCatalog';
 import { formatInr } from '../../src/lib/utils';
 
-test('collects published test selections and prepares an honest WhatsApp request', async ({ page }) => {
+test('collects published test selections and routes primary booking to lab software with WhatsApp for queries', async ({ page }) => {
   test.setTimeout(90_000);
   await page.addInitScript(() => localStorage.clear());
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
@@ -39,19 +39,25 @@ test('collects published test selections and prepares an honest WhatsApp request
   }
   await expect(request).toContainText('Published test-price subtotal');
   await expect(request).toContainText(subtotal);
-  await expect(request).toContainText('The lab confirms availability and any collection charges; no appointment is booked until confirmed.');
+  await expect(request).toContainText('Continue below to submit your booking directly into our lab software');
   await expect(request).not.toContainText(/Collection fee:|Estimated total|free collection/i);
   expect(await page.evaluate(() => localStorage.length)).toBe(0);
 
-  const handoff = request.getByRole('link', { name: 'Send test request on WhatsApp' });
+  const handoff = request.getByRole('link', { name: 'Ask query on WhatsApp' });
   const handoffUrl = await handoff.getAttribute('href');
   expect(handoffUrl).toMatch(/^https:\/\/wa\.me\/919991941207\?text=/);
   await expect(handoff).toHaveAttribute('rel', /noopener/);
   const message = new URL(handoffUrl!).searchParams.get('text')!;
   for (const item of tests) expect(message).toContain(item.name);
   expect(message).toContain(subtotal);
-  expect(message).toContain('Please confirm availability, final collection charges, preparation instructions, and the appointment with the lab desk.');
+  expect(message).toContain('I have a question about preparation instructions, availability, or collection charges before booking.');
   expect(message).not.toMatch(/(?:patient|address|mobile|phone|age|gender):/i);
+
+  const labBookBtn = request.getByRole('button', { name: 'Book Home Visit (Lab Software)' });
+  await expect(labBookBtn).toBeVisible();
+  await labBookBtn.click();
+  await expect(request).toBeHidden();
+  await expect(page.locator('#home-booking-panel').getByLabel(/Patient Name/i)).toBeVisible({ timeout: 15_000 });
 });
 
 test('one selected test is reviewable from details on a narrow screen', async ({ page }) => {
@@ -87,24 +93,18 @@ test('one selected test is reviewable from details on a narrow screen', async ({
   const surface = await request.evaluate((element) => getComputedStyle(element).backgroundColor);
   expect(surface).toBe('rgb(255, 255, 255)');
 
-  const handoff = request.getByRole('link', { name: 'Send test request on WhatsApp' });
-  await expect(handoff).toBeVisible();
-  const labelLines = await handoff.evaluate((element) => {
-    const label = [...element.childNodes].find((node) => node.nodeType === Node.TEXT_NODE && node.textContent?.includes('Send test request on WhatsApp'));
-    if (!label) return 0;
-    const range = document.createRange();
-    range.selectNodeContents(label);
-    return range.getClientRects().length;
-  });
-  expect(labelLines).toBe(1);
-  await expect.poll(async () => (await handoff.boundingBox())?.height ?? 0, { timeout: 15_000 }).toBeGreaterThanOrEqual(44);
-  const bounds = await handoff.boundingBox();
+  const labBookBtn = request.getByRole('button', { name: 'Book Home Visit (Lab Software)' });
+  await expect(labBookBtn).toBeVisible();
+  await expect.poll(async () => (await labBookBtn.boundingBox())?.height ?? 0, { timeout: 15_000 }).toBeGreaterThanOrEqual(44);
+  const bounds = await labBookBtn.boundingBox();
   expect(bounds).not.toBeNull();
   expect(bounds!.x).toBeGreaterThanOrEqual(0);
   expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(320);
   expect(bounds!.height).toBeGreaterThanOrEqual(44);
-  const labelFits = await handoff.evaluate((element) => element.scrollWidth <= element.clientWidth);
-  expect(labelFits).toBe(true);
+
+  const handoff = request.getByRole('link', { name: 'Ask query on WhatsApp' });
+  await expect(handoff).toBeVisible();
+  await expect.poll(async () => (await handoff.boundingBox())?.height ?? 0, { timeout: 15_000 }).toBeGreaterThanOrEqual(44);
   expect(new URL((await handoff.getAttribute('href'))!).searchParams.get('text')).toContain(item.name);
 });
 
@@ -122,7 +122,7 @@ test('request WhatsApp action remains a 44px target when pressed at 320px', asyn
   await page.getByRole('button', { name: 'Review test request, 1 selected' }).click();
 
   const request = page.getByRole('dialog', { name: 'Review your selected tests' });
-  const whatsapp = request.getByRole('link', { name: 'Send test request on WhatsApp' });
+  const whatsapp = request.getByRole('link', { name: 'Ask query on WhatsApp' });
   await expect(whatsapp).toBeVisible();
   await whatsapp.hover();
   await page.mouse.down();

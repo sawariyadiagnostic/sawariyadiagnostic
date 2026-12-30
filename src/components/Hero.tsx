@@ -236,7 +236,18 @@ export function Hero() {
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('sawariya:open-booking'));
     }
-    scrollToSection('home-collection');
+    const target = document.getElementById('home-booking-panel');
+    if (target) {
+      target.scrollIntoView({
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+        block: 'start',
+      });
+    } else {
+      scrollToSection('home-collection');
+      setTimeout(() => {
+        document.getElementById('home-booking-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 240);
+    }
   };
 
   const handleOpenReportModal = () => {
