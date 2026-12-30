@@ -53,6 +53,7 @@ export function buildCatalogJsonObject(generatedAt = new Date().toISOString()) {
     vacutainerTube: panel.vacutainerTube,
     parameters: panel.parameters,
     constituentTestIds: panel.constituentTestIds,
+    url: `${SITE_URL}${panel.id}.html`,
     whatsappOrderUrl: buildWhatsappOrderUrl(
       panel.shortCode ? `${panel.name} (${panel.shortCode})` : panel.name,
       panel.transparentPrice,
@@ -135,7 +136,7 @@ export function buildLlmsTxt(catalog = buildCatalogJsonObject()) {
   const panelLines = catalog.panels
     .map(
       (p) =>
-        `- **${p.name}${p.shortCode ? ` (${p.shortCode})` : ''}** — ₹${Number(p.transparentPriceInr).toLocaleString('en-IN')} | ${p.parameters.length} parameters | ${p.fastingHours > 0 ? `${p.fastingHours}h fasting` : 'Non-fasting'} | ${p.turnaroundEstimate} | [Order via WhatsApp](${p.whatsappOrderUrl})`,
+        `- **${p.name}${p.shortCode ? ` (${p.shortCode})` : ''}** — ₹${Number(p.transparentPriceInr).toLocaleString('en-IN')} | ${p.parameters.length} parameters | ${p.fastingHours > 0 ? `${p.fastingHours}h fasting` : 'Non-fasting'} | ${p.turnaroundEstimate} | [Panel & Service Areas](${p.url}) | [Order via WhatsApp](${p.whatsappOrderUrl})`,
     )
     .join('\n');
 

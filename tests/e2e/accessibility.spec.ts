@@ -19,6 +19,8 @@ for (const subpage of [
   'blood-test-charkhi-dadri.html',
   'blood-test-loharu.html',
   'blood-test-mahendragarh.html',
+  'panel-hemogram.html',
+  'panel-thyroid.html',
 ]) {
   test(`${subpage} has no serious or critical automated accessibility violations`, async ({ page }) => {
     await page.goto(`./${subpage}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });

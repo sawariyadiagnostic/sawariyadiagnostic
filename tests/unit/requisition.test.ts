@@ -3,7 +3,12 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { medicalTests } from '../../src/data/publishedCatalog';
 import { clinicalPanels } from '../../src/data/clinicalPanelManifest';
-import { requisitionReducer, requisitionSelectionReducer } from '../../src/components/requisition/requisition-store';
+import {
+  findBestBundleUpgrade,
+  requisitionReducer,
+  requisitionSelectionReducer,
+  summarizeBundleConsolidation,
+} from '../../src/components/requisition/requisition-store';
 
 const contextSource = readFileSync(resolve(process.cwd(), 'src/components/requisition/RequisitionContext.tsx'), 'utf8');
 const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
@@ -46,6 +51,27 @@ describe('requisition selection', () => {
 
     const afterUnrelatedTestToggle = requisitionSelectionReducer(afterCoveredTestToggle, { type: 'toggleTest', testId: unrelatedTestId });
     expect(afterUnrelatedTestToggle.testIds).toEqual([unrelatedTestId]);
+  });
+
+  it('summarizes overlapping test consolidation and recommends cheaper bundles accurately', () => {
+    const hemogram = clinicalPanels.find((p) => p.id === 'panel-hemogram')!;
+    const overlapping = [hemogram.constituentTestIds[0], hemogram.constituentTestIds[2]]; // web-001 (200) + web-003 (120) = 320
+    const notice = summarizeBundleConsolidation(hemogram.id, overlapping);
+    expect(notice).not.toBeNull();
+    expect(notice!.panelName).toBe(hemogram.name);
+    expect(notice!.panelPrice).toBe(300);
+    expect(notice!.replacedTotal).toBe(320);
+    expect(notice!.savingsInr).toBe(20);
+    expect(notice!.replacedTestNames).toHaveLength(2);
+
+    const selectedTests = overlapping.map((id) => medicalTests.find((t) => t.id === id)!);
+    const upgrade = findBestBundleUpgrade(selectedTests, []);
+    expect(upgrade).not.toBeNull();
+    expect(upgrade!.panel.id).toBe(hemogram.id);
+    expect(upgrade!.savingsInr).toBe(20);
+
+    expect(findBestBundleUpgrade(selectedTests, [hemogram.id])).toBeNull();
+    expect(findBestBundleUpgrade([selectedTests[0]], [])).toBeNull();
   });
 
   it('does not persist test selections or collect patient details', () => {

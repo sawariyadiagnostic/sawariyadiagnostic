@@ -164,3 +164,33 @@ test('clinical panel bundle pricing, category filters, Services CTA tab switch, 
   await page.locator('#services').getByRole('button', { name: /Explore All \d+ Individual Lab Tests/i }).click();
   await expect(catalog.locator('.fluid-grid-cards-sm > div').first()).toBeVisible({ timeout: 15_000 });
 });
+
+test('explains bundle price drops when adding a panel over overlapping individual tests', async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  const catalog = page.locator('#tests');
+  await catalog.scrollIntoViewIfNeeded();
+  await catalog.getByRole('button', { name: 'Individual Tests' }).click();
+
+  const cbcCard = catalog.locator('.fluid-grid-cards-sm > div').filter({ hasText: 'Complete Blood Count (CBC)' }).first();
+  const plateletCard = catalog.locator('.fluid-grid-cards-sm > div').filter({ hasText: 'Platelet Count Test' }).first();
+  await expect(cbcCard).toBeVisible({ timeout: 30_000 });
+  await cbcCard.getByRole('button', { name: /Add to request/i }).click();
+  await plateletCard.getByRole('button', { name: /Add to request/i }).click();
+
+  const reviewTwo = page.getByRole('button', { name: 'Review test request, 2 selected' });
+  await expect(reviewTwo).toContainText('₹320');
+  await reviewTwo.click();
+
+  const drawer = page.getByRole('dialog', { name: 'Review your selected tests' });
+  await expect(drawer).toContainText('Bundle & save ₹20:');
+  await drawer.getByRole('button', { name: 'Switch to Panel' }).click();
+
+  await expect(drawer).toContainText('Bundle pricing applied');
+  await expect(drawer).toContainText('Complete Hemogram (₹300) replaced Complete Blood Count (CBC), Platelet Count Test (₹320) to prevent duplicate billing — saved ₹20.');
+  await expect(drawer).toContainText('₹300');
+  await expect(page.locator('[data-sonner-toast]')).toContainText('you save ₹20');
+
+  await drawer.getByRole('button', { name: 'Dismiss bundle pricing note' }).click();
+  await expect(drawer.getByText('Bundle pricing applied')).toHaveCount(0);
+});

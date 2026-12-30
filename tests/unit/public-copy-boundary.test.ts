@@ -104,6 +104,7 @@ describe('public copy claim boundary', () => {
       'src/components/HomeCollection.tsx',
       'src/components/PatientFaqSection.tsx',
       'src/components/PreparationGuidePage.tsx',
+      'src/components/PanelLandingPage.tsx',
       'src/components/catalog/ClinicalPanelDetailModal.tsx',
       'src/components/catalog/TestDetailModal.tsx',
       'src/data/preparationGuide.ts',
@@ -119,6 +120,7 @@ describe('public copy claim boundary', () => {
     expect(appSource).toContain("replace(/\\.html$/i, '')");
     expect(appSource).toContain("normalizedRoute === 'preparation-guide'");
     expect(appSource).toContain("normalizedRoute === 'service-areas'");
+    expect(appSource).toContain('PANEL_PAGES_BY_SLUG.get(normalizedRoute)');
   });
 
   it('never claims NABL accreditation or ISO 15189 compliance anywhere in public files or legal charters', () => {
@@ -129,6 +131,8 @@ describe('public copy claim boundary', () => {
       'src/data/quality-community-charter.ts',
       'src/data/locationPages.ts',
       'src/components/LocationLandingPage.tsx',
+      'src/data/panelPages.ts',
+      'src/components/PanelLandingPage.tsx',
       'docs/legal/privacy-policy.md',
       'docs/legal/terms-and-patient-rights.md',
       'docs/legal/quality-community-charter.md',

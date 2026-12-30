@@ -178,7 +178,7 @@ export function LocationLandingPage({ spec }: { spec: LocationPageSpec }) {
                 {clinicalPanels.map((panel) => (
                   <tr key={panel.id} className="align-top hover:bg-slate-50/70 transition-colors">
                     <td className="py-3.5 pr-4 font-bold text-slate-900">
-                      <a href={`./#/test/${panel.id}`} className="hover:text-[#1D5B9B] hover:underline">
+                      <a href={`./${panel.id}.html`} className="hover:text-[#1D5B9B] hover:underline">
                         {panel.name} ({panel.shortCode})
                       </a>
                       <div className="text-xs font-medium text-slate-600 mt-0.5">{panel.hindiName}</div>

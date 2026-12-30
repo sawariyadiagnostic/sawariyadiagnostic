@@ -200,8 +200,16 @@ export function ClinicalPanelDetailModal({
 
         {/* Modal Action Footer */}
         <div className="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-center justify-between gap-3 flex-shrink-0">
-          <div className="text-xs text-slate-600 font-medium hidden sm:block">
-            <span className="font-bold text-[#102A43]">{panel.parameters.length}</span> parameters included
+          <div className="flex items-center gap-3">
+            <a
+              href={`./${panel.id}.html`}
+              className="text-xs font-bold text-[#1D5B9B] hover:underline hidden sm:inline-flex items-center min-h-11"
+            >
+              Full Page &amp; Service Areas →
+            </a>
+            <div className="text-xs text-slate-600 font-medium hidden sm:block">
+              <span className="font-bold text-[#102A43]">{panel.parameters.length}</span> parameters included
+            </div>
           </div>
 
           <div className="flex items-center gap-2 w-full sm:w-auto">

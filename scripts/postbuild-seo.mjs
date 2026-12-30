@@ -16,6 +16,7 @@ import {
   PREPARATION_RULES,
 } from '../src/data/preparationGuide.ts';
 import { getOutstationMinimumSummary, LOCATION_PAGES } from '../src/data/locationPages.ts';
+import { PANEL_PAGES } from '../src/data/panelPages.ts';
 import { buildCatalogJsonObject, buildLlmsTxt } from './ai-artifacts.mjs';
 import { generateOgImage } from './generate-og-image.ts';
 
@@ -42,7 +43,7 @@ function buildStaticSeoHtml() {
       const fasting = panel.fastingHours > 0 ? `${panel.fastingHours}h Fasting` : 'Non-Fasting';
       const tat = panel.turnaroundEstimate.replace(/^TAT:\s*/i, '');
       return `            <tr>
-              <td><strong>${escapeHtml(title)}</strong></td>
+              <td><a href="https://sawariyadiagnostics.com/${escapeHtml(panel.id)}.html"><strong>${escapeHtml(title)}</strong></a></td>
               <td>${panel.parameters.length} Parameters: ${escapeHtml(panel.parameters.slice(0, 6).join(', '))}${panel.parameters.length > 6 ? ', …' : ''}</td>
               <td>${escapeHtml(fasting)}</td>
               <td>₹${Number(panel.transparentPrice).toLocaleString('en-IN')}</td>
@@ -220,7 +221,7 @@ function buildLocationSeoBody(spec) {
   const panelRows = clinicalPanels
     .map(
       (panel) =>
-        `<tr><td>${escapeHtml(panel.name)} (${escapeHtml(panel.shortCode)}) — ${escapeHtml(panel.hindiName)}</td><td>${panel.parameters.length}</td><td>${panel.fastingHours > 0 ? `${panel.fastingHours} hrs` : 'Not required'}</td><td>${escapeHtml(panel.turnaroundEstimate)}</td><td>₹${panel.transparentPrice}</td></tr>`,
+        `<tr><td><a href="https://sawariyadiagnostics.com/${escapeHtml(panel.id)}.html">${escapeHtml(panel.name)} (${escapeHtml(panel.shortCode)})</a> — ${escapeHtml(panel.hindiName)}</td><td>${panel.parameters.length}</td><td>${panel.fastingHours > 0 ? `${panel.fastingHours} hrs` : 'Not required'}</td><td>${escapeHtml(panel.turnaroundEstimate)}</td><td>₹${panel.transparentPrice}</td></tr>`,
     )
     .join('\n');
 
@@ -267,6 +268,51 @@ function buildLocationSeoBody(spec) {
   ${villagesHtml}
   <h2>Nearby Service Corridors &amp; Guides</h2>
   <ul>${nearbyHtml}
+  <li><a href="https://sawariyadiagnostics.com/preparation-guide.html">Fasting, Morning Chai &amp; Medication Guide</a></li></ul>
+</main>`;
+}
+
+function buildPanelSeoBody(spec) {
+  const { panel, constituentTests, constituentStandaloneSum, savingsInr, relatedSlugs } = spec;
+  const analytesHtml = panel.measuredAnalytes.map((item) => `<li>${escapeHtml(item)}</li>`).join('\n');
+  const testsHtml = constituentTests
+    .map(
+      (test) =>
+        `<li><a href="https://sawariyadiagnostics.com/#/test/${escapeHtml(test.id)}">${escapeHtml(test.name)}</a> — ₹${Number(test.price).toLocaleString('en-IN')}</li>`,
+    )
+    .join('\n');
+  const locationsHtml = LOCATION_PAGES.map(
+    (loc) =>
+      `<li><a href="https://sawariyadiagnostics.com/${escapeHtml(loc.slug)}.html">${escapeHtml(panel.name)} Home Collection in ${escapeHtml(loc.name)}</a> (${escapeHtml(loc.routeWindow)} • ${escapeHtml(getOutstationMinimumSummary(loc))})</li>`,
+  ).join('\n');
+  const relatedHtml = relatedSlugs
+    .map((slug) => {
+      const target = PANEL_PAGES.find((p) => p.slug === slug);
+      return target
+        ? `<li><a href="https://sawariyadiagnostics.com/${escapeHtml(target.slug)}.html">${escapeHtml(target.panel.name)} — ₹${Number(target.panel.transparentPrice).toLocaleString('en-IN')}</a></li>`
+        : '';
+    })
+    .filter(Boolean)
+    .join('\n');
+
+  const savingsHtml =
+    savingsInr > 0
+      ? `<p><strong>Bundle Savings:</strong> Separate constituent tests total ₹${Number(constituentStandaloneSum).toLocaleString('en-IN')}; complete panel price is ₹${Number(panel.transparentPrice).toLocaleString('en-IN')} (save ₹${Number(savingsInr).toLocaleString('en-IN')}).</p>`
+      : '';
+
+  return `<main style="max-width:960px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
+  <p><a href="https://sawariyadiagnostics.com/">← Lab Home</a> | <a href="https://sawariyadiagnostics.com/#tests">All Panels &amp; 74 Tests</a> | <a href="https://sawariyadiagnostics.com/service-areas.html">All 185+ Service Areas</a></p>
+  <h1>${escapeHtml(panel.name)}${panel.shortCode ? ` (${escapeHtml(panel.shortCode)})` : ''} — ₹${Number(panel.transparentPrice).toLocaleString('en-IN')}</h1>
+  <p>${escapeHtml(panel.hindiName)} • ${panel.parameters.length} Parameters • ${escapeHtml(panel.turnaroundEstimate)} • ${panel.fastingHours > 0 ? `${panel.fastingHours} hrs fasting` : 'Non-fasting'}</p>
+  <p><strong>${escapeHtml(panel.doctorQuestion)}</strong> ${escapeHtml(panel.doctorAnswer)}</p>
+  <p><strong>Preparation &amp; Sample:</strong> ${escapeHtml(panel.vacutainerTube)} • ${escapeHtml(panel.fastingNote)} Never stop or change routine diabetes, insulin, blood pressure, or thyroid medicine without checking with your prescribing doctor.</p>
+  <h2>Measured Analytes</h2>
+  <ul>${analytesHtml}</ul>
+  ${constituentTests.length > 0 ? `<h2>Individual Basic-Unit Tests Consolidated Inside This Panel</h2>${savingsHtml}<ul>${testsHtml}</ul>` : ''}
+  <h2>Home Blood Collection Across 13 Corridors &amp; 185+ Locations</h2>
+  <ul>${locationsHtml}</ul>
+  <h2>Related Clinical Panels</h2>
+  <ul>${relatedHtml}
   <li><a href="https://sawariyadiagnostics.com/preparation-guide.html">Fasting, Morning Chai &amp; Medication Guide</a></li></ul>
 </main>`;
 }
@@ -366,6 +412,52 @@ function runPostBuild() {
     fs.writeFileSync(path.join(DIST_DIR, `${spec.slug}.html`), locationHtml, 'utf-8');
   }
   console.log(`[postbuild-seo] Generated dist/preparation-guide.html, dist/service-areas.html, and ${LOCATION_PAGES.length} location landing pages`);
+
+  for (const spec of PANEL_PAGES) {
+    const canonicalUrl = `https://sawariyadiagnostics.com/${spec.slug}.html`;
+    const panelHtml = buildSubpageHtml({
+      rawHtml,
+      canonicalUrl,
+      title: spec.title,
+      description: spec.description,
+      schemaObject: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            '@id': canonicalUrl,
+            url: canonicalUrl,
+            name: spec.title,
+            description: spec.description,
+            isPartOf: { '@id': 'https://sawariyadiagnostics.com/#lab' },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sawariyadiagnostics.com/' },
+              { '@type': 'ListItem', position: 2, name: 'Clinical Panels', item: 'https://sawariyadiagnostics.com/#tests' },
+              { '@type': 'ListItem', position: 3, name: spec.panel.name, item: canonicalUrl },
+            ],
+          },
+          {
+            '@type': 'Service',
+            name: `${spec.panel.name}${spec.panel.shortCode ? ` (${spec.panel.shortCode})` : ''}`,
+            provider: { '@id': 'https://sawariyadiagnostics.com/#lab' },
+            offers: {
+              '@type': 'Offer',
+              priceCurrency: 'INR',
+              price: String(spec.panel.transparentPrice),
+            },
+            areaServed: LOCATION_PAGES.map((loc) => ({ '@type': 'Place', name: loc.name })),
+          },
+        ],
+      },
+      staticBodyHtml: buildPanelSeoBody(spec),
+      today,
+    });
+    fs.writeFileSync(path.join(DIST_DIR, `${spec.slug}.html`), panelHtml, 'utf-8');
+  }
+  console.log(`[postbuild-seo] Generated ${PANEL_PAGES.length} clinical panel landing pages`);
 
   const catalog = buildCatalogJsonObject(now.toISOString());
   fs.writeFileSync(CATALOG_JSON_PATH, `${JSON.stringify(catalog, null, 2)}\n`, 'utf-8');

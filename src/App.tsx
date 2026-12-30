@@ -10,6 +10,7 @@ import { LoadingSpinner, SectionSkeleton } from './components/ui/LoadingSpinner'
 import { SectionErrorBoundary } from './components/ui/SectionErrorBoundary'
 import { approvedGuideManifest } from './data/approvedGuideManifest'
 import { LOCATION_PAGES_BY_SLUG } from './data/locationPages'
+import { PANEL_PAGES_BY_SLUG } from './data/panelPages'
 import { WhatsAppButton } from './components/ui/WhatsAppButton'
 import { MobileBottomDock } from './components/layout/MobileBottomDock'
 import { RequisitionProvider } from './components/requisition/RequisitionContext'
@@ -28,6 +29,7 @@ const TestGuidePage = lazy(() => import('./components/TestGuidePage').then(modul
 const PreparationGuidePage = lazy(() => import('./components/PreparationGuidePage').then(module => ({ default: module.PreparationGuidePage })))
 const ServiceAreasPage = lazy(() => import('./components/ServiceAreasPage').then(module => ({ default: module.ServiceAreasPage })))
 const LocationLandingPage = lazy(() => import('./components/LocationLandingPage').then(module => ({ default: module.LocationLandingPage })))
+const PanelLandingPage = lazy(() => import('./components/PanelLandingPage').then(module => ({ default: module.PanelLandingPage })))
 
 export default function App() {
   const [reportModalOpen, setReportModalOpen] = useState(false)
@@ -96,6 +98,23 @@ export default function App() {
             <LocationLandingPage spec={locationSpec} />
           </Suspense>
         </SectionErrorBoundary>
+      </LazyMotion>
+    )
+  }
+
+  const panelSpec = PANEL_PAGES_BY_SLUG.get(normalizedRoute)
+  if (panelSpec) {
+    return (
+      <LazyMotion features={domAnimation} strict>
+        <RequisitionProvider>
+          <SectionErrorBoundary>
+            <Suspense fallback={<LoadingSpinner />}>
+              <PanelLandingPage spec={panelSpec} />
+            </Suspense>
+          </SectionErrorBoundary>
+          <RequisitionDrawer />
+          <Toaster position="bottom-center" />
+        </RequisitionProvider>
       </LazyMotion>
     )
   }

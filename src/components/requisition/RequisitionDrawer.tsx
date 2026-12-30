@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Calendar, Camera, ClipboardList, MapPin, MessageCircle, Syringe, Trash2 } from 'lucide-react';
+import { Calendar, Camera, CheckCircle2, ClipboardList, MapPin, MessageCircle, Sparkles, Syringe, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { MetricDisplay } from '@/components/ui/MetricDisplay';
@@ -7,11 +7,25 @@ import { siteConfig, whatsappHref } from '@/config/site';
 import { OUTSTATION_COLLECTION_POLICY } from '@/data/serviceCoverage';
 import { formatInr } from '@/lib/utils';
 import { needsCitrateTube } from '@/utils/clinicalMetadata';
-import { useRequisition } from './requisition-store';
+import { findBestBundleUpgrade, useRequisition } from './requisition-store';
 
 export function RequisitionDrawer() {
-  const { selectedTests, selectedPanels, clearRequest, toggleTest, togglePanel, isOpen, setOpen } = useRequisition();
+  const {
+    selectedTests,
+    selectedPanels,
+    clearRequest,
+    toggleTest,
+    togglePanel,
+    isOpen,
+    setOpen,
+    consolidationNotice,
+    dismissConsolidationNotice,
+  } = useRequisition();
   const totalCount = selectedPanels.length + selectedTests.length;
+  const bundleUpgradeTip = useMemo(
+    () => findBestBundleUpgrade(selectedTests, selectedPanels.map((panel) => panel.id)),
+    [selectedTests, selectedPanels],
+  );
   const subtotal = useMemo(
     () =>
       selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
@@ -190,6 +204,38 @@ export function RequisitionDrawer() {
               </div>
             )}
 
+            {consolidationNotice && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="mb-3 rounded-[14px] border border-emerald-200 bg-emerald-50/80 p-3 text-xs text-emerald-950 flex items-start justify-between gap-2 apple-squircle-inner"
+              >
+                <div className="flex items-start gap-2 min-w-0">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true" />
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="font-bold text-emerald-900">Bundle pricing applied</p>
+                    <p className="leading-relaxed text-emerald-900/90 tabular-nums">
+                      {consolidationNotice.savingsInr > 0
+                        ? `${consolidationNotice.panelName} (${formatInr(consolidationNotice.panelPrice)}) replaced ${consolidationNotice.replacedTestNames.join(', ')} (${formatInr(consolidationNotice.replacedTotal)}) to prevent duplicate billing — saved ${formatInr(consolidationNotice.savingsInr)}.`
+                        : consolidationNotice.savingsInr === 0
+                          ? `${consolidationNotice.panelName} (${formatInr(consolidationNotice.panelPrice)}) consolidated ${consolidationNotice.replacedTestNames.join(', ')} with no duplicate charge.`
+                          : `${consolidationNotice.panelName} (${formatInr(consolidationNotice.panelPrice)}) replaced ${consolidationNotice.replacedTestNames.join(', ')} (${formatInr(consolidationNotice.replacedTotal)}) so you aren’t billed twice.`}
+                    </p>
+                  </div>
+                </div>
+                {dismissConsolidationNotice && (
+                  <button
+                    type="button"
+                    onClick={dismissConsolidationNotice}
+                    aria-label="Dismiss bundle pricing note"
+                    className="min-h-11 min-w-11 -m-1.5 inline-flex items-center justify-center rounded-lg text-emerald-800 hover:bg-emerald-100/80 cursor-pointer shrink-0"
+                  >
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
+
             <ul className="space-y-2" aria-label="Selected tests">
               {selectedPanels.map((panel) => <li key={panel.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-blue-50/40 p-3 apple-squircle-inner">
                 <div className="min-w-0">
@@ -211,6 +257,31 @@ export function RequisitionDrawer() {
                 <strong className="shrink-0 text-sm text-slate-900 tabular-nums">{formatInr(test.price)}</strong>
               </li>)}
             </ul>
+
+            {bundleUpgradeTip && (
+              <div className="mt-3 rounded-[14px] border border-blue-200/90 bg-blue-50/70 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 apple-squircle-inner">
+                <div className="flex items-start gap-2 min-w-0 text-xs text-slate-800">
+                  <Sparkles className="w-4 h-4 text-[#1D5B9B] shrink-0 mt-0.5" aria-hidden="true" />
+                  <p className="leading-snug tabular-nums">
+                    <strong className="text-slate-900">
+                      {bundleUpgradeTip.savingsInr > 0
+                        ? `Bundle & save ${formatInr(bundleUpgradeTip.savingsInr)}:`
+                        : 'Consolidate selected tests:'}
+                    </strong>{' '}
+                    Switch {bundleUpgradeTip.matchedTests.length} selected tests ({formatInr(bundleUpgradeTip.matchedTotal)}) to{' '}
+                    <span className="font-semibold text-slate-900">{bundleUpgradeTip.panel.name}</span> ({formatInr(bundleUpgradeTip.panel.transparentPrice)}).
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => togglePanel(bundleUpgradeTip.panel.id)}
+                  className="min-h-11 shrink-0 rounded-[12px] border-blue-300 bg-white text-xs font-bold text-[#1D5B9B] hover:bg-blue-50 cursor-pointer"
+                >
+                  Switch to Panel
+                </Button>
+              </div>
+            )}
             <div className="mt-5 rounded-[14px] border border-slate-200/90 bg-slate-50/90 p-3.5 flex items-center justify-between apple-squircle-inner">
               <MetricDisplay
                 size="md"

@@ -234,16 +234,25 @@ export function ClinicalPanelSection({
                     <MetricDisplay size="sm" value={panel.parameters.length} label="Parameters included" />
                   </div>
 
-                  {/* Clean Trigger Button to Full Clinical Detail Modal */}
-                  <button
-                    type="button"
-                    onClick={() => setDetailPanel(panel)}
-                    aria-label={`View clinical details for ${panel.name}`}
-                    className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border-0 text-xs font-bold text-[#1D5B9B] flex items-center justify-between transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                  >
-                    <span>View Details &amp; Clinical Advice</span>
-                    <span>➔</span>
-                  </button>
+                  {/* Clean Trigger Button to Full Clinical Detail Modal + Dedicated SEO Guide */}
+                  <div className="space-y-1">
+                    <button
+                      type="button"
+                      onClick={() => setDetailPanel(panel)}
+                      aria-label={`View clinical details for ${panel.name}`}
+                      className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border-0 text-xs font-bold text-[#1D5B9B] flex items-center justify-between transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                    >
+                      <span>View Details &amp; Clinical Advice</span>
+                      <span>➔</span>
+                    </button>
+                    <a
+                      href={`./${panel.id}.html`}
+                      className="min-h-11 px-2 flex items-center justify-between text-[11px] font-semibold text-slate-600 hover:text-[#1D5B9B] hover:underline transition-colors"
+                    >
+                      <span>Parameters &amp; 13 service areas</span>
+                      <span>→</span>
+                    </a>
+                  </div>
                 </div>
 
                 {/* Price, Single TAT Tag, and Zero-CLS Action Button */}

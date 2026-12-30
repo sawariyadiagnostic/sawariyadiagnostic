@@ -165,4 +165,18 @@ test('serves dedicated static preparation-guide and service-areas SEO pages clea
   expect(sitemapText).toContain('https://sawariyadiagnostics.com/blood-test-loharu.html');
   expect(sitemapText).toContain('https://sawariyadiagnostics.com/blood-test-mahendragarh.html');
   expect(sitemapText).toContain('https://sawariyadiagnostics.com/blood-test-narnaul.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/panel-hemogram.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/panel-thyroid.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/panel-diabetes.html');
+
+  const panelResponse = await request.get(`${pagesBase}panel-hemogram.html`);
+  expect(panelResponse.status()).toBe(200);
+  const panelHtml = await panelResponse.text();
+  expect(panelHtml).toContain('rel="canonical" href="https://sawariyadiagnostics.com/panel-hemogram.html"');
+  expect(panelHtml).toContain('Complete Blood Count (CBC)');
+  expect(panelHtml).toContain('https://sawariyadiagnostics.com/blood-test-charkhi-dadri.html');
+
+  await page.goto(`${pagesBase}panel-hemogram.html`);
+  await expect(page.getByRole('heading', { name: /Complete Hemogram \(CBC \+ ESR\)/i })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Loharu/i }).first()).toHaveAttribute('href', './blood-test-loharu.html');
 });
