@@ -616,15 +616,14 @@ export function Hero() {
                   Prescription photos sent on WhatsApp are used solely for test quoting and deleted within 30 days.
                 </p>
 
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
-                  className="inline-flex items-center gap-1.5 min-h-11 py-1 -my-1 text-xs sm:text-sm font-semibold text-[#1D5B9B] hover:text-blue-800 hover:underline underline-offset-4 transition-colors cursor-pointer group text-left tabular-nums"
+                <a
+                  href="./service-areas.html"
+                  className="inline-flex items-center gap-1.5 min-h-11 py-1 -my-1 text-xs sm:text-sm font-semibold text-[#1D5B9B] hover:text-blue-800 hover:underline underline-offset-4 transition-colors group text-left tabular-nums"
                 >
                   <MapPin className="w-3.5 h-3.5 shrink-0" />
                   <span>Check doorstep coverage across Dadri &amp; 185+ villages</span>
                   <ArrowRight className="w-3.5 h-3.5 shrink-0 transition-transform group-hover:translate-x-0.5" />
-                </button>
+                </a>
               </div>
 
               {/* Cohesive Clinical Blue/Slate Trust Micro-Metrics */}
@@ -649,11 +648,10 @@ export function Hero() {
                   </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
+                <a
+                  href="./service-areas.html"
                   aria-label="Check home collection service areas across Charkhi Dadri, NCR, and villages"
-                  className="min-h-11 w-full flex items-center gap-2 sm:gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-blue-50/70 transition-colors cursor-pointer group"
+                  className="min-h-11 w-full flex items-center gap-2 sm:gap-2.5 min-w-0 text-left rounded-xl p-1 -m-1 hover:bg-blue-50/70 transition-colors group"
                 >
                   <div className="w-9 h-9 rounded-xl bg-blue-50 group-hover:bg-blue-100/80 flex items-center justify-center border-0 flex-shrink-0 transition-colors">
                     <ShieldCheck className="w-4 h-4 text-[#1D5B9B]" />
@@ -662,7 +660,7 @@ export function Hero() {
                     <p className="font-bold text-slate-900 group-hover:text-[#1D5B9B] text-xs sm:text-sm leading-snug whitespace-nowrap transition-colors">Doorstep Care</p>
                     <p className="text-[11px] text-slate-600 leading-snug whitespace-nowrap tabular-nums">Dadri &amp; 185+ places</p>
                   </div>
-                </button>
+                </a>
               </div>
 
             </div>

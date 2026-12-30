@@ -127,6 +127,8 @@ describe('public copy claim boundary', () => {
       'src/data/privacy-policy.ts',
       'src/data/terms-patient-rights.ts',
       'src/data/quality-community-charter.ts',
+      'src/data/locationPages.ts',
+      'src/components/LocationLandingPage.tsx',
       'docs/legal/privacy-policy.md',
       'docs/legal/terms-and-patient-rights.md',
       'docs/legal/quality-community-charter.md',

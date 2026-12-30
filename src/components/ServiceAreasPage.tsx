@@ -6,6 +6,7 @@ import {
   CENTRAL_LAB_HUB,
   OUTSTATION_COLLECTION_POLICY,
 } from '@/data/serviceCoverage';
+import { getOutstationMinimumSummary, LOCATION_PAGES } from '@/data/locationPages';
 import { CoverageChecker } from './coverage/CoverageChecker';
 
 export function ServiceAreasPage() {
@@ -92,6 +93,39 @@ export function ServiceAreasPage() {
 
         <section aria-label="Village and corridor search">
           <CoverageChecker variant="light" defaultExpanded={true} />
+        </section>
+
+        <section aria-labelledby="regional-pages-heading" className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-8 shadow-[0_8px_30px_rgb(15,23,42,0.05)] space-y-4">
+          <div className="space-y-1">
+            <h2 id="regional-pages-heading" className="text-lg sm:text-xl font-black text-slate-900 tracking-[-0.02em]">
+              Dedicated Blood Test &amp; Home Collection Guides by City &amp; Corridor
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 leading-[1.6]">
+              Open any regional service page to view local collection timings, published test panel prices, and complete feeder village routes.
+            </p>
+          </div>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {LOCATION_PAGES.map((locPage) => (
+              <a
+                key={locPage.slug}
+                href={`./${locPage.slug}.html`}
+                className="min-h-11 rounded-xl border border-slate-200/90 bg-slate-50/70 hover:bg-blue-50/60 hover:border-blue-300 p-3.5 flex flex-col justify-between gap-1 transition-colors group"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-sm font-bold text-slate-900 group-hover:text-[#1D5B9B] transition-colors">
+                    {locPage.name}
+                  </span>
+                  <span className="text-xs font-bold text-[#1D5B9B] shrink-0">View →</span>
+                </div>
+                <span className="text-xs text-slate-600 tabular-nums">
+                  {locPage.villages.length > 0
+                    ? `${locPage.villages.length} listed locations • `
+                    : `${locPage.state} corridor • `}
+                  {getOutstationMinimumSummary(locPage)}
+                </span>
+              </a>
+            ))}
+          </div>
         </section>
 
         <section className="rounded-2xl bg-[#0A1128] text-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">

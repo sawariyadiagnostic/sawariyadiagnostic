@@ -294,7 +294,7 @@ export function TestCatalog() {
                 </span>
               </div>
               <a
-                href="#home-collection"
+                href="./service-areas.html"
                 className="font-bold text-[#1D5B9B] hover:underline whitespace-nowrap text-xs shrink-0 inline-flex items-center gap-1 min-h-[44px] px-1"
               >
                 <span>Check Routes</span>

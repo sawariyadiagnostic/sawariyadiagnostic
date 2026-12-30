@@ -1,32 +1,34 @@
 import { expect, test } from '@playwright/test';
 
-test('CoverageCheckerModal resolves Gurgaon, Loharu/Mahendragarh/Narnaul corridors, and honest branch notice', async ({ page }) => {
+test('Hero coverage link navigates directly to dedicated ServiceAreasPage resolving cities, corridors, and branch notice', async ({ page }) => {
   test.setTimeout(90_000);
   await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await expect(page.locator('#service-coverage')).toHaveCount(0);
 
-  const openTrigger = page.getByRole('button', { name: /Check doorstep coverage across Dadri & 185\+ villages/i });
+  const openTrigger = page.getByRole('link', { name: /Check doorstep coverage across Dadri & 185\+ villages/i });
+  await expect(openTrigger).toHaveAttribute('href', './service-areas.html');
   await openTrigger.click();
+  await expect(page).toHaveURL(/service-areas\.html$/);
 
-  const dialog = page.getByRole('dialog', { name: 'Check Your City, Town, or Village' });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.locator('[data-outstation-policy="true"]')).toContainText('Haryana');
-  await expect(dialog.locator('[data-outstation-policy="true"]')).toContainText('Delhi');
-  await expect(dialog.locator('[data-outstation-policy="true"]')).toContainText('Rajasthan');
+  await expect(page.getByRole('heading', { name: /Home Blood Sample Collection Coverage & Corridors/i })).toBeVisible();
+  await expect(page.locator('[data-outstation-policy="true"]')).toContainText('Haryana');
+  await expect(page.locator('[data-outstation-policy="true"]')).toContainText('Delhi');
+  await expect(page.locator('[data-outstation-policy="true"]')).toContainText('Rajasthan');
 
-  const searchInput = dialog.getByLabel('Search city, village, or state for home sample collection');
+  const searchInput = page.getByLabel('Search city, village, or state for home sample collection');
   await searchInput.fill('Gurgaon');
-  const matchBanner = dialog.locator('[data-coverage-match-banner="true"]');
+  const matchBanner = page.locator('[data-coverage-match-banner="true"]');
   await expect(matchBanner).toContainText('Gurugram');
   await expect(matchBanner).toContainText('1,000');
-  await expect(dialog).not.toContainText('is not listed under the quick directory');
+  await expect(page.locator('main')).not.toContainText('is not listed under the quick directory');
 
   await searchInput.fill('Delhi');
   await expect(matchBanner).toContainText('Delhi');
-  await expect(dialog).not.toContainText('is not listed under the quick directory');
+  await expect(page.locator('main')).not.toContainText('is not listed under the quick directory');
 
   await searchInput.fill('Rajasthan');
   await expect(matchBanner).toContainText('Rajasthan');
-  await expect(dialog).not.toContainText('is not listed under the quick directory');
+  await expect(page.locator('main')).not.toContainText('is not listed under the quick directory');
 
   await searchInput.fill('xyz');
   await expect(matchBanner).toContainText('Not listed by name');
@@ -36,35 +38,28 @@ test('CoverageCheckerModal resolves Gurgaon, Loharu/Mahendragarh/Narnaul corrido
   await searchInput.fill('Satnali');
   await expect(matchBanner).toContainText('Satnali');
   await expect(matchBanner).toContainText('Mahendragarh Corridor');
-  await expect(dialog.locator('[data-branch-expansion-notice="true"]')).toContainText('in preparation');
-  await expect(dialog.locator('[data-branch-expansion-notice="true"]')).toContainText('not yet open for in-person lab visits');
+  await expect(page.locator('[data-branch-expansion-notice="true"]')).toContainText('in preparation');
+  await expect(page.locator('[data-branch-expansion-notice="true"]')).toContainText('not yet open for in-person lab visits');
 
-  const clearBtn = dialog.getByRole('button', { name: 'Clear coverage search' });
+  const clearBtn = page.getByRole('button', { name: 'Clear coverage search' });
   await clearBtn.click();
   await expect(searchInput).toHaveValue('');
-
-  await page.keyboard.press('Escape');
-  await expect(dialog).toBeHidden();
-  await expect(openTrigger).toBeFocused();
 });
 
-test('inline CoverageChecker corridor tabs display Loharu, Mahendragarh, and Narnaul village badges', async ({ page }) => {
+test('ServiceAreasPage corridor tabs display Loharu, Mahendragarh, and Narnaul village badges', async ({ page }) => {
   test.setTimeout(90_000);
-  await page.goto('./', { waitUntil: 'domcontentloaded', timeout: 60_000 });
+  await page.goto('./service-areas.html', { waitUntil: 'domcontentloaded', timeout: 60_000 });
 
-  const coverageSection = page.locator('#service-coverage');
-  await coverageSection.scrollIntoViewIfNeeded();
-
-  await coverageSection.getByRole('tab', { name: /Loharu Corridor/i }).click();
-  const bahalBadge = coverageSection.locator('[data-coverage-place="Bahal"][data-coverage-corridor="Loharu Corridor"]');
+  await page.getByRole('tab', { name: /Loharu Corridor/i }).click();
+  const bahalBadge = page.locator('[data-coverage-place="Bahal"][data-coverage-corridor="Loharu Corridor"]');
   await expect(bahalBadge).toBeVisible();
   await expect(bahalBadge).toHaveAttribute('data-outstation-min-inr', '1000');
 
-  await coverageSection.getByRole('tab', { name: /Narnaul Corridor/i }).click();
-  const ateliBadge = coverageSection.locator('[data-coverage-place="Ateli"][data-coverage-corridor="Narnaul Corridor"]');
+  await page.getByRole('tab', { name: /Narnaul Corridor/i }).click();
+  const ateliBadge = page.locator('[data-coverage-place="Ateli"][data-coverage-corridor="Narnaul Corridor"]');
   await expect(ateliBadge).toBeVisible();
   await expect(ateliBadge).toHaveAttribute('data-outstation-min-inr', '1000');
-  await expect(coverageSection.locator('[data-branch-expansion-notice="true"]')).toBeVisible();
+  await expect(page.locator('[data-branch-expansion-notice="true"]')).toBeVisible();
 });
 
 test('RequisitionDrawer exposes ₹1,000+ outstation status attributes cleanly', async ({ page }) => {

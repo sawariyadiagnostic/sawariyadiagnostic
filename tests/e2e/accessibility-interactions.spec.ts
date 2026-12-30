@@ -369,8 +369,8 @@ test('catalog topic links filter to approved tests and home collection', async (
   await expect(page.locator('#tests').getByRole('status').filter({ hasText: 'tests matching' })).not.toContainText('0 tests matching');
 
   const routesLink = page.locator('#tests').getByRole('link', { name: /Check Routes/i });
-  await expect(routesLink).toHaveAttribute('href', '#home-collection');
-  await expect(page.locator('#home-collection')).toBeVisible();
+  await expect(routesLink).toHaveAttribute('href', './service-areas.html');
+  await expect(routesLink).toBeVisible();
 });
 
 test('catalog cards show real test descriptions in details view', async ({ page }) => {

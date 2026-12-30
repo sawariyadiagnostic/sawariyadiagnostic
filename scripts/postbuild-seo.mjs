@@ -15,6 +15,7 @@ import {
   PREPARATION_DISCLAIMER,
   PREPARATION_RULES,
 } from '../src/data/preparationGuide.ts';
+import { getOutstationMinimumSummary, LOCATION_PAGES } from '../src/data/locationPages.ts';
 import { buildCatalogJsonObject, buildLlmsTxt } from './ai-artifacts.mjs';
 import { generateOgImage } from './generate-og-image.ts';
 
@@ -59,19 +60,6 @@ function buildStaticSeoHtml() {
     )
     .join('\n');
 
-  const majorCityItems = MAJOR_CITIES.map(
-    (city) =>
-      `        <li><strong>${escapeHtml(city.name)} (${escapeHtml(city.state)}):</strong> ${escapeHtml(city.corridor)} — ${escapeHtml(city.routeWindow)}${city.minOrderInr > 0 ? ` • Min. ₹${city.minOrderInr.toLocaleString('en-IN')}+` : ''}</li>`,
-  ).join('\n');
-
-  const corridorCounts = {};
-  for (const loc of CATCHMENT_LOCATIONS) {
-    corridorCounts[loc.corridor] = (corridorCounts[loc.corridor] || 0) + 1;
-  }
-  const corridorLines = Object.entries(corridorCounts)
-    .map(([corridor, count]) => `        <li><strong>${escapeHtml(corridor)}:</strong> ${count} listed towns &amp; villages</li>`)
-    .join('\n');
-
   return `<div id="root">
   <main style="max-width:1024px;margin:0 auto;padding:24px;font-family:system-ui,-apple-system,sans-serif;color:#0f172a;line-height:1.6;">
     <header style="margin-bottom:28px;">
@@ -112,18 +100,9 @@ ${popularTests}
     </section>
 
     <section style="margin-bottom:32px;">
-      <h2 style="color:#102a43;font-size:1.4rem;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Where Does Sawariya Diagnostic Provide Home Sample Collection?</h2>
-      <p>Scheduled home sample collection (${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)}) with cold-chain transport across Charkhi Dadri, Loharu, Mahendragarh, Narnaul, Delhi NCR, and ${CATCHMENT_LOCATIONS.length} listed towns &amp; villages:</p>
-      <p><strong>Extended Outstation Policy:</strong> ${escapeHtml(OUTSTATION_COLLECTION_POLICY.note)}</p>
-      <p><strong>Branch Expansion Notice:</strong> ${escapeHtml(BRANCH_EXPANSION_NOTICE.note)}</p>
-      <h3 style="color:#102a43;font-size:1.1rem;margin-top:16px;">Major Cities &amp; Regional Hubs</h3>
-      <ul style="margin-top:8px;padding-left:20px;">
-${majorCityItems}
-      </ul>
-      <h3 style="color:#102a43;font-size:1.1rem;margin-top:16px;">Catchment Corridors</h3>
-      <ul style="margin-top:8px;padding-left:20px;">
-${corridorLines}
-      </ul>
+      <h2 style="color:#102a43;font-size:1.4rem;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Home Collection Service Areas &amp; Patient Guides</h2>
+      <p>Scheduled doorstep sample collection (${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)}) across Charkhi Dadri and ${CATCHMENT_LOCATIONS.length}+ towns &amp; villages in Dadri, Loharu, Mahendragarh, Narnaul &amp; Delhi NCR: <a href="https://sawariyadiagnostics.com/service-areas.html">Browse full 185+ Service Areas directory →</a></p>
+      <p>Need morning fasting, water/chai, or same-day OPD workflow help? <a href="https://sawariyadiagnostics.com/preparation-guide.html">Read Fasting &amp; Preparation Guide →</a></p>
     </section>
   </main>
 </div>`;
@@ -217,16 +196,78 @@ function buildServiceAreasSeoBody() {
     })
     .join('\n');
 
+  const locationLinksHtml = LOCATION_PAGES.map(
+    (locPage) =>
+      `<li><a href="https://sawariyadiagnostics.com/${escapeHtml(locPage.slug)}.html">Blood Tests &amp; Home Collection in ${escapeHtml(locPage.name)}</a> (${escapeHtml(getOutstationMinimumSummary(locPage))})</li>`,
+  ).join('\n');
+
   return `<main style="max-width:960px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
   <p><a href="https://sawariyadiagnostics.com/">← Back to Sawariya Diagnostic Lab Home</a></p>
   <h1>Home Blood Sample Collection Coverage &amp; Corridors</h1>
   <p>Central 24×7 hub at Charkhi Dadri with daily doorstep home collection (${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)}).</p>
   <p><strong>Extended Home Collection Policy (Orders ₹${OUTSTATION_COLLECTION_POLICY.minimumOrderInr}+):</strong> ${escapeHtml(OUTSTATION_COLLECTION_POLICY.note)}</p>
   <p><strong>Branch Status:</strong> ${escapeHtml(BRANCH_EXPANSION_NOTICE.note)}</p>
+  <h2>Regional City &amp; Corridor Pages</h2>
+  <ul>${locationLinksHtml}</ul>
   <h2>Major Cities &amp; Regional Hubs</h2>
   <ul>${citiesHtml}</ul>
   <h2>Listed Catchment Corridors (${CATCHMENT_LOCATIONS.length} Locations)</h2>
   <ul>${corridorsHtml}</ul>
+</main>`;
+}
+
+function buildLocationSeoBody(spec) {
+  const panelRows = clinicalPanels
+    .map(
+      (panel) =>
+        `<tr><td>${escapeHtml(panel.name)} (${escapeHtml(panel.shortCode)}) — ${escapeHtml(panel.hindiName)}</td><td>${panel.parameters.length}</td><td>${panel.fastingHours > 0 ? `${panel.fastingHours} hrs` : 'Not required'}</td><td>${escapeHtml(panel.turnaroundEstimate)}</td><td>₹${panel.transparentPrice}</td></tr>`,
+    )
+    .join('\n');
+
+  const popularTestsHtml = medicalTests
+    .filter((test) => test.popular)
+    .slice(0, 8)
+    .map((test) => `<li><strong>${escapeHtml(test.name)}</strong> — ₹${test.price}</li>`)
+    .join('\n');
+
+  const villagesHtml = spec.villages.length
+    ? `<h2>Towns &amp; Villages Served in ${escapeHtml(spec.name)} (${spec.villages.length} Listed)</h2>
+  <table><thead><tr><th>Town / Village</th><th>Distance</th><th>Collection Window</th><th>Order Policy</th></tr></thead><tbody>${spec.villages
+    .map(
+      (v) =>
+        `<tr><td>${escapeHtml(v.name)}</td><td>${escapeHtml(v.distance)}</td><td>${escapeHtml(v.routeTiming)}</td><td>${v.minOrderInr > 0 ? `₹${v.minOrderInr}+` : 'No minimum'}</td></tr>`,
+    )
+    .join('\n')}</tbody></table>`
+    : '';
+
+  const branchHtml = spec.branchInPreparation
+    ? `<p><strong>${escapeHtml(BRANCH_EXPANSION_NOTICE.title)}:</strong> ${escapeHtml(BRANCH_EXPANSION_NOTICE.note)}</p>`
+    : '';
+
+  const nearbyHtml = spec.nearbySlugs
+    .map((slug) => {
+      const target = LOCATION_PAGES.find((p) => p.slug === slug);
+      return target
+        ? `<li><a href="https://sawariyadiagnostics.com/${escapeHtml(target.slug)}.html">Blood Tests in ${escapeHtml(target.name)}</a></li>`
+        : '';
+    })
+    .filter(Boolean)
+    .join('\n');
+
+  return `<main style="max-width:960px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
+  <p><a href="https://sawariyadiagnostics.com/">← Lab Home</a> | <a href="https://sawariyadiagnostics.com/service-areas.html">All 185+ Service Areas</a></p>
+  <h1>Blood Tests &amp; Home Sample Collection in ${escapeHtml(spec.name)}</h1>
+  <p>${escapeHtml(spec.intro)}</p>
+  <p><strong>Collection Window:</strong> ${escapeHtml(spec.routeWindow)} • <strong>Policy:</strong> ${escapeHtml(getOutstationMinimumSummary(spec))} • <strong>Digital Reports:</strong> OTP online download in 2–12 hrs</p>
+  ${branchHtml}
+  <h2>Diagnostic Panels &amp; Tests Available in ${escapeHtml(spec.name)}</h2>
+  <table><thead><tr><th>Panel</th><th>Parameters</th><th>Fasting</th><th>TAT</th><th>Price</th></tr></thead><tbody>${panelRows}</tbody></table>
+  <h3>Popular Individual Tests</h3>
+  <ul>${popularTestsHtml}</ul>
+  ${villagesHtml}
+  <h2>Nearby Service Corridors &amp; Guides</h2>
+  <ul>${nearbyHtml}
+  <li><a href="https://sawariyadiagnostics.com/preparation-guide.html">Fasting, Morning Chai &amp; Medication Guide</a></li></ul>
 </main>`;
 }
 
@@ -281,7 +322,50 @@ function runPostBuild() {
     today,
   });
   fs.writeFileSync(path.join(DIST_DIR, 'service-areas.html'), areasHtml, 'utf-8');
-  console.log('[postbuild-seo] Generated dist/preparation-guide.html and dist/service-areas.html');
+
+  for (const spec of LOCATION_PAGES) {
+    const canonicalUrl = `https://sawariyadiagnostics.com/${spec.slug}.html`;
+    const areaNames = Array.from(
+      new Set([spec.name, ...spec.highlights, ...spec.villages.map((v) => v.name)]),
+    );
+    const locationHtml = buildSubpageHtml({
+      rawHtml,
+      canonicalUrl,
+      title: spec.title,
+      description: spec.description,
+      schemaObject: {
+        '@context': 'https://schema.org',
+        '@graph': [
+          {
+            '@type': 'WebPage',
+            '@id': canonicalUrl,
+            url: canonicalUrl,
+            name: spec.title,
+            description: spec.description,
+            isPartOf: { '@id': 'https://sawariyadiagnostics.com/#lab' },
+          },
+          {
+            '@type': 'BreadcrumbList',
+            itemListElement: [
+              { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sawariyadiagnostics.com/' },
+              { '@type': 'ListItem', position: 2, name: 'Service Areas', item: 'https://sawariyadiagnostics.com/service-areas.html' },
+              { '@type': 'ListItem', position: 3, name: spec.name, item: canonicalUrl },
+            ],
+          },
+          {
+            '@type': 'Service',
+            name: `Blood Tests & Home Sample Collection in ${spec.name}`,
+            provider: { '@id': 'https://sawariyadiagnostics.com/#lab' },
+            areaServed: areaNames.map((name) => ({ '@type': 'Place', name })),
+          },
+        ],
+      },
+      staticBodyHtml: buildLocationSeoBody(spec),
+      today,
+    });
+    fs.writeFileSync(path.join(DIST_DIR, `${spec.slug}.html`), locationHtml, 'utf-8');
+  }
+  console.log(`[postbuild-seo] Generated dist/preparation-guide.html, dist/service-areas.html, and ${LOCATION_PAGES.length} location landing pages`);
 
   const catalog = buildCatalogJsonObject(now.toISOString());
   fs.writeFileSync(CATALOG_JSON_PATH, `${JSON.stringify(catalog, null, 2)}\n`, 'utf-8');

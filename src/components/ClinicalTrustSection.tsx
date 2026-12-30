@@ -149,13 +149,12 @@ export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> =
             <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
               Single-prick vacutainer collection at your home across Charkhi Dadri, NCR &amp; corridors with cold-chain box.
             </p>
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
-              className="mt-1.5 min-h-[44px] px-1 py-1 text-left text-xs font-bold text-[#1D5B9B] hover:underline cursor-pointer inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            <a
+              href="./service-areas.html"
+              className="mt-1.5 min-h-[44px] px-1 py-1 text-left text-xs font-bold text-[#1D5B9B] hover:underline inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
             >
               <span>Check villages &amp; cities →</span>
-            </button>
+            </a>
           </div>
         </div>
       </m.div>

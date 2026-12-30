@@ -1,10 +1,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { m } from 'framer-motion';
-import { ArrowRight, Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Home, MapPin, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
+import { Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Home, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
 import { homeCollection } from '@/data/website-content';
 import { Button } from './ui/button';
-import { CoverageChecker } from './coverage/CoverageChecker';
 import { useRequisition } from './requisition/requisition-store';
 import { formatInr } from '@/lib/utils';
 import { HomeVisitBookingCard } from './booking/HomeVisitBookingCard';
@@ -230,29 +229,15 @@ export function HomeCollection() {
                   Sealed Cold-Chain Transit •{' '}
                   <a href="./preparation-guide.html" className="text-[#1D5B9B] hover:underline font-semibold">
                     Fasting &amp; prep guide
+                  </a>{' '}
+                  •{' '}
+                  <a href="./service-areas.html" className="text-[#1D5B9B] hover:underline font-semibold">
+                    185+ villages served
                   </a>
                 </span>
               </p>
             </div>
           </m.div>
-        </div>
-
-        {/* Compact, Collapsible Service Coverage Checker across Charkhi Dadri, NCR, Haryana, Delhi & Rajasthan */}
-        <div id="service-coverage" className="mt-10 sm:mt-12 pt-8 border-t border-slate-100 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-600">
-              <MapPin className="w-3.5 h-3.5 text-[#1D5B9B]" aria-hidden="true" />
-              <span>Doorstep Coverage Lookup</span>
-            </span>
-            <a
-              href="./service-areas.html"
-              className="inline-flex items-center gap-1 min-h-11 px-2 text-xs font-bold text-[#1D5B9B] hover:underline"
-            >
-              <span>Full 185+ Villages Directory</span>
-              <ArrowRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-            </a>
-          </div>
-          <CoverageChecker variant="light" />
         </div>
       </div>
     </section>

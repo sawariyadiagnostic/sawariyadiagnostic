@@ -107,14 +107,13 @@ export function Navbar({
                 {link.label}
               </button>
             ))}
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('sawariya:open-coverage'))}
-              className="hidden xl:inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-700 hover:text-blue-700 hover:bg-blue-50/70 transition-surface duration-200 cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            <a
+              href="./service-areas.html"
+              className="hidden xl:inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-700 hover:text-blue-700 hover:bg-blue-50/70 transition-surface duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
             >
               <MapPin className="w-3.5 h-3.5 text-blue-700 shrink-0" />
               <span>Service Areas</span>
-            </button>
+            </a>
           </nav>
 
           {/* Right Side Action CTAs (Clear visual hierarchy: Outline Report Assistance + Solid Crimson Book Home Visit) */}

@@ -111,9 +111,9 @@ describe('App lazy-section isolation and viewport height', () => {
   it('uses 100dvh fallback and lazy-loads heavy/conditional routes and modals', () => {
     expect(appSource).toContain('min-h-screen min-h-[100dvh]');
     expect(appSource).toMatch(/const HomeCollection = lazy\(/);
-    expect(appSource).toMatch(/const CoverageCheckerModal = lazy\(/);
+    expect(appSource).toMatch(/const ServiceAreasPage = lazy\(/);
+    expect(appSource).toMatch(/const PreparationGuidePage = lazy\(/);
     expect(appSource).toMatch(/const TestGuidePage = lazy\(/);
-    expect(appSource).toContain('{coverageModalOpen && (');
   });
 
   it('wraps each lazy main section in its own SectionErrorBoundary and Suspense', () => {

@@ -146,8 +146,23 @@ test('serves dedicated static preparation-guide and service-areas SEO pages clea
   await page.goto(`${pagesBase}service-areas.html`);
   await expect(page.getByRole('heading', { name: /Home Blood Sample Collection Coverage & Corridors/i })).toBeVisible();
   await expect(page.getByRole('button', { name: /Gurugram/i }).first()).toBeVisible();
+  await expect(page.getByRole('link', { name: /Loharu.*39 listed locations/i })).toHaveAttribute('href', './blood-test-loharu.html');
+
+  const loharuResponse = await request.get(`${pagesBase}blood-test-loharu.html`);
+  expect(loharuResponse.status()).toBe(200);
+  const loharuHtml = await loharuResponse.text();
+  expect(loharuHtml).toContain('rel="canonical" href="https://sawariyadiagnostics.com/blood-test-loharu.html"');
+  expect(loharuHtml).toContain('Bahal');
+
+  await page.goto(`${pagesBase}blood-test-mahendragarh.html`);
+  await expect(page.getByRole('heading', { name: /Blood Tests & Home Sample Collection in Mahendragarh/i })).toBeVisible();
+  await expect(page.locator('[data-branch-expansion-notice="true"]')).toContainText('not yet open for in-person lab visits');
 
   const sitemapText = await (await request.get(`${pagesBase}sitemap.xml`)).text();
   expect(sitemapText).toContain('https://sawariyadiagnostics.com/preparation-guide.html');
   expect(sitemapText).toContain('https://sawariyadiagnostics.com/service-areas.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/blood-test-charkhi-dadri.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/blood-test-loharu.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/blood-test-mahendragarh.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/blood-test-narnaul.html');
 });

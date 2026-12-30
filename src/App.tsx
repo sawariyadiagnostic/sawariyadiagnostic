@@ -9,6 +9,7 @@ import type { PolicyType } from './components/ui/LegalModal'
 import { LoadingSpinner, SectionSkeleton } from './components/ui/LoadingSpinner'
 import { SectionErrorBoundary } from './components/ui/SectionErrorBoundary'
 import { approvedGuideManifest } from './data/approvedGuideManifest'
+import { LOCATION_PAGES_BY_SLUG } from './data/locationPages'
 import { WhatsAppButton } from './components/ui/WhatsAppButton'
 import { MobileBottomDock } from './components/layout/MobileBottomDock'
 import { RequisitionProvider } from './components/requisition/RequisitionContext'
@@ -22,34 +23,25 @@ const Team = lazy(() => import('./components/Team').then(module => ({ default: m
 const PatientFaqSection = lazy(() => import('./components/PatientFaqSection').then(module => ({ default: module.PatientFaqSection })))
 const Contact = lazy(() => import('./components/Contact').then(module => ({ default: module.Contact })))
 const Footer = lazy(() => import('./components/Footer').then(module => ({ default: module.Footer })))
-const CoverageCheckerModal = lazy(() => import('./components/coverage/CoverageCheckerModal').then(module => ({ default: module.CoverageCheckerModal })))
 const LegalModal = lazy(() => import('./components/ui/LegalModal').then(module => ({ default: module.LegalModal })))
 const TestGuidePage = lazy(() => import('./components/TestGuidePage').then(module => ({ default: module.TestGuidePage })))
 const PreparationGuidePage = lazy(() => import('./components/PreparationGuidePage').then(module => ({ default: module.PreparationGuidePage })))
 const ServiceAreasPage = lazy(() => import('./components/ServiceAreasPage').then(module => ({ default: module.ServiceAreasPage })))
+const LocationLandingPage = lazy(() => import('./components/LocationLandingPage').then(module => ({ default: module.LocationLandingPage })))
 
 export default function App() {
-  const [coverageModalOpen, setCoverageModalOpen] = useState(false)
-  const [coverageInitialQuery, setCoverageInitialQuery] = useState('')
   const [reportModalOpen, setReportModalOpen] = useState(false)
   const [legalModalType, setLegalModalType] = useState<PolicyType>(null)
 
   useEffect(() => {
-    const handleOpenCoverage = (event: Event) => {
-      const detail = (event as CustomEvent<{ query?: string }>).detail
-      setCoverageInitialQuery(detail?.query ?? '')
-      setCoverageModalOpen(true)
-    }
     const handleOpenLegal = (event: Event) => {
       const policyType = (event as CustomEvent<PolicyType>).detail
       if (policyType === 'privacy' || policyType === 'terms' || policyType === 'charter') {
         setLegalModalType(policyType)
       }
     }
-    window.addEventListener('sawariya:open-coverage', handleOpenCoverage)
     window.addEventListener('sawariya:open-legal', handleOpenLegal)
     return () => {
-      window.removeEventListener('sawariya:open-coverage', handleOpenCoverage)
       window.removeEventListener('sawariya:open-legal', handleOpenLegal)
     }
   }, [])
@@ -91,6 +83,19 @@ export default function App() {
           </SectionErrorBoundary>
           <RequisitionDrawer />
         </RequisitionProvider>
+      </LazyMotion>
+    )
+  }
+
+  const locationSpec = LOCATION_PAGES_BY_SLUG.get(normalizedRoute)
+  if (locationSpec) {
+    return (
+      <LazyMotion features={domAnimation} strict>
+        <SectionErrorBoundary>
+          <Suspense fallback={<LoadingSpinner />}>
+            <LocationLandingPage spec={locationSpec} />
+          </Suspense>
+        </SectionErrorBoundary>
       </LazyMotion>
     )
   }
@@ -149,21 +154,10 @@ export default function App() {
           </main>
           <WhatsAppButton />
           <MobileBottomDock
-            isAnyModalOpen={coverageModalOpen || reportModalOpen || Boolean(legalModalType)}
+            isAnyModalOpen={reportModalOpen || Boolean(legalModalType)}
             onOpenReportModal={() => setReportModalOpen(true)}
           />
           <RequisitionDrawer />
-          {coverageModalOpen && (
-            <SectionErrorBoundary>
-              <Suspense fallback={null}>
-                <CoverageCheckerModal
-                  open={coverageModalOpen}
-                  onOpenChange={setCoverageModalOpen}
-                  initialQuery={coverageInitialQuery}
-                />
-              </Suspense>
-            </SectionErrorBoundary>
-          )}
           <ReportDownloadModal
             open={reportModalOpen}
             onOpenChange={setReportModalOpen}
