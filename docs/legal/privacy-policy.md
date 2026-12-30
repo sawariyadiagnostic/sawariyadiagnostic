@@ -1,4 +1,4 @@
-<!-- Current operative policy supplied by Sawariya Diagnostic Lab. Preserve exact approved wording during review. -->
+<!-- Current operative policy updated and owner-approved by Rupesh Kadian (IQC quality wording and DPDP alignment, 2026-12-30). -->
 
 SAWARIYA DIAGNOSTIC LAB
 Privacy & Medical Data Policy
@@ -7,7 +7,7 @@ Privacy & Medical Data Policy
 Document Version: 2.0-Operative Standard
 Effective Date: October 1, 2025
 Governing Jurisdiction: Republic of India (DPDP Act, 2023 Compliance Architecture)
-Registered Facility: Sawariya Diagnostic Lab, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
+Registered Facility: Sawariya Diagnostic Lab, 1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
 Official Communications Desk:  +91 99919 41207 | info@sawariyadiagnostics.com
 
 
@@ -86,7 +86,7 @@ Purpose of Processing
 	Vital Interests of the Data Principal; Clinical Duty of Care (NMC Regulations)
 	Quality Assurance & Method Validation
 	Running Internal Quality Control (IQC), Levey-Jennings monitoring, analyzer calibration, and External Quality Assurance Schemes (EQAS) using anonymized sample batches.
-	Legitimate Operational Interest; NABL ISO 15189 Standards
+	Legitimate Operational Interest; Internal Quality Control (IQC) & Laboratory Quality Assurance
 
 
 	Statutory Disease Notification
@@ -115,7 +115,7 @@ Purpose of Processing
 
 Sawariya Diagnostic Lab does not sell, lease, monetize, or trade patient health records or personal identifiers. Data is shared strictly under the following controlled operational parameters:
 * Treating Physicians and Clinical Consultants: Verified diagnostic reports are delivered to your referring medical practitioner, clinic, or hospital to ensure clinical continuity and timely treatment decisions.
-* Accredited Reference Laboratories: When specialized esoteric, genetic, or specialized histopathology tests are required that exceed our central laboratory's on-site test menu, specimens and necessary clinical histories are transferred to accredited reference partner facilities under formal Data Processing Agreements (DPAs) and chain-of-custody protocols.
+* External Reference Laboratories: When specialized esoteric, genetic, or specialized histopathology tests are required that exceed our central laboratory's on-site test menu, specimens and necessary clinical histories are transferred to external reference partner facilities under formal Data Processing Agreements (DPAs) and chain-of-custody protocols.
 * Laboratory Information System & Cloud Infrastructure: We utilize enterprise software vendors for Laboratory Information System (LIS) hosting, cloud database storage, SMS gateways, and official WhatsApp Business API dispatch. All vendors operate under strict data protection covenants prohibiting secondary utilization of data.
 * Public Health and Regulatory Bodies: Where mandated by statute, confirmed positive laboratory findings for notifiable diseases are transmitted to the Integrated Disease Surveillance Programme (IDSP) and District CMO authorities.
 * Judicial and Law Enforcement Orders: We may disclose records in response to a lawful court summons, judicial order, or statutory warrant under the Bharatiya Nagarik Suraksha Sanhita (BNSS). Affected individuals will be notified unless prohibited by law.
@@ -126,7 +126,7 @@ ________________
 5. Clinical Record Immutability and Diagnostic Disclaimers
 
 
-* Immutability of Verified Clinical Reports: A diagnostic report verified and digitally signed by our consulting pathologist is an official legal-medical document. In accordance with clinical accreditation standards, verified diagnostic records cannot be retroactively altered, expunged, or deleted on request. If a clinical re-evaluation or test rerun occurs, an official "Amended Supplementary Report" is issued, preserving the original test result and providing an unalterable audit log explaining the clinical adjustment.
+* Immutability of Verified Clinical Reports: A diagnostic report verified and digitally signed by our consulting pathologist is an official legal-medical document. In accordance with medical laboratory recordkeeping and quality assurance practices, verified diagnostic records cannot be retroactively altered, expunged, or deleted on request. If a clinical re-evaluation or test rerun occurs, an official "Amended Supplementary Report" is issued, preserving the original test result and providing an unalterable audit log explaining the clinical adjustment.
 * Digital Communication Security & OTP Download: Verified diagnostic PDFs are accessed primarily through our OTP-verified online report download flow using short-lived (15-minute), single-session signed links over HTTPS/TLS. Digital sharing via WhatsApp or Email is provided only upon explicit patient request. Prescription photos shared via WhatsApp for rate quotes are used solely to confirm test pricing and home collection scheduling and are deleted from reception devices within 30 days. Physical hard-copy reports remain available at our laboratory reception desk at all times.
 * Medical Advisory Disclaimer: Laboratory test findings reflect analytical values of the specific specimen submitted at a given time. Analytical values must be evaluated in conjunction with clinical symptoms, medical history, and physical examination by a registered physician. Laboratory reports do not constitute independent prescriptions, medical diagnoses, or therapeutic directives.
 
@@ -145,7 +145,7 @@ ________________
 7. Data Retention and Statutory Disposal Schedule
 
 
-We retain personal and clinical information strictly for periods determined by medical recordkeeping statutes, laboratory accreditation rules, and fiscal mandates:
+We retain personal and clinical information strictly for periods determined by medical recordkeeping statutes, clinical laboratory quality and recordkeeping rules, and fiscal mandates:
 
 
 Record Category
@@ -153,10 +153,10 @@ Record Category
 	Regulatory Mandate / Disposal Protocol
 	Verified Diagnostic Reports & Master Patient Files
 	Minimum 3 Years (Routine adult pathology); Minimum 5 Years (Pediatric, oncological, or medicolegal cases)
-	National Medical Commission (NMC) Ethics Regulations; Clinical Establishments Act; NABL ISO 15189:2022 Guidelines.
+	National Medical Commission (NMC) Ethics Regulations; Clinical Establishments Act; Internal Quality Control (IQC) Guidelines.
 	Raw Analyzer Run Logs & Calibration Traces
 	2 to 3 Years
-	Instrument analytical validation, Levey-Jennings charts, and accreditation audit records.
+	Instrument analytical validation, Levey-Jennings charts, and internal quality audit records.
 	Biological Specimens (Whole Blood, Serum, Plasma)
 	24 to 72 Hours post-reporting (routine biochemistry/hematology); slide smears retained per laboratory SOP
 	Autoclaved, chemically neutralized, and disposed of via authorized bio-medical waste contractors under Bio-Medical Waste Management Rules, 2016.
@@ -193,7 +193,7 @@ ________________
 10. Policy Governance and Revisions
 
 
-We review and update this Policy periodically to incorporate changes in laboratory automation, digital infrastructure, or Indian statutory requirements. Material amendments will be posted visibly at our laboratory reception and updated on our digital portal with a revised "Effective Date". Continued utilization of our Diagnostic Services following published updates constitutes acceptance of the modified terms.
+We review and update this Policy periodically to incorporate changes in laboratory automation, digital infrastructure, or Indian statutory requirements. Material amendments will be posted visibly at our laboratory reception and updated on our official website with a revised "Effective Date". Continued utilization of our Diagnostic Services following published updates constitutes acceptance of the modified terms.
 ________________
 11. Statutory Grievance Redressal and Contact Details
 

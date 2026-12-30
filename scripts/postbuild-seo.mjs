@@ -6,9 +6,15 @@ import {
   BRANCH_EXPANSION_NOTICE,
   CATCHMENT_LOCATIONS,
   CENTRAL_LAB_HUB,
+  CORRIDOR_TABS,
   MAJOR_CITIES,
   OUTSTATION_COLLECTION_POLICY,
 } from '../src/data/serviceCoverage.ts';
+import {
+  OPD_WORKFLOW_STEPS,
+  PREPARATION_DISCLAIMER,
+  PREPARATION_RULES,
+} from '../src/data/preparationGuide.ts';
 import { buildCatalogJsonObject, buildLlmsTxt } from './ai-artifacts.mjs';
 import { generateOgImage } from './generate-og-image.ts';
 
@@ -123,6 +129,107 @@ ${corridorLines}
 </div>`;
 }
 
+function buildSubpageHtml({
+  rawHtml,
+  canonicalUrl,
+  title,
+  description,
+  schemaObject,
+  staticBodyHtml,
+  today,
+}) {
+  let pageHtml = rawHtml;
+  pageHtml = pageHtml.replace(/<title>[\s\S]*?<\/title>/i, `<title>${escapeHtml(title)}</title>`);
+  pageHtml = pageHtml.replace(
+    /<meta\b[^>]*\bname="description"[^>]*>/i,
+    `<meta name="description" content="${escapeHtml(description)}" />`,
+  );
+  pageHtml = pageHtml.replace(
+    /<link\b[^>]*\brel="canonical"[^>]*>/i,
+    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
+  );
+  pageHtml = pageHtml.replace(
+    /<meta\b[^>]*\bproperty="og:url"[^>]*>/i,
+    `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
+  );
+  pageHtml = pageHtml.replace(
+    /<meta\b[^>]*\bproperty="og:title"[^>]*>/i,
+    `<meta property="og:title" content="${escapeHtml(title)}" />`,
+  );
+  pageHtml = pageHtml.replace(
+    /<meta\b[^>]*\bproperty="og:description"[^>]*>/i,
+    `<meta property="og:description" content="${escapeHtml(description)}" />`,
+  );
+  pageHtml = pageHtml.replace(
+    /<meta\b[^>]*\bname="twitter:title"[^>]*>/i,
+    `<meta name="twitter:title" content="${escapeHtml(title)}" />`,
+  );
+  pageHtml = pageHtml.replace(
+    /<meta\b[^>]*\bname="twitter:description"[^>]*>/i,
+    `<meta name="twitter:description" content="${escapeHtml(description)}" />`,
+  );
+  pageHtml = pageHtml.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\s*/gi, '');
+  pageHtml = pageHtml.replace(
+    '</head>',
+    `    <script type="application/ld+json">\n${JSON.stringify({ ...schemaObject, dateModified: today }, null, 2)}\n    </script>\n  </head>`,
+  );
+  pageHtml = pageHtml.replace('<div id="root"></div>', `<div id="root">${staticBodyHtml}</div>`);
+  return pageHtml;
+}
+
+function buildPreparationGuideSeoBody() {
+  const rulesHtml = PREPARATION_RULES.map(
+    (rule) => `<li><strong>${escapeHtml(rule.title)} (${escapeHtml(rule.statusLabel)}):</strong> ${escapeHtml(rule.summary)}</li>`,
+  ).join('\n');
+  const workflowHtml = OPD_WORKFLOW_STEPS.map(
+    (step) => `<li><strong>${escapeHtml(step.timeLabel)} — ${escapeHtml(step.title)}:</strong> ${escapeHtml(step.detail)}</li>`,
+  ).join('\n');
+  const panelRows = clinicalPanels
+    .map(
+      (panel) =>
+        `<tr><td>${escapeHtml(panel.name)}</td><td>${panel.fastingHours > 0 ? `${panel.fastingHours} hrs` : 'Not required'}</td><td>${panel.chaiAllowed ? 'Allowed' : 'Wait until after draw'}</td><td>${escapeHtml(panel.fastingNote)}</td><td>₹${panel.transparentPrice}</td></tr>`,
+    )
+    .join('\n');
+
+  return `<main style="max-width:960px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
+  <p><a href="https://sawariyadiagnostics.com/">← Back to Sawariya Diagnostic Lab Home</a></p>
+  <h1>Fasting, Morning Chai &amp; Medication Preparation Guide</h1>
+  <p><strong>Medical Safety Notice:</strong> ${escapeHtml(PREPARATION_DISCLAIMER)}</p>
+  <h2>Water, Chai &amp; Routine Medicines Before Collection</h2>
+  <ul>${rulesHtml}</ul>
+  <h2>Same-Day Evening OPD Workflow</h2>
+  <ul>${workflowHtml}</ul>
+  <h2>Fasting Requirements Across Core Panels</h2>
+  <table><thead><tr><th>Panel</th><th>Fasting</th><th>Morning Chai</th><th>Note</th><th>Price</th></tr></thead><tbody>${panelRows}</tbody></table>
+</main>`;
+}
+
+function buildServiceAreasSeoBody() {
+  const citiesHtml = MAJOR_CITIES.map(
+    (city) => `<li><strong>${escapeHtml(city.name)} (${escapeHtml(city.state)}):</strong> ${escapeHtml(city.coverageType)} — ${escapeHtml(city.summary)}</li>`,
+  ).join('\n');
+  const corridorsHtml = CORRIDOR_TABS.filter((c) => c.id !== 'all')
+    .map((corridor) => {
+      const places = CATCHMENT_LOCATIONS.filter((l) => l.corridor === corridor.id)
+        .map((l) => escapeHtml(l.name))
+        .join(', ');
+      return `<li><strong>${escapeHtml(corridor.label)}:</strong> ${places}</li>`;
+    })
+    .join('\n');
+
+  return `<main style="max-width:960px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
+  <p><a href="https://sawariyadiagnostics.com/">← Back to Sawariya Diagnostic Lab Home</a></p>
+  <h1>Home Blood Sample Collection Coverage &amp; Corridors</h1>
+  <p>Central 24×7 hub at Charkhi Dadri with daily doorstep home collection (${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)}).</p>
+  <p><strong>Extended Home Collection Policy (Orders ₹${OUTSTATION_COLLECTION_POLICY.minimumOrderInr}+):</strong> ${escapeHtml(OUTSTATION_COLLECTION_POLICY.note)}</p>
+  <p><strong>Branch Status:</strong> ${escapeHtml(BRANCH_EXPANSION_NOTICE.note)}</p>
+  <h2>Major Cities &amp; Regional Hubs</h2>
+  <ul>${citiesHtml}</ul>
+  <h2>Listed Catchment Corridors (${CATCHMENT_LOCATIONS.length} Locations)</h2>
+  <ul>${corridorsHtml}</ul>
+</main>`;
+}
+
 function runPostBuild() {
   if (!fs.existsSync(INDEX_PATH)) {
     console.error('[postbuild-seo] Error: dist/index.html not found. Run vite build first.');
@@ -131,11 +238,50 @@ function runPostBuild() {
 
   const now = new Date();
   const today = now.toISOString().split('T')[0];
-  let html = fs.readFileSync(INDEX_PATH, 'utf-8');
-  html = html.replace('<div id="root"></div>', buildStaticSeoHtml());
+  const rawHtml = fs.readFileSync(INDEX_PATH, 'utf-8');
+  let html = rawHtml.replace('<div id="root"></div>', buildStaticSeoHtml());
   html = html.replace(/"dateModified":\s*"[^"]*"/g, `"dateModified": "${today}"`);
   fs.writeFileSync(INDEX_PATH, html, 'utf-8');
   console.log(`[postbuild-seo] Injected ${clinicalPanels.length} panels and ${medicalTests.length} catalog tests into dist/index.html`);
+
+  const prepHtml = buildSubpageHtml({
+    rawHtml,
+    canonicalUrl: 'https://sawariyadiagnostics.com/preparation-guide.html',
+    title: 'Blood Test Fasting, Chai & Medication Guide | Sawariya Diagnostic',
+    description:
+      'Safe patient guide on plain water, morning chai, doctor-first diabetes/insulin & BP/thyroid medication timing, panel fasting hours, and same-day OPD reports.',
+    schemaObject: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': 'https://sawariyadiagnostics.com/preparation-guide.html',
+      url: 'https://sawariyadiagnostics.com/preparation-guide.html',
+      name: 'Fasting, Morning Chai & Medication Preparation Guide | Sawariya Diagnostic Lab',
+      isPartOf: { '@id': 'https://sawariyadiagnostics.com/#lab' },
+    },
+    staticBodyHtml: buildPreparationGuideSeoBody(),
+    today,
+  });
+  fs.writeFileSync(path.join(DIST_DIR, 'preparation-guide.html'), prepHtml, 'utf-8');
+
+  const areasHtml = buildSubpageHtml({
+    rawHtml,
+    canonicalUrl: 'https://sawariyadiagnostics.com/service-areas.html',
+    title: 'Home Blood Collection Service Areas (185+ Locations) | Sawariya Diagnostic',
+    description:
+      'Check doorstep blood collection across Charkhi Dadri, Loharu, Mahendragarh, Narnaul, Bhiwani, Rewari, Jhajjar, Rohtak, Gurugram, Delhi, and Haryana/Rajasthan corridors.',
+    schemaObject: {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': 'https://sawariyadiagnostics.com/service-areas.html',
+      url: 'https://sawariyadiagnostics.com/service-areas.html',
+      name: 'Home Blood Sample Collection Coverage & Corridors | Sawariya Diagnostic Lab',
+      isPartOf: { '@id': 'https://sawariyadiagnostics.com/#lab' },
+    },
+    staticBodyHtml: buildServiceAreasSeoBody(),
+    today,
+  });
+  fs.writeFileSync(path.join(DIST_DIR, 'service-areas.html'), areasHtml, 'utf-8');
+  console.log('[postbuild-seo] Generated dist/preparation-guide.html and dist/service-areas.html');
 
   const catalog = buildCatalogJsonObject(now.toISOString());
   fs.writeFileSync(CATALOG_JSON_PATH, `${JSON.stringify(catalog, null, 2)}\n`, 'utf-8');

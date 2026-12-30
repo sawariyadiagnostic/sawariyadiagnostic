@@ -31,6 +31,7 @@ import { useRequisition } from '@/components/requisition/requisition-store';
 export interface CoverageCheckerProps {
   variant?: 'dark' | 'light';
   embedded?: boolean;
+  defaultExpanded?: boolean;
   initialQuery?: string;
   onActionNavigate?: () => void;
 }
@@ -41,6 +42,7 @@ const VISIBLE_VILLAGES_STEP = 36;
 export function CoverageChecker({
   variant = 'light',
   embedded = false,
+  defaultExpanded = false,
   initialQuery = '',
   onActionNavigate,
 }: CoverageCheckerProps) {
@@ -51,7 +53,7 @@ export function CoverageChecker({
   const [selectedCorridor, setSelectedCorridor] = useState<'all' | CorridorId>('all');
   const [selectedVillage, setSelectedVillage] = useState<CatchmentLocation | null>(null);
   const [selectedCity, setSelectedCity] = useState<CoverageCity | null>(null);
-  const [isDirectoryOpen, setIsDirectoryOpen] = useState(false);
+  const [isDirectoryOpen, setIsDirectoryOpen] = useState(defaultExpanded);
   const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_VILLAGES);
 
   const subtotalInr = useMemo(
@@ -380,7 +382,7 @@ export function CoverageChecker({
                   <span
                     className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold border-0 ${
                       isSelected
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-[#0F3F73] text-white'
                         : isDark
                           ? 'bg-emerald-500/25 text-emerald-200'
                           : 'bg-emerald-50 text-emerald-800'
@@ -480,7 +482,7 @@ export function CoverageChecker({
                     isActive
                       ? isDark
                         ? 'bg-slate-950/20 text-slate-950'
-                        : 'bg-white/20 text-white'
+                        : 'bg-[#0F3F73] text-white'
                       : isDark
                         ? 'bg-white/10 text-slate-200'
                         : 'bg-slate-100 text-slate-600'

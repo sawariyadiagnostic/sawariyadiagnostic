@@ -308,7 +308,7 @@ export const clinicalPanels: ClinicalPanel[] = [
       "Estimated Average Glucose (eAG Formula = 28.7 × HbA1c - 46.7)"
     ],
     fastingHours: 8,
-    fastingNote: "Strict 8–10 hours overnight fast. Plain water is permitted. Carry your morning diabetic medicine and breakfast for intake right after the blood draw.",
+    fastingNote: "Overnight fast (8–10 hours, plain water allowed). Never stop or delay diabetes tablets or insulin without your prescribing doctor's instruction; keep food handy for after collection.",
     chaiAllowed: false,
     waterAllowed: true,
     bpMedsAllowed: true,
@@ -348,7 +348,7 @@ export const clinicalPanels: ClinicalPanel[] = [
     ],
     calculatedRatios: [],
     fastingHours: 8,
-    fastingNote: "Fasting preferred. Take your daily thyroid medicine (e.g. Thyronorm/Eltroxin) AFTER the morning blood draw. Avoid biotin supplements for 48h.",
+    fastingNote: "Overnight fasting (8 hours, plain water allowed) is preferred. Ask your prescribing doctor whether to take daily thyroid medicine before or after the morning draw, and avoid biotin supplements for 48h unless advised otherwise.",
     chaiAllowed: false,
     waterAllowed: true,
     bpMedsAllowed: true,

@@ -6,9 +6,9 @@ Sawariya Diagnostic Lab — Master Clinical Quality Assurance, Patient Care & Co
 Document Identifier: SDL-QMS-CC-2026-V2
 Document Classification: Public Clinical Governance & Community Operations Charter
 Version: 2.0-Legal Standard
-Operating Facility: Sawariya Diagnostic Lab, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
+Operating Facility: Sawariya Diagnostic Lab, 1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
 Official Communications: +91 99919 41207 | info@sawariyadiagnostics.com
-Applicable Quality Standards: NABL ISO 15189:2022 Principles | Clinical Establishments Act Framework | DPDP Act, 2023
+Applicable Quality Standards: Internal Quality Control (IQC) & EQAS Protocols | Clinical Establishments Act Framework | DPDP Act, 2023
 ________________
 REGULATORY AND CLINICAL PREAMBLE:
 THIS MASTER CHARTER FORMALIZES THE CLINICAL GOVERNANCE, QUALITY MANAGEMENT SYSTEMS (QMS), ETHICAL PATIENT ENGAGEMENT STANDARDS, PRE-ANALYTICAL INTEGRITY MANDATES, AND COMMUNITY HEALTH SCREENING PROTOCOLS OF SAWARIYA DIAGNOSTIC LAB. THIS INSTRUMENT OPERATES AS AN INSTITUTIONAL BENCHMARK TO SAFEGUARD DIAGNOSTIC RELIABILITY, DEFINE SPECIMEN ACCEPTANCE/REJECTION BOUNDARIES, GOVERN CRITICAL VALUE COMMUNICATIONS, DELINEATE PUBLIC HEALTH AND OUTREACH PRACTICES, AND ESTABLISH A TRANSPARENT, TIME-BOUND GRIEVANCE REDRESSAL MECHANISM.
@@ -16,7 +16,7 @@ ________________
 1. Quality Policy, Regulatory Architecture & Scope of Governance
 1.1 The Institutional Commitment
 Sawariya Diagnostic Lab is committed to delivering accurate, timely, clinically correlated, and reproducible in-vitro diagnostic evaluations across clinical biochemistry, hematology, clinical pathology, immunoassay, serology, and microbiology. Our technical and administrative operations are structured in alignment with:
-* The technical and competence standards of ISO 15189:2022 (Medical laboratories — Requirements for quality and competence);
+* Internal Quality Control (IQC), External Quality Assurance Schemes (EQAS), and daily calibration workflows;
 * The Clinical Establishments (Registration and Regulation) Act, 2010 (and applicable State adaptations/amendments);
 * The Digital Personal Data Protection Act, 2023 (DPDP Act);
 * The Bio-Medical Waste Management Rules, 2016;
@@ -250,7 +250,7 @@ Statutory Designation
 	Operating Organization
 	Sawariya Diagnostic Lab
 	Physical Facility
-	Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
+	1st Floor, Opposite R.S. Sangwan Hospital, Loharu Road, Charkhi Dadri, Haryana 127306, India
 	Direct Contact Helpline
 	+91 99919 41207
 	Official Grievance Email
@@ -271,11 +271,11 @@ This Quality & Community Charter outlines our institutional standard of care and
 
 
 9.2 Third-Party Specialized Referral Laboratories
-For specialized investigations not performed on-site (such as advanced cytogenetics, mass spectrometry, or rare oncological markers), Sawariya Diagnostic Lab routes specimens to accredited external reference laboratories:
+For specialized investigations not performed on-site (such as advanced cytogenetics, mass spectrometry, or rare oncological markers), Sawariya Diagnostic Lab routes specimens to qualified external reference laboratories:
 * Reports for outsourced tests clearly disclose the name and credentials of the processing reference facility.
-* Sawariya Diagnostic Lab exercises standard due diligence in selecting accredited referral partners but is not liable for analytical delays, reagent shortages, or mechanical disruptions occurring at third-party reference facilities.
+* Sawariya Diagnostic Lab exercises standard due diligence in selecting external referral partners but is not liable for analytical delays, reagent shortages, or mechanical disruptions occurring at third-party reference facilities.
 9.3 Limitation of Liability and Standard of Care
-Sawariya Diagnostic Lab exercises reasonable professional skill, knowledge, and diligence consistent with prevailing diagnostic laboratory practices and NABL ISO 15189 principles. The Laboratory's findings reflect analytical determinations based on the specific biological sample submitted under particular pre-analytical conditions. To the extent permissible under the Consumer Protection Act, 2019, and applicable Indian law:
+Sawariya Diagnostic Lab exercises reasonable professional skill, knowledge, and diligence consistent with prevailing medical laboratory practices, daily calibration checks, and Internal Quality Control (IQC) procedures. The Laboratory's findings reflect analytical determinations based on the specific biological sample submitted under particular pre-analytical conditions. To the extent permissible under the Consumer Protection Act, 2019, and applicable Indian law:
 (a) The Laboratory disclaims liability for diagnostic distortions arising from undisclosed patient medication, non-compliance with fasting instructions, or physiological variations beyond analytical detection;
 (b) In no event shall the Laboratory be liable for indirect, incidental, or consequential damages (including loss of business or personal distress); and
 (c) Direct financial recovery for proven analytical non-conformity resulting solely from laboratory handling is limited to compensatory re-testing or reimbursement of the affected test fee.
@@ -304,7 +304,7 @@ Supersedes        : All prior preliminary drafts (Draft v0.1)
    Verification  : Approved for Facility & Field Implementation
    Date Recorded : September 21, 2026
 
-[X] Clinical & Quality Assurance Sign-Off (ISO 15189 Alignment)
+[X] Clinical & Quality Assurance Sign-Off (IQC & EQAS Protocols)
    Reviewer Role : Consulting Pathologist / Quality Assurance Lead
    Verification  : Verified for IQC, EQAS, Panic Limits & Specimen Criteria
    Date Recorded : September 21, 2026

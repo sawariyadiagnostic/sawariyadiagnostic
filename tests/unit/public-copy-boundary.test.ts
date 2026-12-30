@@ -98,4 +98,33 @@ describe('public copy claim boundary', () => {
     expect(rendererCopy).not.toContain('turnaroundTime');
     expect(rendererCopy).not.toMatch(/No Fasting Needed|10-12 Hrs Fasting/i);
   });
+
+  it('defers medication and insulin timing to prescribing doctors without unconditional hold orders', () => {
+    const clinicalGuidanceFiles = [
+      'src/components/HomeCollection.tsx',
+      'src/components/PatientFaqSection.tsx',
+      'src/components/PreparationGuidePage.tsx',
+      'src/data/preparationGuide.ts',
+      'src/data/clinicalPanelManifest.ts',
+      'index.html',
+    ].map((file) => readFileSync(resolve(process.cwd(), file), 'utf8')).join('\n');
+    expect(clinicalGuidanceFiles).not.toMatch(/Hold for Breakfast|Never skip routine blood pressure medicines|take daily thyroid medicine after the morning draw|Take your daily thyroid medicine.*AFTER the morning blood draw/i);
+    expect(clinicalGuidanceFiles).toMatch(/prescribing doctor/i);
+  });
+
+  it('never claims NABL accreditation or ISO 15189 compliance anywhere in public files or legal charters', () => {
+    const nonNablFiles = [
+      'src/config/site.ts',
+      'src/data/privacy-policy.ts',
+      'src/data/terms-patient-rights.ts',
+      'src/data/quality-community-charter.ts',
+      'docs/legal/privacy-policy.md',
+      'docs/legal/terms-and-patient-rights.md',
+      'docs/legal/quality-community-charter.md',
+      'index.html',
+      'public/ai.txt',
+      'public/og-image.svg',
+    ].map((file) => readFileSync(resolve(process.cwd(), file), 'utf8')).join('\n');
+    expect(nonNablFiles).not.toMatch(/\bNABL\b|ISO\s*15189|\bAccredited Reference\b|Accreditation details available|accreditation standards|accreditation rules|accreditation audit/i);
+  });
 });

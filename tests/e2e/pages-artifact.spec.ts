@@ -126,3 +126,28 @@ test('keeps rendered telephone links dialable', async ({ page }) => {
   expect(links.length).toBeGreaterThan(0);
   expect(links.every((href) => href && /^tel:\+?[0-9]+$/.test(href))).toBe(true);
 });
+
+test('serves dedicated static preparation-guide and service-areas SEO pages cleanly', async ({ page, request }) => {
+  const prepResponse = await request.get(`${pagesBase}preparation-guide.html`);
+  expect(prepResponse.status()).toBe(200);
+  const prepHtml = await prepResponse.text();
+  expect(prepHtml).toContain('rel="canonical" href="https://sawariyadiagnostics.com/preparation-guide.html"');
+  expect(prepHtml).not.toMatch(/Hold for Breakfast|Never skip routine blood pressure medicines/i);
+
+  await page.goto(`${pagesBase}preparation-guide.html`);
+  await expect(page.getByRole('heading', { name: /Fasting, Morning Chai & Medication Preparation Guide/i })).toBeVisible();
+  await expect(page.getByText(/Never stop, skip, or adjust insulin or diabetes medicines on your own/i)).toBeVisible();
+
+  const areasResponse = await request.get(`${pagesBase}service-areas.html`);
+  expect(areasResponse.status()).toBe(200);
+  const areasHtml = await areasResponse.text();
+  expect(areasHtml).toContain('rel="canonical" href="https://sawariyadiagnostics.com/service-areas.html"');
+
+  await page.goto(`${pagesBase}service-areas.html`);
+  await expect(page.getByRole('heading', { name: /Home Blood Sample Collection Coverage & Corridors/i })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Gurugram/i }).first()).toBeVisible();
+
+  const sitemapText = await (await request.get(`${pagesBase}sitemap.xml`)).text();
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/preparation-guide.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/service-areas.html');
+});

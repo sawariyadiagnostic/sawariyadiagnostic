@@ -25,6 +25,8 @@ const Footer = lazy(() => import('./components/Footer').then(module => ({ defaul
 const CoverageCheckerModal = lazy(() => import('./components/coverage/CoverageCheckerModal').then(module => ({ default: module.CoverageCheckerModal })))
 const LegalModal = lazy(() => import('./components/ui/LegalModal').then(module => ({ default: module.LegalModal })))
 const TestGuidePage = lazy(() => import('./components/TestGuidePage').then(module => ({ default: module.TestGuidePage })))
+const PreparationGuidePage = lazy(() => import('./components/PreparationGuidePage').then(module => ({ default: module.PreparationGuidePage })))
+const ServiceAreasPage = lazy(() => import('./components/ServiceAreasPage').then(module => ({ default: module.ServiceAreasPage })))
 
 export default function App() {
   const [coverageModalOpen, setCoverageModalOpen] = useState(false)
@@ -62,6 +64,33 @@ export default function App() {
           <TestGuidePage guide={guide} language={guideMatch?.[2] ? 'hi' : 'en'} />
         </Suspense>
       </SectionErrorBoundary>
+    )
+  }
+
+  if (pathname === 'preparation-guide.html') {
+    return (
+      <LazyMotion features={domAnimation} strict>
+        <SectionErrorBoundary>
+          <Suspense fallback={<LoadingSpinner />}>
+            <PreparationGuidePage />
+          </Suspense>
+        </SectionErrorBoundary>
+      </LazyMotion>
+    )
+  }
+
+  if (pathname === 'service-areas.html') {
+    return (
+      <LazyMotion features={domAnimation} strict>
+        <RequisitionProvider>
+          <SectionErrorBoundary>
+            <Suspense fallback={<LoadingSpinner />}>
+              <ServiceAreasPage />
+            </Suspense>
+          </SectionErrorBoundary>
+          <RequisitionDrawer />
+        </RequisitionProvider>
+      </LazyMotion>
     )
   }
 

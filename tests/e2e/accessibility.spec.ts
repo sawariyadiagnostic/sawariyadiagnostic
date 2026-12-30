@@ -12,3 +12,15 @@ test('homepage has no serious or critical automated accessibility violations', a
 
   expect(seriousOrCritical, JSON.stringify(seriousOrCritical, null, 2)).toEqual([]);
 });
+
+for (const subpage of ['preparation-guide.html', 'service-areas.html']) {
+  test(`${subpage} has no serious or critical automated accessibility violations`, async ({ page }) => {
+    await page.goto(`./${subpage}`, { waitUntil: 'domcontentloaded', timeout: 60_000 });
+    const results = await new AxeBuilder({ page }).analyze();
+    const seriousOrCritical = results.violations.filter((violation) =>
+      violation.impact === 'serious' || violation.impact === 'critical',
+    );
+
+    expect(seriousOrCritical, JSON.stringify(seriousOrCritical, null, 2)).toEqual([]);
+  });
+}

@@ -72,7 +72,23 @@ const approved = (
 });
 
 export const legalDocumentIndex: Record<LegalDocumentKey, LegalDocumentMetadata> = {
-  privacy: draft('privacy', 'Privacy notice', ['personal and patient data categories', 'purposes, retention, sharing, rights, and contact routes'], ['owner, privacy, and legal review of every data practice and jurisdictional claim']),
+  privacy: {
+    key: 'privacy',
+    title: 'Privacy notice',
+    state: 'draft',
+    version: '0.0.0',
+    effectiveAt: null,
+    allowedCoverage: ['personal and patient data categories', 'purposes, retention, sharing, rights, and contact routes'],
+    reviewRequiredFor: ['owner, privacy, and legal review of every data practice and jurisdictional claim'],
+    ownerApproval: {
+      status: 'approved',
+      reviewer: 'Rupesh Kadian',
+      reviewedAt: '2026-12-30',
+      notes: 'Owner approved DPDP notice updates and non-NABL quality wording; pending independent clinical and legal counsel sign-off before standalone route publication.',
+    },
+    clinicalApproval: pendingApproval(),
+    legalApproval: pendingApproval(),
+  },
   terms: approved('terms', 'Terms of service', ['service scope, account or booking terms, limitations, and user responsibilities'], ['owner and legal review of obligations, liability, refunds, jurisdiction, and enforceability'], {
     owner: 'Managing Partner / Operations Lead',
     clinical: 'Consulting Pathologist / Quality Manager',

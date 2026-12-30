@@ -28,6 +28,15 @@ describe('legal document publication boundary', () => {
         expect(document.version).toBe('2.0.0');
         expect(document.effectiveAt).toBe('2025-10-01');
         expect(validateLegalDocumentForPublication(document).success).toBe(true);
+      } else if (key === 'privacy') {
+        expect(document.state).toBe('draft');
+        expect(document.version).toBe('0.0.0');
+        expect(document.effectiveAt).toBeNull();
+        expect(document.ownerApproval.status).toBe('approved');
+        expect(document.ownerApproval.reviewer).toBe('Rupesh Kadian');
+        expect(document.clinicalApproval.status).toBe('pending');
+        expect(document.legalApproval.status).toBe('pending');
+        expect(validateLegalDocumentForPublication(document).success).toBe(false);
       } else {
         expect(document.state).toBe('draft');
         expect(document.version).toBe('0.0.0');
