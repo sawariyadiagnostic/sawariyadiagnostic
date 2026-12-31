@@ -15,6 +15,7 @@ test('homepage has no serious or critical automated accessibility violations', a
 
 for (const subpage of [
   'preparation-guide.html',
+  'faq.html',
   'service-areas.html',
   'blood-test-charkhi-dadri.html',
   'blood-test-loharu.html',

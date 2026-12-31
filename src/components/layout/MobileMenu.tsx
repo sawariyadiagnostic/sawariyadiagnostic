@@ -1,7 +1,7 @@
 'use client';
 
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
-import { FileDown, Phone, ShieldCheck, Home, MessageCircle, ChevronRight, MapPin } from 'lucide-react';
+import { FileDown, Phone, ShieldCheck, Home, MessageCircle, ChevronRight, MapPin, HelpCircle } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '../ui/dialog';
 import { Logo } from '../ui/Logo';
@@ -84,6 +84,15 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
             >
               <MapPin className="w-4 h-4 text-[#155E9A]" />
               <span>Service Areas &amp; Villages</span>
+            </a>
+
+            <a
+              href="./faq.html"
+              onClick={onClose}
+              className="action-button squircle-btn apple-pressable w-full min-h-12 h-auto rounded-[16px] bg-slate-50 hover:bg-blue-50/80 border border-slate-200/80 text-[#102A43] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+            >
+              <HelpCircle className="w-4 h-4 text-[#155E9A]" />
+              <span>Patient Questions &amp; FAQs</span>
             </a>
 
             {/* Secondary Action: Report Assistance in Frosted Slate */}

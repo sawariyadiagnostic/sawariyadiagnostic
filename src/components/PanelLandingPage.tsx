@@ -62,6 +62,9 @@ export function PanelLandingPage({ spec }: { spec: PanelPageSpec }) {
               <a href="./preparation-guide.html" className="min-h-11 inline-flex items-center px-2.5 hover:text-[#1D5B9B] transition-colors">
                 Preparation Guide
               </a>
+              <a href="./faq.html" className="min-h-11 inline-flex items-center px-2.5 hover:text-[#1D5B9B] transition-colors">
+                FAQs
+              </a>
             </nav>
           </div>
 
@@ -414,6 +417,9 @@ export function PanelLandingPage({ spec }: { spec: PanelPageSpec }) {
             </a>
             <a href="./preparation-guide.html" className="min-h-11 inline-flex items-center text-[#1D5B9B] hover:underline">
               Preparation Guide
+            </a>
+            <a href="./faq.html" className="min-h-11 inline-flex items-center text-[#1D5B9B] hover:underline">
+              Patient FAQs
             </a>
             <a href={`mailto:${siteConfig.contact.email}`} className="min-h-11 inline-flex items-center text-slate-700 hover:underline">
               {siteConfig.contact.email}

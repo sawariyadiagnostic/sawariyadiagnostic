@@ -233,6 +233,10 @@ export function HomeCollection() {
                   •{' '}
                   <a href="./service-areas.html" className="text-[#1D5B9B] hover:underline font-semibold">
                     185+ villages served
+                  </a>{' '}
+                  •{' '}
+                  <a href="./faq.html" className="text-[#1D5B9B] hover:underline font-semibold">
+                    Patient FAQs
                   </a>
                 </span>
               </p>

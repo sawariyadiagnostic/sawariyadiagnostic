@@ -1,7 +1,7 @@
 'use client';
 
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
-import { Menu, X, FileDown, Phone, MapPin } from 'lucide-react';
+import { Menu, X, FileDown, Phone, MapPin, HelpCircle } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Logo } from '../ui/Logo';
 import { navigation } from '@/data/website-content';
@@ -113,6 +113,13 @@ export function Navbar({
             >
               <MapPin className="w-3.5 h-3.5 text-blue-700 shrink-0" />
               <span>Service Areas</span>
+            </a>
+            <a
+              href="./faq.html"
+              className="hidden xl:inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-700 hover:text-blue-700 hover:bg-blue-50/70 transition-surface duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+            >
+              <HelpCircle className="w-3.5 h-3.5 text-blue-700 shrink-0" />
+              <span>FAQs</span>
             </a>
           </nav>
 

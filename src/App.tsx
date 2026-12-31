@@ -21,13 +21,14 @@ import { Toaster } from './components/ui/sonner'
 const HomeCollection = lazy(() => import('./components/HomeCollection').then(module => ({ default: module.HomeCollection })))
 const TestCatalog = lazy(() => import('./components/TestCatalog').then(module => ({ default: module.TestCatalog })))
 const Team = lazy(() => import('./components/Team').then(module => ({ default: module.Team })))
-const PatientFaqSection = lazy(() => import('./components/PatientFaqSection').then(module => ({ default: module.PatientFaqSection })))
 const Contact = lazy(() => import('./components/Contact').then(module => ({ default: module.Contact })))
 const Footer = lazy(() => import('./components/Footer').then(module => ({ default: module.Footer })))
 const LegalModal = lazy(() => import('./components/ui/LegalModal').then(module => ({ default: module.LegalModal })))
 const TestGuidePage = lazy(() => import('./components/TestGuidePage').then(module => ({ default: module.TestGuidePage })))
 const PreparationGuidePage = lazy(() => import('./components/PreparationGuidePage').then(module => ({ default: module.PreparationGuidePage })))
+const FaqPage = lazy(() => import('./components/FaqPage').then(module => ({ default: module.FaqPage })))
 const ServiceAreasPage = lazy(() => import('./components/ServiceAreasPage').then(module => ({ default: module.ServiceAreasPage })))
+import { PatientHelpStrip } from './components/PatientHelpStrip'
 const LocationLandingPage = lazy(() => import('./components/LocationLandingPage').then(module => ({ default: module.LocationLandingPage })))
 const PanelLandingPage = lazy(() => import('./components/PanelLandingPage').then(module => ({ default: module.PanelLandingPage })))
 
@@ -68,6 +69,18 @@ export default function App() {
         <SectionErrorBoundary>
           <Suspense fallback={<LoadingSpinner />}>
             <PreparationGuidePage />
+          </Suspense>
+        </SectionErrorBoundary>
+      </LazyMotion>
+    )
+  }
+
+  if (normalizedRoute === 'faq') {
+    return (
+      <LazyMotion features={domAnimation} strict>
+        <SectionErrorBoundary>
+          <Suspense fallback={<LoadingSpinner />}>
+            <FaqPage />
           </Suspense>
         </SectionErrorBoundary>
       </LazyMotion>
@@ -153,11 +166,7 @@ export default function App() {
               </Suspense>
             </SectionErrorBoundary>
 
-            <SectionErrorBoundary>
-              <Suspense fallback={<SectionSkeleton minHeightClass="min-h-[480px]" label="Loading frequently asked questions" />}>
-                <PatientFaqSection />
-              </Suspense>
-            </SectionErrorBoundary>
+            <PatientHelpStrip />
 
             <SectionErrorBoundary>
               <Suspense fallback={<SectionSkeleton minHeightClass="min-h-[560px]" label="Loading contact and location" />}>

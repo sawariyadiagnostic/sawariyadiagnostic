@@ -242,6 +242,12 @@ export function Footer({
 
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-medium text-slate-300">
               <a
+                href="./faq.html"
+                className="min-h-11 px-2 py-2 inline-flex items-center text-center hover:text-blue-300 transition-colors"
+              >
+                Patient FAQs
+              </a>
+              <a
                 href="./preparation-guide.html"
                 className="min-h-11 px-2 py-2 inline-flex items-center text-center hover:text-blue-300 transition-colors"
               >

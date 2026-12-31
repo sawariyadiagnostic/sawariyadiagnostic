@@ -102,8 +102,9 @@ describe('public copy claim boundary', () => {
   it('defers medication and insulin timing to prescribing doctors without unconditional hold orders', () => {
     const clinicalGuidanceFiles = [
       'src/components/HomeCollection.tsx',
-      'src/components/PatientFaqSection.tsx',
       'src/components/PreparationGuidePage.tsx',
+      'src/components/FaqPage.tsx',
+      'src/data/patientFaq.ts',
       'src/components/PanelLandingPage.tsx',
       'src/components/catalog/ClinicalPanelDetailModal.tsx',
       'src/components/catalog/TestDetailModal.tsx',
@@ -119,6 +120,7 @@ describe('public copy claim boundary', () => {
     const appSource = readFileSync(resolve(process.cwd(), 'src/App.tsx'), 'utf8');
     expect(appSource).toContain("replace(/\\.html$/i, '')");
     expect(appSource).toContain("normalizedRoute === 'preparation-guide'");
+    expect(appSource).toContain("normalizedRoute === 'faq'");
     expect(appSource).toContain("normalizedRoute === 'service-areas'");
     expect(appSource).toContain('PANEL_PAGES_BY_SLUG.get(normalizedRoute)');
   });
@@ -133,6 +135,8 @@ describe('public copy claim boundary', () => {
       'src/components/LocationLandingPage.tsx',
       'src/data/panelPages.ts',
       'src/components/PanelLandingPage.tsx',
+      'src/data/patientFaq.ts',
+      'src/components/FaqPage.tsx',
       'docs/legal/privacy-policy.md',
       'docs/legal/terms-and-patient-rights.md',
       'docs/legal/quality-community-charter.md',

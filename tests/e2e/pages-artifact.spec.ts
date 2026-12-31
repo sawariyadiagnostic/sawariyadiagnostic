@@ -168,6 +168,7 @@ test('serves dedicated static preparation-guide and service-areas SEO pages clea
   expect(sitemapText).toContain('https://sawariyadiagnostics.com/panel-hemogram.html');
   expect(sitemapText).toContain('https://sawariyadiagnostics.com/panel-thyroid.html');
   expect(sitemapText).toContain('https://sawariyadiagnostics.com/panel-diabetes.html');
+  expect(sitemapText).toContain('https://sawariyadiagnostics.com/faq.html');
 
   const panelResponse = await request.get(`${pagesBase}panel-hemogram.html`);
   expect(panelResponse.status()).toBe(200);
@@ -179,4 +180,18 @@ test('serves dedicated static preparation-guide and service-areas SEO pages clea
   await page.goto(`${pagesBase}panel-hemogram.html`);
   await expect(page.getByRole('heading', { name: /Complete Hemogram \(CBC \+ ESR\)/i })).toBeVisible();
   await expect(page.getByRole('link', { name: /Loharu/i }).first()).toHaveAttribute('href', './blood-test-loharu.html');
+
+  const faqResponse = await request.get(`${pagesBase}faq.html`);
+  expect(faqResponse.status()).toBe(200);
+  const faqHtml = await faqResponse.text();
+  expect(faqHtml).toContain('rel="canonical" href="https://sawariyadiagnostics.com/faq.html"');
+  expect(faqHtml).toContain('"@type": "FAQPage"');
+
+  await page.goto(`${pagesBase}faq.html`);
+  await expect(page.getByRole('heading', { name: /Patient Questions & Diagnostic Lab FAQs/i })).toBeVisible();
+  await page.getByLabel('Search patient questions').fill('bundle');
+  await expect(page.getByText(/Why did my selected subtotal decrease when I added a Clinical Panel\?/i)).toBeVisible();
+
+  await page.goto(pagesBase);
+  await expect(page.getByRole('link', { name: /Read Patient FAQs/i })).toHaveAttribute('href', './faq.html');
 });

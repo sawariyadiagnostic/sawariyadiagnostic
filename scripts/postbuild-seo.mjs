@@ -17,6 +17,7 @@ import {
 } from '../src/data/preparationGuide.ts';
 import { getOutstationMinimumSummary, LOCATION_PAGES } from '../src/data/locationPages.ts';
 import { PANEL_PAGES } from '../src/data/panelPages.ts';
+import { FAQ_CATEGORIES, PATIENT_FAQS } from '../src/data/patientFaq.ts';
 import { buildCatalogJsonObject, buildLlmsTxt } from './ai-artifacts.mjs';
 import { generateOgImage } from './generate-og-image.ts';
 
@@ -104,6 +105,7 @@ ${popularTests}
       <h2 style="color:#102a43;font-size:1.4rem;border-bottom:2px solid #e2e8f0;padding-bottom:6px;">Home Collection Service Areas &amp; Patient Guides</h2>
       <p>Scheduled doorstep sample collection (${escapeHtml(CENTRAL_LAB_HUB.homeCollectionHours)}) across Charkhi Dadri and ${CATCHMENT_LOCATIONS.length}+ towns &amp; villages in Dadri, Loharu, Mahendragarh, Narnaul &amp; Delhi NCR: <a href="https://sawariyadiagnostics.com/service-areas.html">Browse full 185+ Service Areas directory →</a></p>
       <p>Need morning fasting, water/chai, or same-day OPD workflow help? <a href="https://sawariyadiagnostics.com/preparation-guide.html">Read Fasting &amp; Preparation Guide →</a></p>
+      <p>Have questions on timings, OTP reports, bundle consolidation, or data privacy? <a href="https://sawariyadiagnostics.com/faq.html">Read Patient Questions &amp; Lab FAQs →</a></p>
     </section>
   </main>
 </div>`;
@@ -301,7 +303,7 @@ function buildPanelSeoBody(spec) {
       : '';
 
   return `<main style="max-width:960px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
-  <p><a href="https://sawariyadiagnostics.com/">← Lab Home</a> | <a href="https://sawariyadiagnostics.com/#tests">All Panels &amp; 74 Tests</a> | <a href="https://sawariyadiagnostics.com/service-areas.html">All 185+ Service Areas</a></p>
+  <p><a href="https://sawariyadiagnostics.com/">← Lab Home</a> | <a href="https://sawariyadiagnostics.com/#tests">All Panels &amp; 74 Tests</a> | <a href="https://sawariyadiagnostics.com/service-areas.html">All 185+ Service Areas</a> | <a href="https://sawariyadiagnostics.com/faq.html">Patient FAQs</a></p>
   <h1>${escapeHtml(panel.name)}${panel.shortCode ? ` (${escapeHtml(panel.shortCode)})` : ''} — ₹${Number(panel.transparentPrice).toLocaleString('en-IN')}</h1>
   <p>${escapeHtml(panel.hindiName)} • ${panel.parameters.length} Parameters • ${escapeHtml(panel.turnaroundEstimate)} • ${panel.fastingHours > 0 ? `${panel.fastingHours} hrs fasting` : 'Non-fasting'}</p>
   <p><strong>${escapeHtml(panel.doctorQuestion)}</strong> ${escapeHtml(panel.doctorAnswer)}</p>
@@ -313,7 +315,34 @@ function buildPanelSeoBody(spec) {
   <ul>${locationsHtml}</ul>
   <h2>Related Clinical Panels</h2>
   <ul>${relatedHtml}
-  <li><a href="https://sawariyadiagnostics.com/preparation-guide.html">Fasting, Morning Chai &amp; Medication Guide</a></li></ul>
+  <li><a href="https://sawariyadiagnostics.com/preparation-guide.html">Fasting, Morning Chai &amp; Medication Guide</a></li>
+  <li><a href="https://sawariyadiagnostics.com/faq.html">Patient Questions &amp; Diagnostic Lab FAQs</a></li></ul>
+</main>`;
+}
+
+function buildFaqSeoBody() {
+  const sectionsHtml = FAQ_CATEGORIES.map((category) => {
+    const items = PATIENT_FAQS.filter((item) => item.category === category.id)
+      .map(
+        (item) => `<article>
+    <h3>${escapeHtml(item.question)}</h3>
+    <p>${escapeHtml(item.answer)}</p>
+    ${item.relatedLink ? `<p><a href="https://sawariyadiagnostics.com/${escapeHtml(item.relatedLink.href.replace(/^\.\//, ''))}">${escapeHtml(item.relatedLink.label)}</a></p>` : ''}
+  </article>`,
+      )
+      .join('\n');
+    return `<section>
+  <h2>${escapeHtml(category.label)}</h2>
+  <p>${escapeHtml(category.description)}</p>
+  ${items}
+</section>`;
+  }).join('\n');
+
+  return `<main style="max-width:960px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
+  <p><a href="https://sawariyadiagnostics.com/">← Back to Sawariya Diagnostic Lab Home</a> | <a href="https://sawariyadiagnostics.com/#tests">All Tests &amp; Panels</a> | <a href="https://sawariyadiagnostics.com/preparation-guide.html">Fasting Guide</a> | <a href="https://sawariyadiagnostics.com/service-areas.html">185+ Service Areas</a></p>
+  <h1>Patient Questions &amp; Diagnostic Lab FAQs</h1>
+  <p>Clear answers on home sample collection timings, fasting and medication safety, panel bundle consolidation, OTP-verified digital report downloads, and patient data rights at ${escapeHtml(CENTRAL_LAB_HUB.name)}.</p>
+  ${sectionsHtml}
 </main>`;
 }
 
@@ -458,6 +487,51 @@ function runPostBuild() {
     fs.writeFileSync(path.join(DIST_DIR, `${spec.slug}.html`), panelHtml, 'utf-8');
   }
   console.log(`[postbuild-seo] Generated ${PANEL_PAGES.length} clinical panel landing pages`);
+
+  const faqCanonicalUrl = 'https://sawariyadiagnostics.com/faq.html';
+  const faqHtml = buildSubpageHtml({
+    rawHtml,
+    canonicalUrl: faqCanonicalUrl,
+    title: 'Patient Questions & Lab FAQs | Sawariya Diagnostic Lab',
+    description:
+      'Answers to common patient questions on Charkhi Dadri & 185+ village home blood collection, fasting & morning chai rules, bundle consolidation pricing, OTP report download, and DPDP privacy rights.',
+    schemaObject: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebPage',
+          '@id': faqCanonicalUrl,
+          url: faqCanonicalUrl,
+          name: 'Patient Questions & Diagnostic Lab FAQs | Sawariya Diagnostic Lab',
+          isPartOf: { '@id': 'https://sawariyadiagnostics.com/#lab' },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://sawariyadiagnostics.com/' },
+            { '@type': 'ListItem', position: 2, name: 'Patient FAQs', item: faqCanonicalUrl },
+          ],
+        },
+        {
+          '@type': 'FAQPage',
+          '@id': `${faqCanonicalUrl}#faq`,
+          about: { '@id': 'https://sawariyadiagnostics.com/#lab' },
+          mainEntity: PATIENT_FAQS.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          })),
+        },
+      ],
+    },
+    staticBodyHtml: buildFaqSeoBody(),
+    today,
+  });
+  fs.writeFileSync(path.join(DIST_DIR, 'faq.html'), faqHtml, 'utf-8');
+  console.log(`[postbuild-seo] Generated dist/faq.html (${PATIENT_FAQS.length} patient FAQs)`);
 
   const catalog = buildCatalogJsonObject(now.toISOString());
   fs.writeFileSync(CATALOG_JSON_PATH, `${JSON.stringify(catalog, null, 2)}\n`, 'utf-8');

@@ -113,6 +113,7 @@ describe('App lazy-section isolation and viewport height', () => {
     expect(appSource).toMatch(/const HomeCollection = lazy\(/);
     expect(appSource).toMatch(/const ServiceAreasPage = lazy\(/);
     expect(appSource).toMatch(/const PreparationGuidePage = lazy\(/);
+    expect(appSource).toMatch(/const FaqPage = lazy\(/);
     expect(appSource).toMatch(/const TestGuidePage = lazy\(/);
   });
 
@@ -121,7 +122,6 @@ describe('App lazy-section isolation and viewport height', () => {
       'HomeCollection',
       'TestCatalog',
       'Team',
-      'PatientFaqSection',
       'Contact',
       'Footer',
     ]) {
