@@ -1,7 +1,9 @@
-import { Suspense, lazy, useEffect, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react'
 import { LazyMotion, domAnimation } from 'framer-motion'
 import { siteConfig } from './config/site'
 import { Hero } from './components/Hero'
+import { Navbar } from './components/layout/Navbar'
+import { MobileMenu } from './components/layout/MobileMenu'
 import { ClinicalTrustSection } from './components/ClinicalTrustSection'
 import { Services } from './components/Services'
 import { ReportDownloadModal } from './components/ui/ReportDownloadModal'
@@ -35,6 +37,49 @@ const PanelLandingPage = lazy(() => import('./components/PanelLandingPage').then
 export default function App() {
   const [reportModalOpen, setReportModalOpen] = useState(false)
   const [legalModalType, setLegalModalType] = useState<PolicyType>(null)
+  const [isScrolled, setIsScrolled] = useState(false)
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => setIsScrolled(window.scrollY > 30)
+    handleScroll()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    return () => window.removeEventListener('scroll', handleScroll)
+  }, [])
+
+  const scrollToSection = useCallback((sectionId: string) => {
+    const wasMenuOpen = isMobileMenuOpen
+    setIsMobileMenuOpen(false)
+    const cleanId = sectionId.replace(/^#/, '')
+
+    const performScroll = () => {
+      const section = document.getElementById(cleanId)
+      if (!section) return
+      const header = document.querySelector('header')
+      const headerOffset = header ? header.getBoundingClientRect().height : 80
+      const elementPosition = section.getBoundingClientRect().top + window.pageYOffset
+      const targetScroll = Math.max(0, elementPosition - headerOffset - 12)
+      window.scrollTo({
+        top: targetScroll,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
+    }
+
+    if (wasMenuOpen) {
+      setTimeout(performScroll, 180)
+    } else {
+      performScroll()
+    }
+  }, [isMobileMenuOpen])
+
+  const handleOpenReportModal = useCallback(() => {
+    if (isMobileMenuOpen) {
+      setIsMobileMenuOpen(false)
+      setTimeout(() => setReportModalOpen(true), 200)
+    } else {
+      setReportModalOpen(true)
+    }
+  }, [isMobileMenuOpen])
 
   useEffect(() => {
     const handleOpenLegal = (event: Event) => {
@@ -137,6 +182,18 @@ export default function App() {
       <RequisitionProvider>
         <div className="min-h-screen min-h-[100dvh] bg-background text-foreground pb-0 sm:pb-0 w-full max-w-full relative">
           <a href="#main-content" className="skip-link">Skip to main content</a>
+          <Navbar
+            isScrolled={isScrolled}
+            isMobileMenuOpen={isMobileMenuOpen}
+            setIsMobileMenuOpen={setIsMobileMenuOpen}
+            scrollToSection={scrollToSection}
+          />
+          <MobileMenu
+            isOpen={isMobileMenuOpen}
+            onClose={() => setIsMobileMenuOpen(false)}
+            scrollToSection={scrollToSection}
+            onOpenReportModal={handleOpenReportModal}
+          />
           <main id="main-content" tabIndex={-1} className="relative w-full max-w-full" role="main">
             {/* Critical Path: Load Hero Instantly */}
             <Hero />

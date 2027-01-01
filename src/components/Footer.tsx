@@ -36,35 +36,35 @@ export function Footer({
     <>
       <footer
         id="site-footer"
-        className="relative bg-[#102A43] text-slate-200 border-t border-white/10 pt-12 pb-24 md:pb-10"
+        className="relative bg-[#102A43] text-slate-200 pt-12 pb-28 md:pb-10"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
             {/* Brand Identity & Single Positioning Statement */}
             <div className="md:col-span-5 space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/10 p-2">
+              <div className="flex items-center gap-3.5">
+                <div className="flex h-[64px] w-[50px] shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-sm">
                   <picture className="contents">
                     <source srcSet={dnaMarkWebp} type="image/webp" />
                     <img
                       src={dnaMarkPng}
                       alt="Sawariya Diagnostic Lab DNA Emblem"
-                      width={17}
-                      height={32}
+                      width={27}
+                      height={52}
                       className="h-full w-auto object-contain"
                       loading="lazy"
                       decoding="async"
                     />
                   </picture>
                 </div>
-                <div>
-                  <div className="font-heading text-lg font-black tracking-tight text-white">
+                <div className="leading-none space-y-1">
+                  <div className="font-heading text-xl font-black tracking-tight text-white">
                     SAWARIYA
                   </div>
                   <div className="text-[11px] font-extrabold tracking-[0.22em] text-blue-300">
                     DIAGNOSTIC LAB
                   </div>
-                  <div className="mt-0.5 text-[11px] font-bold tracking-wider text-[#FFD98A]">
+                  <div className="text-[11px] font-bold tracking-wider text-[#FFD98A]">
                     Detect <span className="text-slate-300">|</span> Diagnose{' '}
                     <span className="text-slate-300">|</span> Deliver
                   </div>

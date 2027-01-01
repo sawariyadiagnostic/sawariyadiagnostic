@@ -5,7 +5,7 @@ export function PatientHelpStrip() {
     <section
       id="patient-guides"
       aria-labelledby="patient-guides-heading"
-      className="relative bg-slate-50/60 py-10 sm:py-12 border-t border-slate-200/70"
+      className="relative bg-slate-50/60 py-10 sm:py-12"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-2xl border border-slate-200/80 bg-white p-5 sm:p-7 shadow-[0_8px_30px_rgb(15,23,42,0.05)] flex flex-col lg:flex-row lg:items-center justify-between gap-5">

@@ -94,7 +94,7 @@ export function Team() {
   }, []);
 
   return (
-    <section id="team" aria-labelledby="team-heading" className="relative overflow-hidden bg-white py-10 sm:py-12 border-t border-slate-200/60">
+    <section id="team" aria-labelledby="team-heading" className="relative overflow-hidden bg-white py-10 sm:py-12">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Compact Header */}
         <header className="mx-auto mb-6 max-w-2xl space-y-2.5 text-center">

@@ -4,9 +4,6 @@ import { useState, useEffect, useRef, useDeferredValue } from 'react';
 import { Search, CheckCircle2, Clock, ArrowRight, ShieldCheck, Camera, Layers, TestTube, Sparkles, ChevronRight, X, Plus, Check, MapPin } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
-import { Navbar } from './layout/Navbar';
-import { MobileMenu } from './layout/MobileMenu';
-import { ReportDownloadModal } from './ui/ReportDownloadModal';
 import { ClinicalPanelDetailModal } from './catalog/ClinicalPanelDetailModal';
 import { whatsappHref } from '@/config/site';
 import { dispatchCatalogSearch } from '@/lib/catalog-events';
@@ -45,9 +42,6 @@ function getPanelFastingLabel(panel: ClinicalPanel): string | null {
 }
 
 export function Hero() {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isReportModalOpen, setIsReportModalOpen] = useState(false);
   const [activeDetailPanel, setActiveDetailPanel] = useState<ClinicalPanel | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const deferredSearchQuery = useDeferredValue(searchQuery);
@@ -69,16 +63,6 @@ export function Hero() {
     }
     return searchModuleRef.current;
   };
-
-  // Scroll detection
-  useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      setIsScrolled(scrollTop > 30);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   // Compute live semantic suggestions dynamically on demand
   useEffect(() => {
@@ -205,29 +189,18 @@ export function Hero() {
   };
 
   const scrollToSection = (sectionId: string) => {
-    const wasMenuOpen = isMobileMenuOpen;
-    setIsMobileMenuOpen(false);
     const cleanId = sectionId.replace(/^#/, '');
+    const section = document.getElementById(cleanId);
+    if (section) {
+      const header = document.querySelector('header');
+      const headerOffset = header ? header.getBoundingClientRect().height : 80;
+      const elementPosition = section.getBoundingClientRect().top + window.pageYOffset;
+      const targetScroll = Math.max(0, elementPosition - headerOffset - 12);
 
-    const performScroll = () => {
-      const section = document.getElementById(cleanId);
-      if (section) {
-        const header = document.querySelector('header');
-        const headerOffset = header ? header.getBoundingClientRect().height : 80;
-        const elementPosition = section.getBoundingClientRect().top + window.pageYOffset;
-        const targetScroll = Math.max(0, elementPosition - headerOffset - 12);
-
-        window.scrollTo({
-          top: targetScroll,
-          behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-        });
-      }
-    };
-
-    if (wasMenuOpen) {
-      setTimeout(performScroll, 180);
-    } else {
-      performScroll();
+      window.scrollTo({
+        top: targetScroll,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
     }
   };
 
@@ -246,15 +219,6 @@ export function Hero() {
       setTimeout(() => {
         document.getElementById('home-booking-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 240);
-    }
-  };
-
-  const handleOpenReportModal = () => {
-    if (isMobileMenuOpen) {
-      setIsMobileMenuOpen(false);
-      setTimeout(() => setIsReportModalOpen(true), 200);
-    } else {
-      setIsReportModalOpen(true);
     }
   };
 
@@ -306,28 +270,6 @@ export function Hero() {
         <div className="absolute top-[20%] right-[-10%] w-[50vw] h-[50vw] bg-[#C62828]/4 blur-[100px] mix-blend-multiply" style={{ animationDelay: '-6s' }} />
         <div className="absolute bottom-[-20%] left-[20%] w-[70vw] h-[70vw] bg-[#7A4B2A]/4 blur-[120px] mix-blend-multiply" style={{ animationDelay: '-12s' }} />
       </div>
-
-      {/* Modular Navbar */}
-      <Navbar 
-        isScrolled={isScrolled}
-        isMobileMenuOpen={isMobileMenuOpen}
-        setIsMobileMenuOpen={setIsMobileMenuOpen}
-        scrollToSection={scrollToSection}
-      />
-
-      {/* Modular Mobile Menu Drawer */}
-      <MobileMenu 
-        isOpen={isMobileMenuOpen}
-        onClose={() => setIsMobileMenuOpen(false)}
-        scrollToSection={scrollToSection}
-        onOpenReportModal={handleOpenReportModal}
-      />
-
-      {/* Controlled Report Assistance Modal */}
-      <ReportDownloadModal
-        open={isReportModalOpen}
-        onOpenChange={setIsReportModalOpen}
-      />
 
       {/* Hero Content Area */}
       <div className="relative z-10 pt-4 sm:pt-7 md:pt-9 pb-12 sm:pb-16 w-full max-w-7xl mx-auto px-0 md:px-6 lg:px-8">

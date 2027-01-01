@@ -85,7 +85,7 @@ export function HomeCollection() {
   ];
 
   return (
-    <section id="home-collection" className="relative py-14 sm:py-16 lg:py-20 bg-white text-slate-900 overflow-x-clip border-t border-slate-100">
+    <section id="home-collection" className="relative py-14 sm:py-16 lg:py-20 bg-white text-slate-900 overflow-x-clip">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="grid lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           <m.div

@@ -84,7 +84,7 @@ export const SymptomFilterBar: React.FC<Props> = ({ activeFilter: propActiveFilt
 
 export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> = ({ showFilters = false, activeFilter, onSelectFilter }) => {
   return (
-    <section id="about" aria-label="In-House Analyzer Standard" className="relative bg-white py-6 sm:py-8 border-b border-slate-100">
+    <section id="about" aria-label="In-House Analyzer Standard" className="relative bg-white py-6 sm:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div id="trust" className="sr-only" />
         <h2 className="sr-only">In-House Analyzer Standard</h2>

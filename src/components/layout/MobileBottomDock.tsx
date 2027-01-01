@@ -101,10 +101,10 @@ export function MobileBottomDock({
       <div className={`mx-auto max-w-md ${isPastHero ? 'pointer-events-auto' : 'pointer-events-none'}`}>
         <div
           data-squircle="26"
-          className="squircle-tray flex items-center justify-between gap-1 rounded-[26px] p-1.5 border-0 shadow-2xl"
+          className="squircle-tray flex items-center justify-between gap-1 rounded-[26px] p-1 border-0 ring-1 ring-white/25 shadow-[0_12px_32px_rgba(10,17,40,0.45)]"
           style={{
             background:
-              'radial-gradient(circle at 85% 15%, rgba(21, 94, 154, 0.28), transparent 55%), rgba(16, 42, 67, 0.94)',
+              'radial-gradient(circle at 85% 15%, rgba(21, 94, 154, 0.28), transparent 55%), rgba(10, 17, 40, 0.96)',
             backdropFilter: 'blur(24px) saturate(190%)',
             WebkitBackdropFilter: 'blur(24px) saturate(190%)',
           }}
@@ -181,7 +181,7 @@ export function MobileBottomDock({
             tabIndex={isPastHero ? 0 : -1}
             onClick={handleWhatsApp}
             aria-label="Chat on WhatsApp"
-            className="squircle-dock-btn apple-pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] bg-emerald-700 hover:bg-emerald-800 text-white shadow-sm cursor-pointer transition-colors"
+            className="squircle-dock-btn apple-pressable flex h-11 w-11 shrink-0 items-center justify-center rounded-[18px] bg-[#04724D] hover:bg-[#035439] text-white shadow-sm cursor-pointer transition-colors"
           >
             <MessageCircle className="h-5 w-5 fill-white/15" />
           </button>
