@@ -8,7 +8,6 @@ import { useRequisition } from '../requisition/requisition-store';
 import { whatsappHref } from '@/config/site';
 import { formatInr } from '@/lib/utils';
 import { Button } from '../ui/button';
-import { MetricDisplay } from '../ui/MetricDisplay';
 import { ClinicalPanelDetailModal } from './ClinicalPanelDetailModal';
 
 const getScrollBehavior = (): ScrollBehavior =>
@@ -229,30 +228,21 @@ export function ClinicalPanelSection({
                     </button>
                   </div>
 
-                  {/* Compact Parameters Scope (Soft borderless sub-surface) */}
-                  <div className="p-2.5 rounded-xl bg-slate-50/70 border-0 tabular-nums">
-                    <MetricDisplay size="sm" value={panel.parameters.length} label="Parameters included" />
-                  </div>
+                  {/* Compact Parameters Metadata */}
+                  <p className="text-xs font-semibold text-slate-600 tabular-nums">
+                    {panel.parameters.length} parameters included
+                  </p>
 
-                  {/* Clean Trigger Button to Full Clinical Detail Modal + Dedicated SEO Guide */}
-                  <div className="space-y-1">
-                    <button
-                      type="button"
-                      onClick={() => setDetailPanel(panel)}
-                      aria-label={`View clinical details for ${panel.name}`}
-                      className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border-0 text-xs font-bold text-[#1D5B9B] flex items-center justify-between transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                    >
-                      <span>View Details &amp; Clinical Advice</span>
-                      <span>➔</span>
-                    </button>
-                    <a
-                      href={`./${panel.id}.html`}
-                      className="min-h-11 px-2 flex items-center justify-between text-[11px] font-semibold text-slate-600 hover:text-[#1D5B9B] hover:underline transition-colors"
-                    >
-                      <span>Parameters &amp; 13 service areas</span>
-                      <span>→</span>
-                    </a>
-                  </div>
+                  {/* Single Trigger Button to Full Clinical Detail Modal */}
+                  <button
+                    type="button"
+                    onClick={() => setDetailPanel(panel)}
+                    aria-label={`View clinical details for ${panel.name}`}
+                    className="w-full min-h-[44px] py-2 px-3 rounded-xl bg-blue-50/70 hover:bg-blue-100/70 border-0 text-xs font-bold text-[#1D5B9B] flex items-center justify-between transition-colors cursor-pointer active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  >
+                    <span>View Details &amp; Clinical Advice</span>
+                    <span aria-hidden="true">➔</span>
+                  </button>
                 </div>
 
                 {/* Price, Single TAT Tag, and Zero-CLS Action Button */}
@@ -266,20 +256,21 @@ export function ClinicalPanelSection({
                       <span className="sr-only">{panel.transparentPrice} rupees</span>
                     </div>
                     <span className="badge-neutral-clinical inline-flex items-center gap-1 tabular-nums text-slate-600">
-                      <Clock className="w-3 h-3 text-slate-600 shrink-0" />
-                      <span className="whitespace-nowrap">{panel.turnaroundEstimate}</span>
+                      <Clock className="w-3 h-3 text-slate-600 shrink-0" aria-hidden="true" />
+                      <span className="whitespace-nowrap">{panel.turnaroundEstimate.replace(/^TAT:\s*/i, 'Report in ')}</span>
                     </span>
                   </div>
 
                   <Button
                     type="button"
                     size="sm"
+                    variant="outline"
                     aria-pressed={allSelected}
                     onClick={() => handleTogglePanel(panel)}
                     className={`squircle-btn apple-pressable h-auto min-h-[44px] w-full min-w-0 rounded-xl px-3 text-xs sm:text-sm font-semibold active:scale-[0.96] cursor-pointer transition-colors ${
                       allSelected
                         ? 'border border-emerald-700 bg-emerald-50 text-emerald-700 hover:bg-emerald-100/80 shadow-none'
-                        : 'btn-primary shadow-sm'
+                        : 'border border-slate-300 bg-white text-slate-800 hover:border-[#1D5B9B] hover:text-[#1D5B9B] hover:bg-blue-50/50 shadow-none'
                     }`}
                   >
                     {allSelected ? (

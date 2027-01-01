@@ -203,12 +203,12 @@ export function ClinicalPanelDetailModal({
           <div className="flex items-center gap-3">
             <a
               href={`./${panel.id}.html`}
-              className="text-xs font-bold text-[#1D5B9B] hover:underline hidden sm:inline-flex items-center min-h-11"
+              className="text-xs font-bold text-[#1D5B9B] hover:underline inline-flex items-center min-h-11 whitespace-nowrap"
             >
-              Full Page &amp; Service Areas →
+              Full Page &amp; Areas →
             </a>
             <div className="text-xs text-slate-600 font-medium hidden sm:block">
-              <span className="font-bold text-[#102A43]">{panel.parameters.length}</span> parameters included
+              <span className="font-bold text-[#102A43]">{panel.parameters.length}</span> parameters
             </div>
           </div>
 

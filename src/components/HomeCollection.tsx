@@ -2,7 +2,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { m } from 'framer-motion';
 import { Calendar, CheckCircle2, ChevronDown, ChevronUp, ClipboardList, Clock, Home, MessageCircle, Phone, ShieldCheck } from 'lucide-react';
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
-import { homeCollection } from '@/data/website-content';
 import { Button } from './ui/button';
 import { useRequisition } from './requisition/requisition-store';
 import { formatInr } from '@/lib/utils';
@@ -114,26 +113,19 @@ export function HomeCollection() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <ul className="rounded-2xl bg-slate-50/70 border-0 p-4 divide-y divide-slate-200/70">
               {benefits.map((benefit) => (
-                <div key={benefit.title} className="rounded-2xl p-4 space-y-2 bg-slate-50/80 border border-slate-200/70">
-                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${benefit.iconStyle}`}>
-                    <benefit.icon className="w-4 h-4" />
+                <li key={benefit.title} className="py-3 first:pt-0.5 last:pb-0.5 flex items-start gap-3">
+                  <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${benefit.iconStyle}`}>
+                    <benefit.icon className="w-4 h-4" aria-hidden="true" />
                   </div>
-                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight">{benefit.title}</h3>
-                  <p className="text-xs text-slate-600 leading-[1.5] font-normal">{benefit.description}</p>
-                </div>
+                  <div className="min-w-0">
+                    <h3 className="font-bold text-xs sm:text-sm text-slate-900 leading-tight">{benefit.title}</h3>
+                    <p className="text-xs text-slate-600 leading-[1.5] font-normal mt-0.5">{benefit.description}</p>
+                  </div>
+                </li>
               ))}
-            </div>
-
-            <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
-              {homeCollection.features.map((area) => (
-                <div key={area} className="flex items-center gap-1.5 bg-slate-100 border-0 px-3 py-1 rounded-full text-xs text-slate-700 font-medium">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                  <span>{area}</span>
-                </div>
-              ))}
-            </div>
+            </ul>
           </m.div>
 
           <m.div
@@ -168,7 +160,7 @@ export function HomeCollection() {
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 font-normal leading-[1.6]">
-                  Direct coordination via phone or WhatsApp. Our collection team confirms your preferred morning or evening time slot immediately.
+                  Book directly into our lab software below or coordinate by phone/WhatsApp. Our team confirms your preferred slot once reviewed.
                 </p>
               </div>
 
@@ -223,22 +215,9 @@ export function HomeCollection() {
                 </div>
               </div>
 
-              <p className="text-[11px] text-center text-slate-600 pt-3 font-medium flex items-center justify-center gap-1.5 flex-wrap">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 inline shrink-0" />
-                <span>
-                  Sealed Cold-Chain Transit •{' '}
-                  <a href="./preparation-guide.html" className="text-[#1D5B9B] hover:underline font-semibold">
-                    Fasting &amp; prep guide
-                  </a>{' '}
-                  •{' '}
-                  <a href="./service-areas.html" className="text-[#1D5B9B] hover:underline font-semibold">
-                    185+ villages served
-                  </a>{' '}
-                  •{' '}
-                  <a href="./faq.html" className="text-[#1D5B9B] hover:underline font-semibold">
-                    Patient FAQs
-                  </a>
-                </span>
+              <p className="text-[11px] text-center text-slate-600 pt-3 font-medium flex items-center justify-center gap-1.5">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 inline shrink-0" aria-hidden="true" />
+                <span>Pay after collection (Cash / UPI) • Sealed cold-chain transport</span>
               </p>
             </div>
           </m.div>

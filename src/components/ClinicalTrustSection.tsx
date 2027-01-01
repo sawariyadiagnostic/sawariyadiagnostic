@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { m } from 'framer-motion';
-import { ShieldCheck, Clock, Activity, Home } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
 import { sectionRevealVariants, viewportOnceConfig } from '@/lib/motion';
 
 export interface SymptomCategory {
@@ -84,86 +84,41 @@ export const SymptomFilterBar: React.FC<Props> = ({ activeFilter: propActiveFilt
 
 export const ClinicalTrustSection: React.FC<Props & { showFilters?: boolean }> = ({ showFilters = false, activeFilter, onSelectFilter }) => {
   return (
-    <section id="about" aria-label="In-House Diagnostic Processing Advantage" className="relative bg-white py-14 sm:py-16 lg:py-20 border-b border-slate-100">
+    <section id="about" aria-label="In-House Analyzer Standard" className="relative bg-white py-6 sm:py-8 border-b border-slate-100">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      <div id="trust" className="sr-only" />
-      <h2 className="sr-only">In-House Diagnostic Processing Advantage</h2>
+        <div id="trust" className="sr-only" />
+        <h2 className="sr-only">In-House Analyzer Standard</h2>
 
-      {/* 4-Pillar Central In-House Advantage Strip */}
-      <m.div
-        variants={sectionRevealVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={viewportOnceConfig}
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-      >
-        {/* PILLAR 1 (THE STAR): Processed In-House Central Advantage */}
-        <div className="apple-squircle-card flex items-start gap-3.5 rounded-2xl p-5 bg-white border border-slate-200/80 shadow-[0_8px_30px_rgb(15,23,42,0.05)] hover:border-slate-300 transition-colors">
-          <div className="rounded-xl bg-[#1D5B9B] p-2.5 text-white border-0 flex-shrink-0">
-            <Activity className="h-5 w-5 text-white" />
-          </div>
-          <div>
-            <div className="mb-1.5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#1D5B9B] bg-blue-50 border-0 rounded-full px-2.5 py-0.5">
-              <span>Tested In-House</span>
+        <m.div
+          variants={sectionRevealVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={viewportOnceConfig}
+          className="rounded-2xl bg-slate-50/80 border-0 px-4 py-4 sm:px-6 sm:py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div className="rounded-xl bg-blue-50 p-2 text-[#1D5B9B] border-0 shrink-0">
+              <ShieldCheck className="h-5 w-5 text-[#1D5B9B]" aria-hidden="true" />
             </div>
-            <h3 className="font-bold text-slate-900 text-sm">Processed In-House</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
-              No out-of-town shipping delay. Samples are tested directly at our Loharu Road lab.
-            </p>
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <h3 className="font-bold text-slate-900 text-sm">CLIA &amp; 5-Part Hematology</h3>
+                <span className="inline-flex items-center rounded-full bg-blue-50 border-0 px-2.5 py-0.5 text-[11px] font-bold text-[#1D5B9B]">
+                  Processed In-House
+                </span>
+              </div>
+              <p className="text-xs sm:text-sm text-slate-600 mt-0.5 leading-[1.5]">
+                Chemiluminescence hormone immunoassays, biochemistry &amp; hematology with daily calibrations.
+              </p>
+            </div>
           </div>
-        </div>
+        </m.div>
 
-        {/* PILLAR 2: CLIA & 5-Part Hematology (Calm Clinical Slate) */}
-        <div className="apple-squircle-card flex items-start gap-3.5 rounded-2xl p-5 shadow-[0_8px_30px_rgb(15,23,42,0.05)] bg-white border border-slate-200/80 hover:border-slate-300 transition-colors">
-          <div className="rounded-xl bg-blue-50 p-2.5 text-[#1D5B9B] border-0 flex-shrink-0">
-            <ShieldCheck className="h-5 w-5 text-[#1D5B9B]" />
+        {showFilters && (
+          <div className="mt-5">
+            <SymptomFilterBar activeFilter={activeFilter} onSelectFilter={onSelectFilter} />
           </div>
-          <div>
-            <h3 className="font-bold text-slate-900 text-sm">CLIA &amp; 5-Part Hematology</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
-              Chemiluminescence hormone immunoassays, biochemistry &amp; hematology with daily calibrations.
-            </p>
-          </div>
-        </div>
-
-        {/* PILLAR 3: Same-Day Digital Reports (Calm Clinical Slate) */}
-        <div className="apple-squircle-card flex items-start gap-3.5 rounded-2xl p-5 shadow-[0_8px_30px_rgb(15,23,42,0.05)] bg-white border border-slate-200/80 hover:border-slate-300 transition-colors">
-          <div className="rounded-xl bg-blue-50 p-2.5 text-[#1D5B9B] border-0 flex-shrink-0">
-            <Clock className="h-5 w-5 text-[#1D5B9B]" />
-          </div>
-          <div>
-            <h3 className="font-bold text-slate-900 text-sm">Same-Day Digital Reports</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
-              Routine blood counts ready in <span className="whitespace-nowrap tabular-nums">2–4 hours</span>; PDF reports available via OTP-verified download (WhatsApp copy on request).
-            </p>
-          </div>
-        </div>
-
-        {/* PILLAR 4: Doorstep Blood Collection (Calm Clinical Slate) */}
-        <div className="apple-squircle-card flex items-start gap-3.5 rounded-2xl p-5 shadow-[0_8px_30px_rgb(15,23,42,0.05)] bg-white border border-slate-200/80 hover:border-slate-300 transition-colors">
-          <div className="rounded-xl bg-blue-50 p-2.5 text-[#1D5B9B] border-0 flex-shrink-0">
-            <Home className="h-5 w-5 text-[#1D5B9B]" />
-          </div>
-          <div>
-            <h3 className="font-bold text-slate-900 text-sm">Doorstep Blood Collection</h3>
-            <p className="text-xs text-slate-600 mt-1 leading-[1.6]">
-              Single-prick vacutainer collection at your home across Charkhi Dadri, NCR &amp; corridors with cold-chain box.
-            </p>
-            <a
-              href="./service-areas.html"
-              className="mt-1.5 min-h-[44px] px-1 py-1 text-left text-xs font-bold text-[#1D5B9B] hover:underline inline-flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-            >
-              <span>Check villages &amp; cities →</span>
-            </a>
-          </div>
-        </div>
-      </m.div>
-
-      {showFilters && (
-        <div className="mt-6">
-          <SymptomFilterBar activeFilter={activeFilter} onSelectFilter={onSelectFilter} />
-        </div>
-      )}
+        )}
       </div>
     </section>
   );

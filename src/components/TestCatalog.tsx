@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
-import { MessageSquare, Search, TestTube } from 'lucide-react';
+import { FlaskConical, Layers, MessageSquare, Search, TestTube } from 'lucide-react';
 import { Input } from './ui/input';
 import { Button } from './ui/button';
 import { TestCard } from './ui/TestCard';
@@ -216,8 +216,9 @@ export function TestCatalog() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <span className="sm:whitespace-nowrap">
-              📦 <span className="hidden min-[400px]:inline">Complete </span>Health Panels
+            <span className="inline-flex items-center gap-1.5 sm:whitespace-nowrap">
+              <Layers className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span><span className="hidden min-[400px]:inline">Complete </span>Health Panels</span>
             </span>
             <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold transition-colors shrink-0 tabular-nums ${
               matchingPanelsCount > 0 ? 'bg-blue-100 text-[#1D5B9B]' : 'bg-slate-200 text-slate-600'
@@ -235,8 +236,9 @@ export function TestCatalog() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            <span className="sm:whitespace-nowrap">
-              🔬 <span className="hidden min-[400px]:inline">Individual </span>Tests
+            <span className="inline-flex items-center gap-1.5 sm:whitespace-nowrap">
+              <FlaskConical className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <span><span className="hidden min-[400px]:inline">Individual </span>Tests</span>
             </span>
             <span className={`text-[11px] px-1.5 py-0.5 rounded-full font-bold transition-colors shrink-0 tabular-nums ${
               filteredTests.length > 0 ? 'bg-blue-100 text-[#1D5B9B]' : 'bg-slate-200 text-slate-600'
@@ -253,7 +255,7 @@ export function TestCatalog() {
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#1D5B9B]" />
               <Input
                 type="text"
-                placeholder="Search tests, panels, or health conditions (e.g. CBC, Thyroid, Sugar, LFT)…"
+                placeholder="Search CBC, Thyroid, Sugar, LFT…"
                 aria-label="Search tests, panels, or health conditions"
                 name="catalog-search"
                 autoComplete="off"
@@ -276,7 +278,9 @@ export function TestCatalog() {
                     key={pill.id}
                     onClick={() => handlePillClick(pill)}
                     className={`min-h-11 px-3.5 shrink-0 whitespace-nowrap squircle-btn apple-pressable rounded-xl text-xs font-bold transition-all cursor-pointer inline-flex items-center active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                      isActive ? 'peacock-pill-active' : 'peacock-pill-inactive'
+                      isActive
+                        ? 'bg-[#1D5B9B] text-white border border-[#1D5B9B] shadow-xs'
+                        : 'bg-white text-slate-700 border border-slate-200 hover:border-[#1D5B9B] hover:text-[#1D5B9B]'
                     }`}
                   >
                     <span>{pill.label}</span>
@@ -289,8 +293,8 @@ export function TestCatalog() {
             <div className="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50/70 border-0 text-xs text-slate-600 tabular-nums">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0 animate-pulse" />
-                <span className="font-medium text-slate-700 truncate text-xs">
-                  Doorstep blood collection active across <strong className="text-slate-900">185+ towns &amp; villages</strong> across Dadri, Loharu, Mahendragarh &amp; Narnaul
+                <span className="font-medium text-slate-700 text-xs leading-snug">
+                  Home collection across <strong className="text-slate-900">185+ towns &amp; villages</strong>
                 </span>
               </div>
               <a

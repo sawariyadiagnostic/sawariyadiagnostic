@@ -94,7 +94,7 @@ export function Team() {
   }, []);
 
   return (
-    <section id="team" aria-labelledby="team-heading" className="relative overflow-hidden bg-white py-14 sm:py-16 lg:py-20 border-t border-slate-200/60">
+    <section id="team" aria-labelledby="team-heading" className="relative overflow-hidden bg-white py-10 sm:py-12 border-t border-slate-200/60">
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Compact Header */}
         <header className="mx-auto mb-6 max-w-2xl space-y-2.5 text-center">
@@ -131,10 +131,11 @@ export function Team() {
           <button
             type="button"
             onClick={() => setActiveTier('all')}
-            className={`cursor-pointer squircle-btn apple-pressable rounded-[14px] px-3.5 py-1.5 text-xs font-bold transition-all active:scale-[0.96] ${
+            aria-pressed={activeTier === 'all'}
+            className={`cursor-pointer squircle-btn apple-pressable min-h-11 inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold transition-all active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
               activeTier === 'all'
-                ? 'bg-[#0A1128] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35),0_2px_8px_rgba(10,17,40,0.25)] border border-white/20'
-                : 'bg-white text-slate-600 border border-slate-200/80 hover:border-slate-300 shadow-[inset_0_1px_0_0_#FFFFFF,0_1px_3px_rgba(0,0,0,0.03)]'
+                ? 'bg-[#1D5B9B] text-white border border-[#1D5B9B] shadow-xs'
+                : 'bg-white text-slate-700 border border-slate-200/90 hover:border-[#1D5B9B] hover:text-[#1D5B9B]'
             }`}
           >
             All Roles ({governance.length + operations.length})
@@ -142,10 +143,11 @@ export function Team() {
           <button
             type="button"
             onClick={() => setActiveTier('governance')}
-            className={`cursor-pointer squircle-btn apple-pressable rounded-[14px] px-3.5 py-1.5 text-xs font-bold transition-all active:scale-[0.96] ${
+            aria-pressed={activeTier === 'governance'}
+            className={`cursor-pointer squircle-btn apple-pressable min-h-11 inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold transition-all active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
               activeTier === 'governance'
-                ? 'bg-[#0F2537] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35),0_2px_8px_rgba(15,37,55,0.25)] border border-white/20'
-                : 'bg-white text-slate-600 border border-slate-200/80 hover:border-slate-300 shadow-[inset_0_1px_0_0_#FFFFFF,0_1px_3px_rgba(0,0,0,0.03)]'
+                ? 'bg-[#1D5B9B] text-white border border-[#1D5B9B] shadow-xs'
+                : 'bg-white text-slate-700 border border-slate-200/90 hover:border-[#1D5B9B] hover:text-[#1D5B9B]'
             }`}
           >
             Clinical Governance ({governance.length})
@@ -153,10 +155,11 @@ export function Team() {
           <button
             type="button"
             onClick={() => setActiveTier('operations')}
-            className={`cursor-pointer squircle-btn apple-pressable rounded-[14px] px-3.5 py-1.5 text-xs font-bold transition-all active:scale-[0.96] ${
+            aria-pressed={activeTier === 'operations'}
+            className={`cursor-pointer squircle-btn apple-pressable min-h-11 inline-flex items-center rounded-xl px-4 py-2 text-xs font-bold transition-all active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
               activeTier === 'operations'
-                ? 'bg-[#00686B] text-white shadow-[inset_0_1px_0_0_rgba(255,255,255,0.35),0_2px_8px_rgba(0,104,107,0.25)] border border-white/20'
-                : 'bg-white text-slate-600 border border-slate-200/80 hover:border-slate-300 shadow-[inset_0_1px_0_0_#FFFFFF,0_1px_3px_rgba(0,0,0,0.03)]'
+                ? 'bg-[#1D5B9B] text-white border border-[#1D5B9B] shadow-xs'
+                : 'bg-white text-slate-700 border border-slate-200/90 hover:border-[#1D5B9B] hover:text-[#1D5B9B]'
             }`}
           >
             Operations &amp; Collection ({operations.length})

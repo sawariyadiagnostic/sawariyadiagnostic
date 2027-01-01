@@ -12,7 +12,7 @@ const openTestsTab = async (page: Parameters<typeof test>[0]['page']) => {
   return catalog;
 };
 
-const CATALOG_SEARCH_PLACEHOLDER = 'Search tests, panels, or health conditions (e.g. CBC, Thyroid, Sugar, LFT)…';
+const CATALOG_SEARCH_PLACEHOLDER = 'Search CBC, Thyroid, Sugar, LFT…';
 
 test('legal footer actions meet the 44px touch target', async ({ page }) => {
   await openPage(page);

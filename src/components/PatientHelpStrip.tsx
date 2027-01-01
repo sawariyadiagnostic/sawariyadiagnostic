@@ -1,4 +1,4 @@
-import { ArrowRight, HelpCircle, MapPin, ShieldCheck } from 'lucide-react';
+import { ArrowRight, HelpCircle, ShieldCheck } from 'lucide-react';
 
 export function PatientHelpStrip() {
   return (
@@ -27,10 +27,10 @@ export function PatientHelpStrip() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-2.5">
             <a
               href="./faq.html"
-              className="min-h-11 inline-flex items-center gap-2 rounded-xl bg-[#1D5B9B] hover:bg-blue-800 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors"
+              className="min-h-11 inline-flex items-center justify-center gap-2 rounded-xl bg-[#1D5B9B] hover:bg-blue-800 px-4 py-2.5 text-xs sm:text-sm font-bold text-white shadow-xs transition-colors"
             >
               <HelpCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>Read Patient FAQs</span>
@@ -38,17 +38,10 @@ export function PatientHelpStrip() {
             </a>
             <a
               href="./preparation-guide.html"
-              className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-blue-50 hover:border-blue-300 px-3.5 py-2.5 text-xs font-bold text-slate-800 transition-colors"
+              className="min-h-11 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-blue-50 hover:border-blue-300 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-800 transition-colors"
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#1D5B9B] shrink-0" aria-hidden="true" />
+              <ShieldCheck className="w-4 h-4 text-[#1D5B9B] shrink-0" aria-hidden="true" />
               <span>Fasting &amp; Chai Guide</span>
-            </a>
-            <a
-              href="./service-areas.html"
-              className="min-h-11 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-blue-50 hover:border-blue-300 px-3.5 py-2.5 text-xs font-bold text-slate-800 transition-colors"
-            >
-              <MapPin className="w-3.5 h-3.5 text-[#1D5B9B] shrink-0" aria-hidden="true" />
-              <span>185+ Areas</span>
             </a>
           </div>
         </div>

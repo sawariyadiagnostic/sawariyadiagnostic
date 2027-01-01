@@ -42,7 +42,7 @@ export function Services() {
           </h2>
           
           <p className="text-sm sm:text-base text-slate-600 font-normal leading-[1.6]">
-            Routine blood counts, thyroid, and hormone tests are run on our own machines opposite R.S. Sangwan Hospital.
+            Routine blood counts, thyroid, and hormone profiles processed on our own analyzers.
           </p>
         </div>
 
@@ -95,7 +95,7 @@ export function Services() {
                             e.stopPropagation();
                             navigateToTests(biomarker);
                           }}
-                          className="text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-slate-50/70 border border-slate-200/80 text-slate-700 hover:bg-[#1D5B9B] hover:text-white hover:border-[#1D5B9B] transition-colors cursor-pointer squircle-btn apple-pressable active:scale-[0.96]"
+                          className="min-h-[44px] inline-flex items-center text-[11px] font-semibold px-3 py-2 rounded-lg bg-slate-50/70 border border-slate-200/80 text-slate-700 hover:bg-[#1D5B9B] hover:text-white hover:border-[#1D5B9B] transition-colors cursor-pointer squircle-btn apple-pressable active:scale-[0.96]"
                         >
                           {biomarker}
                         </button>
@@ -106,10 +106,7 @@ export function Services() {
               </div>
 
               {/* Bottom Action Hint */}
-              <div className="pt-3.5 mt-4 border-t border-slate-100 flex items-center justify-between text-xs font-semibold">
-                <span className="text-[11px] text-slate-600 font-medium">
-                  In-House Testing
-                </span>
+              <div className="pt-3 mt-4 border-t border-slate-100 flex items-center justify-end text-xs font-semibold">
                 <button
                   type="button"
                   onClick={(e) => {
