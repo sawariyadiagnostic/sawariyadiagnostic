@@ -43,7 +43,7 @@ export function Footer({
             {/* Brand Identity & Single Positioning Statement */}
             <div className="md:col-span-5 space-y-4">
               <div className="inline-grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-3">
-                <div className="relative aspect-[3/4] shrink-0 self-stretch overflow-hidden rounded-[12px] bg-white shadow-sm">
+                <div className="relative mt-[2px] aspect-[3/4] shrink-0 self-stretch overflow-hidden rounded-[12px] bg-white shadow-sm">
                   <picture className="contents">
                     <source srcSet={dnaMarkWebp} type="image/webp" />
                     <img
@@ -57,14 +57,14 @@ export function Footer({
                     />
                   </picture>
                 </div>
-                <div className="flex flex-col justify-between leading-none space-y-1">
-                  <div className="font-heading text-xl font-black tracking-tight text-white">
+                <div className="flex flex-col justify-between leading-none gap-1">
+                  <div className="font-heading text-xl leading-[0.9] font-black tracking-tight text-white">
                     SAWARIYA
                   </div>
-                  <div className="text-[11px] font-extrabold tracking-[0.22em] text-blue-300">
+                  <div className="text-[11px] leading-none font-extrabold tracking-[0.22em] text-blue-300">
                     DIAGNOSTIC LAB
                   </div>
-                  <div className="text-[11px] font-bold tracking-wider text-[#FFD98A]">
+                  <div className="text-[11px] leading-none font-bold tracking-wider text-[#FFD98A]">
                     Detect <span className="text-slate-300">|</span> Diagnose{' '}
                     <span className="text-slate-300">|</span> Deliver
                   </div>

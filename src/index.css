@@ -3,15 +3,13 @@
 @import './styles/layout.css';
 @import './styles/components.css';
 
-/* Prevents sticky light header from turning muddy gray over dark footer sections */
+/* Keep sticky light header solid white so scrolled content never bleeds through */
 header.sticky,
 nav.sticky,
 .sticky-header-glass {
-  background-color: rgba(255, 255, 255, 0.92) !important;
-  backdrop-filter: blur(24px) saturate(190%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(190%) !important;
-  border-bottom: 1px solid rgba(203, 224, 223, 0.85) !important;
-  box-shadow: 0 4px 20px -4px rgba(10, 17, 40, 0.08) !important;
+  background-color: #ffffff;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: 0 4px 20px -4px rgba(15, 23, 42, 0.06);
 }
 
 /* ==========================================================================
