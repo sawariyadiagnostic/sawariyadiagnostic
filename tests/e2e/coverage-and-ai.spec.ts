@@ -153,11 +153,14 @@ test('verifies Hero search fallback, native HomeCollection booking panel, Google
   await removeBtn.click();
   await expect(firstCard.getByRole('button', { name: /Add to request/i })).toBeVisible();
 
-  // 4. Google Maps embed uses clean coordinates URL and avoids PERMISSION_DENIED
+  // 4. Google Maps directions link opens Google Maps directly without an embedded iframe trap
   const contactSection = page.locator('#contact');
   await contactSection.scrollIntoViewIfNeeded();
-  const mapFrame = contactSection.locator('iframe[title="Sawariya Diagnostic Lab Google Maps Location"]');
-  await expect(mapFrame).toHaveAttribute('src', 'https://maps.google.com/maps?q=28.594492,76.260972&z=16&output=embed');
+  await expect(contactSection.locator('iframe')).toHaveCount(0);
+  const directionsLink = contactSection.getByRole('link', { name: /Get Directions on Google Maps/i });
+  await expect(directionsLink).toHaveAttribute('target', '_blank');
+  await expect(directionsLink).toHaveAttribute('rel', /noopener/);
+  await expect(directionsLink).toHaveAttribute('href', /^https:\/\/(?:maps\.app\.goo\.gl|www\.google\.com\/maps)/i);
 
   // 5. Clicking Hero Book Home Collection auto-opens native HomeCollection booking panel
   await page.locator('#hero-primary-cta').click();

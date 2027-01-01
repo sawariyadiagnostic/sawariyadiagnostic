@@ -247,7 +247,7 @@ describe('approved public catalog', () => {
 
   it('keeps draft legal actions at accessible touch height', () => {
     const source = readFileSync(resolve(process.cwd(), 'src/components/Footer.tsx'), 'utf8');
-    expect(source.match(/min-h-11 px-2 py-2 text-center/g)).toHaveLength(3);
+    expect(source.match(/onClick=\{\(\) => handleLegalClick\('(?:privacy|terms|charter)'\)\}[\s\S]{0,120}?min-h-11/g)).toHaveLength(3);
   });
 
   it('does not render equal customer and listed prices as discounts in test details', () => {
