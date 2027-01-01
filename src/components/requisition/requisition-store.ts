@@ -16,18 +16,79 @@ export function requisitionReducer(ids: string[], action: { type: 'toggle' | 'cl
 export interface RequisitionSelectionState {
   testIds: string[];
   panelIds: string[];
+  panelAddOnIds?: Record<string, string[]>;
 }
 
 export type RequisitionSelectionAction =
   | { type: 'toggleTest'; testId?: string }
   | { type: 'togglePanel'; panelId?: string }
+  | { type: 'toggleAddOn'; panelId?: string; addOnId?: string }
   | { type: 'clear' };
+
+function findCoveringPanelAddOn(panelIds: string[], testId: string) {
+  const target = testId.toLowerCase();
+  for (const panelId of panelIds) {
+    const panel = panelsById.get(panelId);
+    const addOn = panel?.addOns?.find((entry) =>
+      entry.coveredTestIds.some((id) => id.toLowerCase() === target),
+    );
+    if (panel && addOn) return { panel, addOn };
+  }
+  return null;
+}
+
+export function getSelectedPanelAddOns(
+  panelId: string,
+  panelAddOnIds?: Record<string, string[]>,
+) {
+  const panel = panelsById.get(panelId);
+  const selectedIds = new Set(panelAddOnIds?.[panelId] ?? []);
+  return panel?.addOns?.filter((addOn) => selectedIds.has(addOn.id)) ?? [];
+}
+
+export function calculateSelectionSubtotal(state: RequisitionSelectionState): number {
+  const panelsTotal = state.panelIds.reduce((sum, panelId) => {
+    const panel = panelsById.get(panelId);
+    if (!panel) return sum;
+    const addOnsTotal = getSelectedPanelAddOns(panelId, state.panelAddOnIds).reduce(
+      (acc, addOn) => acc + addOn.price,
+      0,
+    );
+    return sum + panel.transparentPrice + addOnsTotal;
+  }, 0);
+  const testsTotal = state.testIds.reduce((sum, testId) => {
+    const test = testsById.get(testId);
+    return sum + (test ? test.price : 0);
+  }, 0);
+  return panelsTotal + testsTotal;
+}
+
+function enableAddOn(
+  addOnMap: Record<string, string[]>,
+  panelId: string,
+  addOnId: string,
+): Record<string, string[]> {
+  const existing = addOnMap[panelId] ?? [];
+  if (existing.includes(addOnId)) return addOnMap;
+  return { ...addOnMap, [panelId]: [...existing, addOnId] };
+}
+
+function removePanelAddOns(
+  addOnMap: Record<string, string[]>,
+  panelId: string,
+): Record<string, string[]> {
+  if (!(panelId in addOnMap)) return addOnMap;
+  const next = { ...addOnMap };
+  delete next[panelId];
+  return next;
+}
 
 export function requisitionSelectionReducer(
   state: RequisitionSelectionState,
   action: RequisitionSelectionAction,
 ): RequisitionSelectionState {
-  if (action.type === 'clear') return { testIds: [], panelIds: [] };
+  const addOnMap = state.panelAddOnIds ?? {};
+  if (action.type === 'clear') return { testIds: [], panelIds: [], panelAddOnIds: {} };
 
   if (action.type === 'toggleTest') {
     if (!action.testId || !publishedTestIds.has(action.testId)) return state;
@@ -37,8 +98,14 @@ export function requisitionSelectionReducer(
     if (isCoveredBySelectedPanel && !state.testIds.includes(action.testId)) {
       return state;
     }
+    const matchingAddOn = findCoveringPanelAddOn(state.panelIds, action.testId);
+    if (matchingAddOn && !state.testIds.includes(action.testId)) {
+      const nextAddOns = enableAddOn(addOnMap, matchingAddOn.panel.id, matchingAddOn.addOn.id);
+      return { ...state, panelAddOnIds: nextAddOns };
+    }
     return {
       ...state,
+      panelAddOnIds: addOnMap,
       testIds: requisitionReducer(state.testIds, { type: 'toggle', testId: action.testId }),
     };
   }
@@ -50,13 +117,46 @@ export function requisitionSelectionReducer(
       return {
         ...state,
         panelIds: state.panelIds.filter((id) => id !== action.panelId),
+        panelAddOnIds: removePanelAddOns(addOnMap, action.panelId),
       };
     }
     const panel = panelsById.get(action.panelId);
     const coveredTestIds = new Set(panel?.constituentTestIds ?? []);
+    let nextAddOns = addOnMap;
+    const absorbedByAddOn = new Set<string>();
+    for (const addOn of panel?.addOns ?? []) {
+      const hasStandalone = state.testIds.some((id) => addOn.coveredTestIds.includes(id));
+      if (hasStandalone) {
+        nextAddOns = enableAddOn(nextAddOns, action.panelId, addOn.id);
+        addOn.coveredTestIds.forEach((id) => absorbedByAddOn.add(id));
+      }
+    }
     return {
-      testIds: state.testIds.filter((id) => !coveredTestIds.has(id)),
+      testIds: state.testIds.filter((id) => !coveredTestIds.has(id) && !absorbedByAddOn.has(id)),
       panelIds: [...state.panelIds, action.panelId],
+      panelAddOnIds: nextAddOns,
+    };
+  }
+
+  if (action.type === 'toggleAddOn') {
+    if (!action.panelId || !action.addOnId) return state;
+    const panel = panelsById.get(action.panelId);
+    const addOn = panel?.addOns?.find((entry) => entry.id === action.addOnId);
+    if (!panel || !addOn) return state;
+    const isPanelAdded = state.panelIds.includes(panel.id);
+    const existing = addOnMap[panel.id] ?? [];
+    if (isPanelAdded && existing.includes(addOn.id)) {
+      const updated = existing.filter((id) => id !== addOn.id);
+      return {
+        ...state,
+        panelAddOnIds: updated.length ? { ...addOnMap, [panel.id]: updated } : removePanelAddOns(addOnMap, panel.id),
+      };
+    }
+    const coveredSet = new Set([...panel.constituentTestIds, ...addOn.coveredTestIds]);
+    return {
+      testIds: isPanelAdded ? state.testIds.filter((id) => !addOn.coveredTestIds.includes(id)) : state.testIds.filter((id) => !coveredSet.has(id)),
+      panelIds: isPanelAdded ? state.panelIds : [...state.panelIds, panel.id],
+      panelAddOnIds: enableAddOn(addOnMap, panel.id, addOn.id),
     };
   }
 
@@ -93,16 +193,38 @@ export function summarizeBundleConsolidation(
     const test = testsById.get(id);
     return test ? [test] : [];
   });
-  if (replacedTests.length === 0) return null;
 
-  const replacedTotal = replacedTests.reduce((sum, test) => sum + test.price, 0);
+  const activatedAddOns = (panel.addOns ?? []).filter((addOn) =>
+    selectedTestIds.some((id) => addOn.coveredTestIds.includes(id)),
+  );
+  const addOnReplacedTests = activatedAddOns.flatMap((addOn) =>
+    addOn.coveredTestIds.flatMap((id) => {
+      if (!selectedTestIds.includes(id)) return [];
+      const test = testsById.get(id);
+      return test ? [test] : [];
+    }),
+  );
+
+  const allReplaced = [...replacedTests, ...addOnReplacedTests];
+  if (allReplaced.length === 0) return null;
+
+  const addOnTotal = activatedAddOns.reduce((sum, addOn) => sum + addOn.price, 0);
+  const panelPrice = panel.transparentPrice + addOnTotal;
+  const replacedTotal = allReplaced.reduce((sum, test) => sum + test.price, 0);
+  const panelName = activatedAddOns.length
+    ? `${panel.name} + ${activatedAddOns.map((a) => a.name).join(', ')}`
+    : panel.name;
+  const savingsInr = activatedAddOns.length && replacedTests.length === 0
+    ? addOnReplacedTests.reduce((sum, test) => sum + test.price, 0) - addOnTotal
+    : replacedTotal - panelPrice;
+
   return {
     panelId: panel.id,
-    panelName: panel.name,
-    panelPrice: panel.transparentPrice,
-    replacedTestNames: replacedTests.map((test) => test.name),
+    panelName,
+    panelPrice,
+    replacedTestNames: allReplaced.map((test) => test.name),
     replacedTotal,
-    savingsInr: replacedTotal - panel.transparentPrice,
+    savingsInr,
   };
 }
 
@@ -140,11 +262,16 @@ export function findBestBundleUpgrade(
 export interface RequisitionValue {
   selectedTests: MedicalTest[];
   selectedPanels: ClinicalPanel[];
+  panelAddOnIds: Record<string, string[]>;
+  subtotalInr: number;
   isSelected: (testId: string) => boolean;
   isPanelSelected: (panelId: string) => boolean;
+  isAddOnSelected: (panelId: string, addOnId: string) => boolean;
+  getPanelEffectivePrice: (panelId: string) => number;
   getCoveringPanel: (testId: string) => ClinicalPanel | undefined;
   toggleTest: (testId: string) => void;
   togglePanel: (panelId: string) => void;
+  toggleAddOn: (panelId: string, addOnId: string) => void;
   clearRequest: () => void;
   isOpen: boolean;
   setOpen: (open: boolean) => void;

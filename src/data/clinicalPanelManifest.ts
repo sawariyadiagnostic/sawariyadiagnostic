@@ -6,6 +6,16 @@
  * sharing the designated physical vacutainer tube.
  */
 
+export interface ClinicalPanelAddOn {
+  id: string;
+  name: string;
+  shortLabel: string;
+  price: number;
+  parameters: string[];
+  coveredTestIds: string[];
+  note?: string;
+}
+
 export interface ClinicalPanel {
   id: string;
   name: string;
@@ -37,6 +47,7 @@ export interface ClinicalPanel {
   keywords: string[];
   transparentPrice: number;
   turnaroundEstimate: string;
+  addOns?: ClinicalPanelAddOn[];
   costToCompleteTip?: {
     baseTestName: string;
     baseTestId: string;
@@ -174,11 +185,11 @@ export const clinicalPanels: ClinicalPanel[] = [
   },
   {
     id: "panel-kft",
-    name: "Kidney Function & Electrolytes",
-    shortCode: "KFT + 4 Electrolytes",
-    subtitle: "Includes BUN, Creatinine, Uric Acid & 4 Electrolytes",
-    hindiName: "किडनी सम्पूर्ण जांच एवं 4 इलेक्ट्रोलाइट्स (सोडियम, पोटेशियम, क्लोराइड, मैग्नीशियम)",
-    clusterRef: "Cluster 2.3 — Master KFT & Electrolytes",
+    name: "Kidney Function Test (KFT)",
+    shortCode: "KFT + eGFR",
+    subtitle: "Creatinine, Urea, BUN, Uric Acid & eGFR • +Electrolytes ₹200",
+    hindiName: "किडनी जांच (केएफटी + ईजीएफआर) • वैकल्पिक 4 इलेक्ट्रोलाइट्स (+₹200)",
+    clusterRef: "Cluster 2.3 — Kidney Function Test (KFT)",
     department: "Biochemistry",
     deptBadgeClass: "bg-teal-50 text-teal-900 border-teal-200/80",
     spineClass: "spine-biochem",
@@ -187,29 +198,27 @@ export const clinicalPanels: ClinicalPanel[] = [
     tubeColorClass: "vacutainer-dot-serum",
     prickCount: 1,
     needleSpec: "Pediatric 23G/25G ultra-thin safety needle with flash chamber",
-    doctorQuestion: "What does the Kidney Function & Complete Electrolytes profile check?",
-    doctorAnswer: "Measures glomerular kidney filtration, waste elimination (Creatinine, Urea, Uric Acid), and all 4 critical electrolytes: Sodium, Potassium, Chloride, and Magnesium.",
+    doctorQuestion: "What does the Kidney Function Test (KFT) check?",
+    doctorAnswer: "Checks kidney filtration (Creatinine, eGFR), waste elimination (Urea, BUN, Uric Acid), and Calcium/Phosphorus. Add the 4 Direct ISE Electrolytes (Sodium, Potassium, Chloride, Ionized Calcium) for ₹200 (₹700 total instead of ₹800 separately).",
     parameters: [
       "Serum Creatinine",
+      "eGFR",
       "Blood Urea",
       "Blood Urea Nitrogen (BUN)",
       "BUN / Creatinine Ratio",
       "Serum Uric Acid",
-      "Serum Sodium (Na+)",
-      "Serum Potassium (K+)",
-      "Serum Chloride (Cl-)",
-      "Serum Magnesium (Mg2+)"
+      "Serum Calcium",
+      "Serum Phosphorus"
     ],
     measuredAnalytes: [
       "Serum Creatinine (Modified Jaffe Kinetic)",
       "Blood Urea (GLDH Enzymatic Kinetic)",
       "Serum Uric Acid (Uricase-POD)",
-      "Serum Sodium (Direct ISE)",
-      "Serum Potassium (Direct ISE)",
-      "Serum Chloride (Direct ISE)",
-      "Serum Magnesium (Calmagite / Xylidyl Blue)"
+      "Serum Calcium (Arsenazo III / CPC)",
+      "Serum Phosphorus (Phosphomolybdate UV)"
     ],
     calculatedRatios: [
+      "eGFR",
       "Blood Urea Nitrogen (BUN)",
       "BUN / Creatinine Ratio"
     ],
@@ -219,11 +228,27 @@ export const clinicalPanels: ClinicalPanel[] = [
     waterAllowed: true,
     bpMedsAllowed: true,
     diabetesMedsHold: true,
-    clinicalPearl: "Measures kidney filtration efficiency, nitrogenous waste excretion, and life-critical cardiac/nerve electrolyte balance.",
+    clinicalPearl: "Evaluates kidney filtration efficiency, uric acid levels, and mineral balance. Direct ISE Electrolytes (Na+, K+, Cl-, iCa2+) can be added for ₹200.",
     constituentTestIds: ["web-023","web-024","web-025","web-026","web-027","web-028","web-029"],
-    keywords: ["kft","rft","kidney","renal","creatinine","urea","bun","uric acid","sodium","potassium","chloride","magnesium","electrolytes","gfr","swelling","edema","face swelling","foot swelling","gurde ki janch","peshab me jalan","dialysis","kidney ki janch"],
-    transparentPrice: 1000,
-    turnaroundEstimate: "TAT: 6 Hours"
+    keywords: ["kft","rft","kidney","renal","creatinine","urea","bun","uric acid","sodium","potassium","chloride","ionized calcium","ionised calcium","ica","electrolytes","gfr","egfr","swelling","edema","face swelling","foot swelling","gurde ki janch","peshab me jalan","dialysis","kidney ki janch"],
+    transparentPrice: 500,
+    turnaroundEstimate: "TAT: 6 Hours",
+    addOns: [
+      {
+        id: "kft-electrolytes",
+        name: "4 Electrolytes (Direct ISE)",
+        shortLabel: "+ 4 Electrolytes (Na⁺, K⁺, Cl⁻, iCa²⁺)",
+        price: 200,
+        parameters: [
+          "Serum Sodium (Na+)",
+          "Serum Potassium (K+)",
+          "Serum Chloride (Cl-)",
+          "Ionized Calcium (iCa2+)"
+        ],
+        coveredTestIds: ["web-075"],
+        note: "Save ₹100 vs. booking Serum Electrolytes (₹300) separately."
+      }
+    ]
   },
   {
     id: "panel-lipid",

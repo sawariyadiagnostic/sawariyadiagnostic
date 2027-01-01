@@ -25,13 +25,15 @@ describe('approved public catalog', () => {
   it('uses the authorized sanitized publication projection', () => {
     expect(publishedCatalogManifest.publicationStatus).toBe('APPROVED');
     expect(publishedCatalogManifest.publicationMode).toBe('manual_exception');
-    expect(medicalTests).toHaveLength(74);
+    expect(medicalTests).toHaveLength(75);
+    expect(medicalTests.find((test) => test.id === 'web-075')?.price).toBe(300);
+    expect(medicalTests.find((test) => test.id === 'web-075')?.parameters).toContain('Ionized Calcium (iCa2+)');
     expect(publishedCatalogManifest.packages).toBe(0);
     expect(JSON.stringify(publishedCatalogManifest)).not.toMatch(/provenance|source_file|b2b|wholesale|floor|margin|profit|review_ledgers|original_text/i);
   });
 
   it('publishes real source-derived test descriptions', () => {
-    expect(medicalTests).toHaveLength(74);
+    expect(medicalTests).toHaveLength(75);
     expect(new Set(medicalTests.map((test) => test.description)).size).toBeGreaterThan(70);
     expect(medicalTests.every((test) => !test.description.includes('Current test details are published'))).toBe(true);
     expect(medicalTests.find((test) => test.id === 'web-001')?.description).toBe('Comprehensive evaluation of cellular blood components.');

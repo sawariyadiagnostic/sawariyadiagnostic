@@ -26,11 +26,17 @@ export function ClinicalPanelDetailModal({
   isOpen,
   onClose,
 }: ClinicalPanelDetailModalProps) {
-  const { isPanelSelected, togglePanel } = useRequisition();
+  const { isPanelSelected, isAddOnSelected, toggleAddOn, togglePanel } = useRequisition();
 
   if (!panel) return null;
 
   const allSelected = isPanelSelected(panel.id);
+  const effectivePrice =
+    panel.transparentPrice +
+    (panel.addOns?.reduce(
+      (sum, addOn) => sum + (isAddOnSelected(panel.id, addOn.id) ? addOn.price : 0),
+      0,
+    ) ?? 0);
 
   const handleTogglePanel = () => {
     togglePanel(panel.id);
@@ -56,7 +62,7 @@ export function ClinicalPanelDetailModal({
               </div>
               <div className="flex items-baseline gap-1.5 shrink-0">
                 <span className="font-heading text-lg sm:text-2xl font-black text-white tracking-tight tabular-nums">
-                  {formatInr(panel.transparentPrice)}
+                  {formatInr(effectivePrice)}
                 </span>
               </div>
             </div>
@@ -123,6 +129,48 @@ export function ClinicalPanelDetailModal({
                 </div>
               ))}
             </div>
+
+            {panel.addOns && panel.addOns.length > 0 && (
+              <div className="pt-2 border-t border-slate-100 space-y-2">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                  Optional Add-On
+                </span>
+                {panel.addOns.map((addOn) => {
+                  const checked = isAddOnSelected(panel.id, addOn.id);
+                  return (
+                    <label
+                      key={addOn.id}
+                      className={`flex items-start gap-2.5 rounded-xl border p-3 cursor-pointer transition-colors min-h-[44px] ${
+                        checked
+                          ? 'border-[#1D5B9B] bg-blue-50/60'
+                          : 'border-slate-200 bg-slate-50/70 hover:bg-slate-50'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleAddOn(panel.id, addOn.id)}
+                        className="mt-0.5 h-4 w-4 rounded border-slate-300 accent-[#1D5B9B] shrink-0"
+                      />
+                      <span className="min-w-0 flex-1 text-xs space-y-0.5">
+                        <span className="font-bold text-slate-900 block">{addOn.shortLabel}</span>
+                        <span className="text-[11px] text-slate-600 block">
+                          {addOn.parameters.join(', ')}
+                        </span>
+                        {addOn.note && (
+                          <span className="text-[11px] font-semibold text-emerald-700 block">
+                            {addOn.note}
+                          </span>
+                        )}
+                      </span>
+                      <span className="text-xs font-bold text-[#1D5B9B] tabular-nums shrink-0">
+                        +{formatInr(addOn.price)}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
 
             {panel.costToCompleteTip && (
               <div className="p-3 rounded-[12px] bg-amber-50/90 border border-amber-200 text-xs text-amber-900 font-medium flex items-start gap-2">

@@ -3,6 +3,8 @@ import { toast } from 'sonner';
 import { formatInr } from '@/lib/utils';
 import {
   RequisitionContext,
+  calculateSelectionSubtotal,
+  getSelectedPanelAddOns,
   panelsById,
   requisitionSelectionReducer,
   summarizeBundleConsolidation,
@@ -11,12 +13,35 @@ import {
 } from './requisition-store';
 
 export function RequisitionProvider({ children }: { children: ReactNode }) {
-  const [selection, dispatch] = useReducer(requisitionSelectionReducer, { testIds: [], panelIds: [] });
+  const [selection, dispatch] = useReducer(requisitionSelectionReducer, {
+    testIds: [],
+    panelIds: [],
+    panelAddOnIds: {},
+  });
   const [isOpen, setOpen] = useState(false);
   const [consolidationNotice, setConsolidationNotice] = useState<BundleConsolidationNotice | null>(null);
 
   const toggleTest = useCallback((testId: string) => {
+    const panelWithAddOn = selection.panelIds
+      .map((panelId) => panelsById.get(panelId))
+      .find((panel) =>
+        panel?.addOns?.some((addOn) => addOn.coveredTestIds.includes(testId)),
+      );
+    if (panelWithAddOn) {
+      const addOn = panelWithAddOn.addOns?.find((entry) => entry.coveredTestIds.includes(testId));
+      const standalone = testsById.get(testId);
+      if (addOn && standalone && !selection.panelAddOnIds?.[panelWithAddOn.id]?.includes(addOn.id)) {
+        const savings = standalone.price - addOn.price;
+        toast.success(
+          `Added ${addOn.name} to ${panelWithAddOn.name} for ${formatInr(addOn.price)} (${formatInr(panelWithAddOn.transparentPrice + addOn.price)} total)${savings > 0 ? ` — you save ${formatInr(savings)} vs. ${formatInr(standalone.price)} separately.` : '.'}`,
+        );
+      }
+    }
     dispatch({ type: 'toggleTest', testId });
+  }, [selection.panelAddOnIds, selection.panelIds]);
+
+  const toggleAddOn = useCallback((panelId: string, addOnId: string) => {
+    dispatch({ type: 'toggleAddOn', panelId, addOnId });
   }, []);
 
   const dismissConsolidationNotice = useCallback(() => {
@@ -64,24 +89,40 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => {
     const selectedTestSet = new Set(selection.testIds);
     const selectedPanelSet = new Set(selection.panelIds);
+    const addOnMap = selection.panelAddOnIds ?? {};
     const selectedPanels = selection.panelIds.flatMap((id) => {
       const panel = panelsById.get(id);
       return panel ? [panel] : [];
     });
+    const subtotalInr = calculateSelectionSubtotal(selection);
     return {
       selectedTests: selection.testIds.flatMap((id) => {
         const item = testsById.get(id);
         return item ? [item] : [];
       }),
       selectedPanels,
+      panelAddOnIds: addOnMap,
+      subtotalInr,
       isSelected: (testId: string) => selectedTestSet.has(testId),
       isPanelSelected: (panelId: string) => selectedPanelSet.has(panelId),
+      isAddOnSelected: (panelId: string, addOnId: string) =>
+        Boolean(addOnMap[panelId]?.includes(addOnId)),
+      getPanelEffectivePrice: (panelId: string) => {
+        const panel = panelsById.get(panelId);
+        if (!panel) return 0;
+        const addOnsSum = getSelectedPanelAddOns(panelId, addOnMap).reduce(
+          (sum, addOn) => sum + addOn.price,
+          0,
+        );
+        return panel.transparentPrice + addOnsSum;
+      },
       getCoveringPanel: (testId: string) =>
         selectedPanels.find((panel) =>
           panel.constituentTestIds.some((id) => id.toLowerCase() === testId.toLowerCase()),
         ),
       toggleTest,
       togglePanel,
+      toggleAddOn,
       clearRequest,
       isOpen,
       setOpen,
@@ -90,10 +131,10 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
     };
   }, [
     isOpen,
-    selection.testIds,
-    selection.panelIds,
+    selection,
     toggleTest,
     togglePanel,
+    toggleAddOn,
     clearRequest,
     consolidationNotice,
     dismissConsolidationNotice,

@@ -5,7 +5,7 @@ import { Button } from './ui/button';
 interface BatchPaginationBarProps {
   currentPage: number;       // 1-indexed (1..7)
   pageSize?: number;         // 12 tests per batch
-  totalItems: number;        // e.g., 74 tests
+  totalItems: number;        // e.g., 75 tests
   onPageChange: (nextPage: number) => void;
   gridTopRef?: RefObject<HTMLElement | null>;
 }

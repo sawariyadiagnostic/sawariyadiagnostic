@@ -50,12 +50,10 @@ export function Hero() {
   const [activeSuggestionIndex, setActiveSuggestionIndex] = useState(-1);
   const searchContainerRef = useRef<HTMLDivElement>(null);
   const searchModuleRef = useRef<Promise<SearchFuseModule> | null>(null);
-  const { isPanelSelected, togglePanel, selectedPanels, selectedTests, clearRequest } = useRequisition();
+  const { isPanelSelected, togglePanel, selectedPanels, selectedTests, subtotalInr, clearRequest } = useRequisition();
 
   const selectedCount = selectedPanels.length + selectedTests.length;
-  const selectedTotal =
-    selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
-    selectedTests.reduce((sum, test) => sum + test.price, 0);
+  const selectedTotal = subtotalInr;
 
   const loadSearchModule = () => {
     if (!searchModuleRef.current) {

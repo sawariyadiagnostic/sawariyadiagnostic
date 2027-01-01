@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { medicalTests } from '../../src/data/publishedCatalog';
 import { clinicalPanels } from '../../src/data/clinicalPanelManifest';
 import {
+  calculateSelectionSubtotal,
   findBestBundleUpgrade,
   requisitionReducer,
   requisitionSelectionReducer,
@@ -80,6 +81,51 @@ describe('requisition selection', () => {
     expect(drawerSource).toContain('rel="noopener noreferrer"');
     expect(drawerSource).toContain('No appointment is booked until the lab confirms.');
     expect(drawerSource).not.toMatch(/collection.?fee|free.?collection|estimated.?total/i);
+  });
+
+  it('consolidates KFT (₹500) + standalone Electrolytes (₹300) into ₹700 via the +₹200 add-on', () => {
+    const kft = clinicalPanels.find((p) => p.id === 'panel-kft')!;
+    const electrolytes = medicalTests.find((t) => t.id === 'web-075')!;
+    expect(kft.transparentPrice).toBe(500);
+    expect(electrolytes.price).toBe(300);
+    expect(kft.parameters).toContain('eGFR');
+    expect(kft.parameters).toContain('Serum Uric Acid');
+    expect(kft.addOns?.[0].price).toBe(200);
+    expect(kft.addOns?.[0].parameters).toContain('Ionized Calcium (iCa2+)');
+    expect(kft.addOns?.[0].parameters.join(' ')).not.toMatch(/magnesium/i);
+
+    // Standalone Electrolytes selected first, then KFT panel added -> auto-consolidates to ₹700
+    const notice = summarizeBundleConsolidation('panel-kft', ['web-075']);
+    expect(notice).not.toBeNull();
+    expect(notice!.panelPrice).toBe(700);
+    expect(notice!.savingsInr).toBe(100);
+    const afterKft = requisitionSelectionReducer(
+      { testIds: ['web-075'], panelIds: [], panelAddOnIds: {} },
+      { type: 'togglePanel', panelId: 'panel-kft' },
+    );
+    expect(afterKft.testIds).toEqual([]);
+    expect(afterKft.panelIds).toEqual(['panel-kft']);
+    expect(afterKft.panelAddOnIds?.['panel-kft']).toEqual(['kft-electrolytes']);
+    expect(calculateSelectionSubtotal(afterKft)).toBe(700);
+
+    // KFT selected first, then standalone Electrolytes toggled -> activates add-on (+₹200 -> ₹700, never ₹800)
+    const kftOnly = requisitionSelectionReducer(
+      { testIds: [], panelIds: [], panelAddOnIds: {} },
+      { type: 'togglePanel', panelId: 'panel-kft' },
+    );
+    expect(calculateSelectionSubtotal(kftOnly)).toBe(500);
+    const withAddOn = requisitionSelectionReducer(kftOnly, { type: 'toggleTest', testId: 'web-075' });
+    expect(withAddOn.testIds).toEqual([]);
+    expect(withAddOn.panelAddOnIds?.['panel-kft']).toEqual(['kft-electrolytes']);
+    expect(calculateSelectionSubtotal(withAddOn)).toBe(700);
+
+    // Toggling the add-on directly turns it off back to ₹500
+    const backToBase = requisitionSelectionReducer(withAddOn, {
+      type: 'toggleAddOn',
+      panelId: 'panel-kft',
+      addOnId: 'kft-electrolytes',
+    });
+    expect(calculateSelectionSubtotal(backToBase)).toBe(500);
   });
 
   it('mounts the request state only on the public home/catalog shell', () => {

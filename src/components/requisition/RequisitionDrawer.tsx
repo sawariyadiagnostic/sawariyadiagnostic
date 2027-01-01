@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Calendar, Camera, CheckCircle2, ClipboardList, MapPin, MessageCircle, Sparkles, Syringe, Trash2, X } from 'lucide-react';
+import { Calendar, Camera, Check, CheckCircle2, ClipboardList, MapPin, MessageCircle, Sparkles, Syringe, Trash2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { MetricDisplay } from '@/components/ui/MetricDisplay';
@@ -7,12 +7,16 @@ import { siteConfig, whatsappHref } from '@/config/site';
 import { OUTSTATION_COLLECTION_POLICY } from '@/data/serviceCoverage';
 import { formatInr } from '@/lib/utils';
 import { needsCitrateTube } from '@/utils/clinicalMetadata';
-import { findBestBundleUpgrade, useRequisition } from './requisition-store';
+import { findBestBundleUpgrade, getSelectedPanelAddOns, useRequisition } from './requisition-store';
 
 export function RequisitionDrawer() {
   const {
     selectedTests,
     selectedPanels,
+    panelAddOnIds,
+    subtotalInr,
+    toggleAddOn,
+    getPanelEffectivePrice,
     clearRequest,
     toggleTest,
     togglePanel,
@@ -26,12 +30,7 @@ export function RequisitionDrawer() {
     () => findBestBundleUpgrade(selectedTests, selectedPanels.map((panel) => panel.id)),
     [selectedTests, selectedPanels],
   );
-  const subtotal = useMemo(
-    () =>
-      selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
-      selectedTests.reduce((sum, test) => sum + test.price, 0),
-    [selectedPanels, selectedTests],
-  );
+  const subtotal = subtotalInr;
 
   const vacutainerRequirements = useMemo(() => {
     let hasEdta = false;
@@ -82,7 +81,11 @@ export function RequisitionDrawer() {
   const outstationProgress = Math.min(100, Math.round((subtotal / outstationThreshold) * 100));
 
   const requestLines = [
-    ...selectedPanels.map((panel) => `${panel.name}${panel.shortCode ? ` (${panel.shortCode})` : ''} — ${formatInr(panel.transparentPrice)}`),
+    ...selectedPanels.map((panel) => {
+      const addOns = getSelectedPanelAddOns(panel.id, panelAddOnIds);
+      const addOnText = addOns.length ? ` + ${addOns.map((a) => a.name).join(', ')}` : '';
+      return `${panel.name}${panel.shortCode ? ` (${panel.shortCode})` : ''}${addOnText} — ${formatInr(getPanelEffectivePrice(panel.id))}`;
+    }),
     ...selectedTests.map((test) => `${test.name} — ${formatInr(test.price)}`),
   ];
 
@@ -237,17 +240,54 @@ export function RequisitionDrawer() {
             )}
 
             <ul className="space-y-2" aria-label="Selected tests">
-              {selectedPanels.map((panel) => <li key={panel.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 bg-blue-50/40 p-3 apple-squircle-inner">
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <h3 className="text-sm font-bold leading-snug text-slate-900">{panel.name}</h3>
-                    {panel.shortCode && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100/80 text-[#1D5B9B]">{panel.shortCode}</span>}
+              {selectedPanels.map((panel) => {
+                const activeAddOns = getSelectedPanelAddOns(panel.id, panelAddOnIds);
+                const effectivePrice = getPanelEffectivePrice(panel.id);
+                return <li key={panel.id} className="rounded-xl border border-slate-200/80 bg-blue-50/40 p-3 apple-squircle-inner space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <h3 className="text-sm font-bold leading-snug text-slate-900">{panel.name}</h3>
+                        {panel.shortCode && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100/80 text-[#1D5B9B]">{panel.shortCode}</span>}
+                      </div>
+                      <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
+                        {panel.parameters.length + activeAddOns.reduce((sum, a) => sum + a.parameters.length, 0)} parameters • {panel.turnaroundEstimate}
+                      </p>
+                      <button type="button" onClick={() => togglePanel(panel.id)} aria-label={`Remove ${panel.name} from request`} className="mt-1.5 min-h-11 px-2.5 py-1 text-xs font-bold text-[#B91C1C] hover:bg-red-50 rounded-lg squircle-btn apple-pressable active:scale-[0.96] cursor-pointer inline-flex items-center">Remove</button>
+                    </div>
+                    <strong className="shrink-0 text-sm text-slate-900 tabular-nums">{formatInr(effectivePrice)}</strong>
                   </div>
-                  <p className="text-xs text-slate-600 mt-0.5 tabular-nums">{panel.parameters.length} parameters • {panel.turnaroundEstimate}</p>
-                  <button type="button" onClick={() => togglePanel(panel.id)} aria-label={`Remove ${panel.name} from request`} className="mt-2 min-h-11 px-2.5 py-1 text-xs font-bold text-[#B91C1C] hover:bg-red-50 rounded-lg squircle-btn apple-pressable active:scale-[0.96] cursor-pointer inline-flex items-center">Remove</button>
-                </div>
-                <strong className="shrink-0 text-sm text-slate-900 tabular-nums">{formatInr(panel.transparentPrice)}</strong>
-              </li>)}
+                  {panel.addOns?.map((addOn) => {
+                    const isChecked = activeAddOns.some((a) => a.id === addOn.id);
+                    return (
+                      <button
+                        key={addOn.id}
+                        type="button"
+                        role="checkbox"
+                        aria-checked={isChecked}
+                        onClick={() => toggleAddOn(panel.id, addOn.id)}
+                        className={`flex w-full items-start gap-2.5 rounded-lg p-2.5 border text-left cursor-pointer min-h-[44px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                          isChecked ? 'bg-white border-[#1D5B9B]' : 'bg-white border-slate-200/80 [@media(hover:hover)]:hover:border-slate-300'
+                        }`}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            isChecked ? 'border-[#1D5B9B] bg-[#1D5B9B] text-white' : 'border-slate-300 bg-white'
+                          }`}
+                        >
+                          {isChecked && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                        <span className="min-w-0 flex-1 text-xs leading-snug">
+                          <span className="font-semibold text-slate-900 block">{addOn.shortLabel}</span>
+                          {addOn.note && <span className="text-[11px] text-slate-600 block mt-0.5">{addOn.note}</span>}
+                        </span>
+                        <span className="text-xs font-bold text-[#1D5B9B] tabular-nums shrink-0">+{formatInr(addOn.price)}</span>
+                      </button>
+                    );
+                  })}
+                </li>;
+              })}
 
               {selectedTests.map((test) => <li key={test.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/80 p-3 apple-squircle-inner">
                 <div className="min-w-0">

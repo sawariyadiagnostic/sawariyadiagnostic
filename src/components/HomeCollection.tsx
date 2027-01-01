@@ -25,15 +25,10 @@ function isIstHomeCollectionOpen(now = new Date()): boolean {
 export function HomeCollection() {
   const [showBookingForm, setShowBookingForm] = useState(false);
   const [istHomeOpen, setIstHomeOpen] = useState(() => isIstHomeCollectionOpen());
-  const { selectedPanels, selectedTests, isOpen: isDrawerOpen, setOpen: setDrawerOpen } = useRequisition();
+  const { selectedPanels, selectedTests, subtotalInr, isOpen: isDrawerOpen, setOpen: setDrawerOpen } = useRequisition();
 
   const selectedCount = selectedPanels.length + selectedTests.length;
-  const selectedSubtotal = useMemo(
-    () =>
-      selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
-      selectedTests.reduce((sum, test) => sum + test.price, 0),
-    [selectedPanels, selectedTests],
-  );
+  const selectedSubtotal = subtotalInr;
   const selectedNamesPreview = useMemo(() => {
     const names = [...selectedPanels.map((p) => p.name), ...selectedTests.map((t) => t.name)];
     if (names.length <= 2) return names.join(', ');

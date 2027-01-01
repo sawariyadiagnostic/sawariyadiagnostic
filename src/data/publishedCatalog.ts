@@ -24,7 +24,7 @@ export const publishedCatalogManifest = {
   publicationMode: 'manual_exception' as const,
   manifestVersion: "MANUAL-PUBLICATION-EXCEPTION-2026-09-19-TESTS-ONLY",
   manifestHash: "5a07c4c1c6ebb72dddca68238235616241ce7c6df2136dd9bb2af1e8b8a4a4f3",
-  tests: 74,
+  tests: 75,
   packages: 0,
   blockersPreserved: 216,
   commercialRisksPreserved: 127,
@@ -462,7 +462,7 @@ export const medicalTests: MedicalTest[] = [
     price: 150,
     category: 'specialized',
     homeCollection: false,
-    parameters: ["eGFR (MDRD)"],
+    parameters: ["eGFR"],
     specimen: "Serum (Calculated)",
     method: "MDRD (Modification of Diet in Renal Disease) Equation",
     preparation: "Same as Creatinine (8-10 hr fast).",
@@ -1114,6 +1114,25 @@ export const medicalTests: MedicalTest[] = [
     preparation: "No fasting required.",
     turnaround: "TAT: 4 Hours",
     originalPrice: 250,
+  },
+  {
+    id: "web-075",
+    name: "Serum Electrolytes (4 Parameters)",
+    description: "Measures blood Sodium, Potassium, Chloride, and Ionized Calcium by Direct ISE.",
+    price: 300,
+    category: 'specialized',
+    homeCollection: false,
+    parameters: [
+      "Serum Sodium (Na+)",
+      "Serum Potassium (K+)",
+      "Serum Chloride (Cl-)",
+      "Ionized Calcium (iCa2+)"
+    ],
+    specimen: "Serum (Gold-top SST)",
+    method: "Direct ISE (Ion-Selective Electrode)",
+    preparation: "No strict fasting required; follow your prescribing doctor's advice.",
+    turnaround: "TAT: 4–6 Hours",
+    originalPrice: 300,
   },
 ];
 

@@ -52,9 +52,7 @@ export function MobileBottomDock({
   }, []);
 
   const liveSelectedCount = requisition.selectedPanels.length + requisition.selectedTests.length;
-  const liveTotalPrice =
-    requisition.selectedPanels.reduce((sum, panel) => sum + panel.transparentPrice, 0) +
-    requisition.selectedTests.reduce((sum, test) => sum + test.price, 0);
+  const liveTotalPrice = requisition.subtotalInr;
 
   const selectedCount = propSelectedCount ?? liveSelectedCount;
   const totalPrice = propTotalPrice ?? liveTotalPrice;

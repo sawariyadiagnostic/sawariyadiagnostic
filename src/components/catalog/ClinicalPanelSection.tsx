@@ -231,6 +231,11 @@ export function ClinicalPanelSection({
                   {/* Compact Parameters Metadata */}
                   <p className="text-xs font-semibold text-slate-600 tabular-nums">
                     {panel.parameters.length} parameters included
+                    {panel.addOns?.length ? (
+                      <span className="block text-[11px] font-medium text-[#1D5B9B] mt-0.5">
+                        Optional: {panel.addOns[0].shortLabel} (+₹{panel.addOns[0].price} → ₹{panel.transparentPrice + panel.addOns[0].price})
+                      </span>
+                    ) : null}
                   </p>
 
                   {/* Single Trigger Button to Full Clinical Detail Modal */}
