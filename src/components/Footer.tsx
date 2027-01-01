@@ -42,8 +42,8 @@ export function Footer({
           <div className="grid grid-cols-1 gap-8 md:grid-cols-12 md:gap-10">
             {/* Brand Identity & Single Positioning Statement */}
             <div className="md:col-span-5 space-y-4">
-              <div className="flex items-center gap-3.5">
-                <div className="flex h-[64px] w-[50px] shrink-0 items-center justify-center rounded-2xl bg-white p-1.5 shadow-sm">
+              <div className="inline-grid grid-cols-[auto_minmax(0,1fr)] items-stretch gap-3">
+                <div className="relative aspect-[3/4] shrink-0 self-stretch overflow-hidden rounded-[12px] bg-white shadow-sm">
                   <picture className="contents">
                     <source srcSet={dnaMarkWebp} type="image/webp" />
                     <img
@@ -51,13 +51,13 @@ export function Footer({
                       alt="Sawariya Diagnostic Lab DNA Emblem"
                       width={27}
                       height={52}
-                      className="h-full w-auto object-contain"
+                      className="absolute inset-0.5 h-[calc(100%-0.25rem)] w-[calc(100%-0.25rem)] object-contain"
                       loading="lazy"
                       decoding="async"
                     />
                   </picture>
                 </div>
-                <div className="leading-none space-y-1">
+                <div className="flex flex-col justify-between leading-none space-y-1">
                   <div className="font-heading text-xl font-black tracking-tight text-white">
                     SAWARIYA
                   </div>

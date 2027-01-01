@@ -71,12 +71,12 @@ export function Navbar({
       </div>
 
       {/* Sticky Main Solid White Navbar */}
-      <div className={`sticky top-0 left-0 right-0 w-full z-[110] min-h-[64px] sm:min-h-[72px] py-2 flex items-center px-3.5 sm:px-6 lg:px-8 transition-surface duration-300 sticky-header-glass ${
+      <div className={`sticky top-0 left-0 right-0 w-full z-[110] min-h-[64px] sm:min-h-[72px] py-2 flex items-center transition-surface duration-300 sticky-header-glass ${
         isScrolled
           ? 'bg-white border-b border-slate-200/80 shadow-[0_4px_24px_rgba(15,23,42,0.06)]'
           : 'bg-white border-b border-slate-200/60 shadow-2xs'
       }`}>
-        <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 min-w-0">
+        <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4 min-w-0">
 
           {/* Official Typography Logo */}
           <button
