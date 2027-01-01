@@ -361,7 +361,7 @@ test('catalog topic links filter to approved tests and home collection', async (
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openPage(page);
 
-  const cbcTag = page.getByRole('button', { name: /CBC · ₹/i });
+  const cbcTag = page.getByRole('button', { name: /CBC\s+₹/i });
   await expect(cbcTag).toBeVisible();
   await cbcTag.click();
 

@@ -25,10 +25,10 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         aria-label="Mobile navigation"
-        className="mobile-menu-panel lg:hidden fixed top-0 right-0 left-auto h-full w-[340px] max-w-[88vw] translate-x-0 translate-y-0 rounded-none border-l border-slate-200/90 bg-white/95 p-0 backdrop-blur-2xl shadow-[-20px_0_50px_rgba(0,0,0,0.12)] flex flex-col justify-between overflow-y-auto pt-[env(safe-area-inset-top,0px)] pb-[env(safe-area-inset-bottom,0px)]"
+        className="mobile-menu-panel lg:hidden fixed top-0 right-0 left-auto h-[100dvh] w-[340px] max-w-[88vw] translate-x-0 translate-y-0 rounded-none border-l border-slate-200/90 bg-white p-0 shadow-[-20px_0_50px_rgba(15,23,42,0.12)] flex flex-col overflow-hidden"
       >
-        <div className="p-5">
-          <div className="flex items-center justify-between pb-4 border-b border-slate-200/70">
+        <div className="flex-1 overflow-y-auto px-5 pb-4 pt-[max(1.25rem,env(safe-area-inset-top,0px))]">
+          <div className="flex items-center justify-between pb-4 pr-12 border-b border-slate-200/70">
             <div>
               <Logo variant="horizontal" size="xs" showTagline={true} />
               <DialogTitle className="sr-only">Mobile navigation</DialogTitle>
@@ -36,7 +36,7 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
             </div>
           </div>
 
-          {/* Navigation Links - Inset Grouped List */}
+          {/* Navigation Links */}
           <div className="flex flex-col space-y-1 pt-3.5">
             {navigation.links.map((link) => (
               <button
@@ -45,60 +45,57 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
                 onClick={() => {
                   scrollToSection(link.href);
                 }}
-                className="ui-control-button squircle-btn apple-pressable flex items-center justify-between px-3.5 py-3 min-h-11 text-slate-800 hover:text-[#155E9A] hover:bg-slate-100/70 active:bg-slate-200/70 rounded-[14px] font-semibold text-sm transition-all duration-150 active:scale-[0.97] border border-transparent hover:border-slate-200/60 cursor-pointer group"
+                className="squircle-btn apple-pressable flex items-center justify-between px-3.5 py-3 min-h-11 text-slate-800 hover:text-[#1D5B9B] hover:bg-slate-100/70 active:bg-slate-200/70 rounded-[14px] font-semibold text-sm transition-colors active:scale-[0.97] border border-transparent cursor-pointer group"
               >
                 <span className="group-hover:translate-x-0.5 transition-transform">{link.label}</span>
-                <ChevronRight className="w-4 h-4 text-slate-600 group-hover:text-blue-700 transition-colors" />
+                <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-[#1D5B9B] transition-colors shrink-0" aria-hidden="true" />
               </button>
             ))}
           </div>
 
-          {/* Action Stack - Aligned with Single Star Principle */}
-          <div className="mt-5 space-y-2.5 pt-4 border-t border-slate-200/70">
+          {/* Action Stack: 1 Solid Primary CTA + Outline WhatsApp + Uniform Neutral Secondary Links */}
+          <div className="mt-5 space-y-2 pt-4 border-t border-slate-200/70">
             <Button
               type="button"
-              className="w-full btn-primary squircle-btn apple-pressable min-h-12 h-auto text-sm font-bold shadow-md rounded-[16px] active:scale-[0.96] cursor-pointer"
+              className="w-full btn-primary squircle-btn apple-pressable min-h-12 h-auto text-sm font-bold shadow-sm rounded-[14px] active:scale-[0.96] cursor-pointer"
               onClick={() => {
                 scrollToSection('home-collection');
               }}
             >
-              <Home className="w-4 h-4 mr-2" />
+              <Home className="w-4 h-4 mr-2 shrink-0" aria-hidden="true" />
               Book Home Collection
             </Button>
 
-            {/* WhatsApp Lab Contact - Emerald Specular Accent */}
             <button
               type="button"
               onClick={handleWhatsApp}
-              className="action-button btn-specular-emerald squircle-btn apple-pressable w-full min-h-12 h-auto text-xs sm:text-sm font-bold text-white rounded-[16px] flex items-center justify-center gap-2 active:scale-[0.96] shadow-sm cursor-pointer"
+              className="action-button squircle-btn apple-pressable w-full min-h-12 h-auto text-sm font-bold rounded-[14px] border-2 border-emerald-700 bg-white text-emerald-700 hover:bg-emerald-50 flex items-center justify-center gap-2 active:scale-[0.96] transition-colors cursor-pointer"
             >
-              <MessageCircle className="w-4 h-4 text-white" fill="white" />
+              <MessageCircle className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>WhatsApp lab contact</span>
             </button>
 
-            {/* Secondary Action: Service Areas Coverage Page */}
             <a
               href="./service-areas.html"
               onClick={onClose}
-              className="action-button squircle-btn apple-pressable w-full min-h-12 h-auto rounded-[16px] bg-blue-50/90 hover:bg-blue-100/80 border border-blue-200/80 text-[#102A43] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+              className="action-button squircle-btn apple-pressable w-full min-h-11 h-auto px-3.5 py-2.5 rounded-[14px] bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
             >
-              <MapPin className="w-4 h-4 text-[#155E9A]" />
+              <MapPin className="w-4 h-4 text-[#1D5B9B] shrink-0" aria-hidden="true" />
               <span>Service Areas &amp; Villages</span>
             </a>
 
             <a
               href="./faq.html"
               onClick={onClose}
-              className="action-button squircle-btn apple-pressable w-full min-h-12 h-auto rounded-[16px] bg-slate-50 hover:bg-blue-50/80 border border-slate-200/80 text-[#102A43] text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
+              className="action-button squircle-btn apple-pressable w-full min-h-11 h-auto px-3.5 py-2.5 rounded-[14px] bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 transition-colors"
             >
-              <HelpCircle className="w-4 h-4 text-[#155E9A]" />
+              <HelpCircle className="w-4 h-4 text-[#1D5B9B] shrink-0" aria-hidden="true" />
               <span>Patient Questions &amp; FAQs</span>
             </a>
 
-            {/* Secondary Action: Report Assistance in Frosted Slate */}
             <button
               type="button"
-              className="action-button squircle-btn apple-pressable w-full min-h-12 h-auto rounded-[16px] bg-slate-100 hover:bg-slate-200/80 active:bg-slate-200 border border-slate-200/70 text-slate-800 text-xs sm:text-sm font-bold flex items-center justify-center gap-2 active:scale-[0.96] cursor-pointer transition-colors"
+              className="action-button squircle-btn apple-pressable w-full min-h-11 h-auto px-3.5 py-2.5 rounded-[14px] bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-sm font-semibold flex items-center justify-center gap-2 active:scale-[0.96] cursor-pointer transition-colors"
               onClick={() => {
                 if (onOpenReportModal) {
                   onOpenReportModal();
@@ -107,31 +104,28 @@ export function MobileMenu({ isOpen, onClose, scrollToSection, onOpenReportModal
                 }
               }}
             >
-              <FileDown className="w-4 h-4 text-blue-700" />
+              <FileDown className="w-4 h-4 text-[#1D5B9B] shrink-0" aria-hidden="true" />
               <span>Report Assistance</span>
             </button>
           </div>
         </div>
 
-        <div className="glass-card p-4 m-3 bg-white/60 rounded-[20px] border border-white/80 shadow-[0_4px_16px_rgba(0,0,0,0.04)] space-y-2.5">
-          <div className="flex items-center justify-between text-xs text-[#155E9A] font-bold">
-            <span className="flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              Diagnostic Laboratory
-            </span>
-            <span className="text-[10px] text-slate-600 font-medium">Charkhi Dadri</span>
+        <div className="shrink-0 border-t border-slate-200/80 bg-slate-50/90 px-5 pt-3.5 pb-[max(1rem,env(safe-area-inset-bottom,0px))] space-y-2.5">
+          <div className="flex items-center justify-between text-xs text-[#1D5B9B] font-bold">
+            <span>Diagnostic Laboratory</span>
+            <span className="text-[11px] text-slate-600 font-medium">Charkhi Dadri</span>
           </div>
 
           <a
             href={telHref(siteConfig.contact.phone)}
-            className="flex items-center justify-center gap-2 btn-peacock squircle-btn apple-pressable text-white rounded-[14px] py-3 px-4 min-h-11 text-xs font-bold shadow-xs active:scale-[0.96] transition-surface"
+            className="flex items-center justify-center gap-2 bg-[#0A1128] hover:bg-[#112240] squircle-btn apple-pressable text-white rounded-[14px] py-3 px-4 min-h-11 text-xs font-bold active:scale-[0.96] transition-colors tabular-nums"
           >
-            <Phone className="w-4 h-4 text-[#F1C27D]" />
+            <Phone className="w-4 h-4 text-[#FFD98A] shrink-0" aria-hidden="true" />
             <span>Contact lab: {siteConfig.contact.phone}</span>
           </a>
 
-          <div className="flex items-center justify-center gap-1.5 text-[10.5px] text-slate-500 font-medium">
-            <ShieldCheck className="w-3.5 h-3.5 text-green-700" />
+          <div className="flex items-center justify-center flex-wrap gap-1.5 text-[11px] text-slate-600 font-medium text-center leading-snug tabular-nums">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-700 shrink-0" aria-hidden="true" />
             <span>Home collection 07:00 AM–07:00 PM • Lab open 24×7</span>
           </div>
         </div>

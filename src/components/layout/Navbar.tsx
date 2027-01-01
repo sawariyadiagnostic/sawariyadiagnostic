@@ -1,7 +1,7 @@
 'use client';
 
 import { siteConfig, telHref, whatsappHref } from '@/config/site';
-import { Menu, X, FileDown, Phone, MapPin, HelpCircle } from 'lucide-react';
+import { Menu, X, FileDown, Phone } from 'lucide-react';
 import { Button } from '../ui/button';
 import { Logo } from '../ui/Logo';
 import { navigation } from '@/data/website-content';
@@ -27,7 +27,7 @@ export function Navbar({
         <div className="w-full max-w-7xl mx-auto flex items-center justify-between gap-2 min-w-0">
           <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
             <span className="inline-flex items-center gap-1.5 text-white font-bold min-w-0 truncate tabular-nums">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" aria-hidden="true" />
               <span className="truncate">
                 <span className="hidden lg:inline">Home Collection: 7:00 AM–7:00 PM</span>
                 <span className="hidden md:inline lg:hidden">Home: 7 AM–7 PM</span>
@@ -46,13 +46,13 @@ export function Navbar({
               Opp. R.S. Sangwan Hospital, Loharu Rd • Lab open 24×7
             </span>
           </div>
-          <div className="flex items-center gap-1 min-[380px]:gap-2 shrink-0 text-[10.5px] sm:text-xs">
+          <div className="flex items-center gap-1 min-[380px]:gap-2 shrink-0 text-[11px] sm:text-xs">
             <a
               href={telHref(siteConfig.contact.phone)}
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-1.5 text-[#FFC300] font-bold hover:underline transition-colors tabular-nums"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-1.5 text-[#FFD98A] font-semibold hover:text-white hover:underline transition-colors tabular-nums"
               aria-label={`Call lab at ${siteConfig.contact.phone}`}
             >
-              <Phone className="w-3 h-3 text-[#FFC300] shrink-0" />
+              <Phone className="w-3 h-3 text-[#FFD98A] shrink-0" aria-hidden="true" />
               <span className="hidden sm:inline">{siteConfig.contact.phone}</span>
               <span className="sm:hidden">Call</span>
             </a>
@@ -61,10 +61,9 @@ export function Navbar({
               href={whatsappHref('Hello Sawariya Diagnostic Lab, I would like to ask about diagnostic tests or home sample collection.')}
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-1.5 text-emerald-300 font-bold hover:underline transition-colors"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center gap-1 px-1.5 text-emerald-300 font-semibold hover:text-emerald-200 hover:underline transition-colors"
               aria-label="Chat on WhatsApp"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block shrink-0" />
               <span>WhatsApp</span>
             </a>
           </div>
@@ -95,31 +94,29 @@ export function Navbar({
             <Logo variant="horizontal" size="sm" showTagline={true} taglineClassName="hidden min-[420px]:block" />
           </button>
 
-          {/* Desktop Navigation Links + Inline Service Areas Link */}
-          <nav className="hidden lg:flex items-center space-x-0.5 xl:space-x-1">
+          {/* Desktop Navigation Links */}
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
             {navigation.links.map((link) => (
               <button
                 key={link.href}
                 type="button"
                 onClick={() => scrollToSection(link.href)}
-                className="ui-control-button squircle-btn apple-pressable h-auto min-h-11 px-3 xl:px-3.5 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-800 hover:text-blue-700 hover:bg-slate-100/70 transition-surface duration-200 cursor-pointer active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+                className="squircle-btn apple-pressable min-h-11 px-2.5 xl:px-3 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-800 hover:text-[#1D5B9B] hover:bg-slate-100/70 transition-surface duration-200 cursor-pointer active:scale-[0.96] whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
                 {link.label}
               </button>
             ))}
             <a
               href="./service-areas.html"
-              className="hidden xl:inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-700 hover:text-blue-700 hover:bg-blue-50/70 transition-surface duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              className="hidden xl:inline-flex items-center min-h-11 px-3 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-800 hover:text-[#1D5B9B] hover:bg-slate-100/70 transition-surface duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
             >
-              <MapPin className="w-3.5 h-3.5 text-blue-700 shrink-0" />
-              <span>Service Areas</span>
+              Service Areas
             </a>
             <a
               href="./faq.html"
-              className="hidden xl:inline-flex items-center gap-1.5 min-h-11 px-3.5 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-700 hover:text-blue-700 hover:bg-blue-50/70 transition-surface duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
+              className="hidden xl:inline-flex items-center min-h-11 px-3 py-2 rounded-[12px] text-sm font-semibold tracking-tight text-slate-800 hover:text-[#1D5B9B] hover:bg-slate-100/70 transition-surface duration-200 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
             >
-              <HelpCircle className="w-3.5 h-3.5 text-blue-700 shrink-0" />
-              <span>FAQs</span>
+              FAQs
             </a>
           </nav>
 
@@ -131,9 +128,9 @@ export function Navbar({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="action-button squircle-btn apple-pressable inline-flex items-center gap-1.5 text-xs font-semibold min-h-11 h-auto px-3.5 sm:px-4 rounded-[12px] bg-white border border-slate-300 text-slate-800 hover:border-blue-700 hover:bg-blue-50/50 hover:text-blue-700 transition-surface active:scale-[0.96] cursor-pointer"
+                  className="action-button squircle-btn apple-pressable inline-flex items-center gap-1.5 text-xs font-semibold min-h-11 h-auto px-3.5 sm:px-4 rounded-[12px] bg-white border border-slate-300 text-slate-800 hover:border-[#1D5B9B] hover:bg-blue-50/50 hover:text-[#1D5B9B] transition-surface active:scale-[0.96] cursor-pointer"
                 >
-                  <FileDown className="w-3.5 h-3.5 text-blue-700" />
+                  <FileDown className="w-3.5 h-3.5 text-[#1D5B9B]" />
                   <span>Report Assistance</span>
                 </Button>
               } />

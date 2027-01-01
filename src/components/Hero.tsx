@@ -189,7 +189,6 @@ export function Hero() {
     query: string;
     tab: 'panels' | 'tests';
     panelId?: string;
-    color: string;
   }
 
   const handleQuickTagClick = (tag: QuickSearchTag) => {
@@ -267,38 +266,33 @@ export function Hero() {
 
   const quickSearchTags: QuickSearchTag[] = [
     {
-      label: cbcPrice ? `CBC · ${formatInr(cbcPrice)}` : 'CBC',
+      label: cbcPrice ? `CBC ${formatInr(cbcPrice)}` : 'CBC',
       query: 'cbc',
       tab: 'tests',
-      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
     },
     {
-      label: thyroidPrice ? `Thyroid · ${formatInr(thyroidPrice)}` : 'Thyroid',
+      label: thyroidPrice ? `Thyroid ${formatInr(thyroidPrice)}` : 'Thyroid',
       query: 'thyroid',
       tab: 'panels',
       panelId: 'panel-thyroid',
-      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
     },
     {
-      label: diabetesPrice ? `Diabetes · ${formatInr(diabetesPrice)}` : 'Diabetes',
+      label: diabetesPrice ? `Diabetes ${formatInr(diabetesPrice)}` : 'Diabetes',
       query: 'diabetes',
       tab: 'panels',
       panelId: 'panel-diabetes',
-      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
     },
     {
-      label: lipidPrice ? `Lipid · ${formatInr(lipidPrice)}` : 'Lipid',
+      label: lipidPrice ? `Lipid ${formatInr(lipidPrice)}` : 'Lipid',
       query: 'lipid',
       tab: 'panels',
       panelId: 'panel-lipid',
-      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
     },
     {
-      label: lftPrice ? `LFT · ${formatInr(lftPrice)}` : 'LFT',
+      label: lftPrice ? `LFT ${formatInr(lftPrice)}` : 'LFT',
       query: 'lft',
       tab: 'panels',
       panelId: 'panel-lft',
-      color: 'peacock-pill-inactive hover:border-[#0A6C82]',
     },
   ];
 
@@ -344,14 +338,12 @@ export function Hero() {
             {/* Left Column - Main Value Proposition (7 cols) */}
             <div className="lg:col-span-7 w-full min-w-0 space-y-4 sm:space-y-5 animate-slide-in-left">
               
-              {/* Eyebrow Badge (Borderless live indicator pill) */}
+              {/* Eyebrow Badge (Borderless single calm live dot; deduplicated on md+ where Navbar top bar shows hours & location) */}
               <div className="inline-flex items-center gap-2 bg-slate-100/90 border-0 px-3 sm:px-3.5 py-1.5 rounded-full max-w-full tabular-nums">
-                <span className="flex h-2 w-2 relative flex-shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
+                <span className="inline-flex rounded-full h-2 w-2 bg-emerald-600 flex-shrink-0" aria-hidden="true" />
                 <span className="min-w-0 text-[11px] sm:text-xs font-semibold tracking-tight text-slate-800 leading-tight sm:whitespace-nowrap">
-                  24×7 In-House Lab • Opp. R.S. Sangwan Hospital
+                  <span className="md:hidden">24×7 In-House Lab • Opp. R.S. Sangwan Hospital</span>
+                  <span className="hidden md:inline">In-House Testing • Charkhi Dadri</span>
                 </span>
               </div>
 
@@ -364,7 +356,7 @@ export function Hero() {
                   <span className="whitespace-nowrap">Charkhi Dadri.</span>
                 </h1>
                 <p className="text-sm sm:text-base text-slate-600 max-w-xl font-normal leading-[1.6]">
-                  No outstation sample shipping. Published in-house prices, doorstep collection from <span className="tabular-nums">7 AM</span> across Dadri &amp; <span className="tabular-nums">185+</span> villages, and doctor-verified reports in <span className="whitespace-nowrap tabular-nums">2–12 hours</span>.
+                  No outstation sample shipping. Published in-house prices and doorstep collection from <span className="tabular-nums">7 AM</span>.
                 </p>
               </div>
 
@@ -552,33 +544,37 @@ export function Hero() {
                           className="text-[#1D5B9B] hover:underline font-bold text-[11px] cursor-pointer inline-flex items-center gap-1"
                         >
                           <span>View all results</span>
-                          <span>➔</span>
+                          <ArrowRight className="w-3 h-3 shrink-0" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
                   )}
                 </form>
 
-                {/* Popular price-anchored quick chips: horizontal scroll with right-edge fade on mobile, single row on tablet/desktop */}
-                <div className="relative w-full max-w-full">
-                  <div className="flex items-center gap-1.5 overflow-x-auto md:overflow-x-auto lg:overflow-visible md:flex-nowrap pb-1 pt-0.5 pr-9 md:pr-0 w-full max-w-full scrollbar-none text-xs">
-                    <span className="font-bold text-slate-600 mr-0.5 text-[11px] uppercase tracking-wider whitespace-nowrap shrink-0">Popular:</span>
-                    {quickSearchTags.map((tag) => (
-                      <button
-                        key={tag.label}
-                        type="button"
-                        onClick={() => handleQuickTagClick(tag)}
-                        aria-label={`Search ${tag.label}`}
-                        className="ui-control-button squircle-btn apple-pressable h-auto min-h-11 px-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-blue-600 hover:bg-blue-50/50 text-[11px] font-semibold text-slate-800 hover:text-[#1D5B9B] transition-surface duration-200 active:scale-[0.96] cursor-pointer inline-flex items-center whitespace-nowrap shrink-0 tabular-nums"
-                      >
-                        {tag.label}
-                      </button>
-                    ))}
+                {/* Popular price-anchored quick chips: stacked label frees horizontal space and prevents 1024px overflow */}
+                <div className="space-y-1.5 w-full max-w-full">
+                  <span className="block font-bold text-slate-600 text-[10.5px] uppercase tracking-wider leading-none">
+                    Popular tests
+                  </span>
+                  <div className="relative w-full max-w-full">
+                    <div className="flex items-center gap-1 sm:gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible pb-1 pt-0.5 pr-6 sm:pr-0 w-full max-w-full scrollbar-none">
+                      {quickSearchTags.map((tag) => (
+                        <button
+                          key={tag.label}
+                          type="button"
+                          onClick={() => handleQuickTagClick(tag)}
+                          aria-label={`Search ${tag.label}`}
+                          className="squircle-btn apple-pressable min-h-11 px-1.5 min-[390px]:px-2 sm:px-2.5 rounded-xl border border-slate-200/90 bg-white hover:border-[#1D5B9B] hover:bg-blue-50/50 text-[11px] leading-none font-semibold text-slate-800 hover:text-[#1D5B9B] transition-surface duration-200 active:scale-[0.96] cursor-pointer inline-flex items-center whitespace-nowrap shrink-0 tabular-nums"
+                        >
+                          {tag.label}
+                        </button>
+                      ))}
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute right-0 top-0 bottom-1 w-6 bg-gradient-to-l from-white/90 via-white/45 to-transparent sm:hidden"
+                    />
                   </div>
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-0 top-0 bottom-1 w-10 bg-gradient-to-l from-white/95 via-white/80 to-transparent md:hidden"
-                  />
                 </div>
               </div>
 
@@ -610,7 +606,7 @@ export function Hero() {
                 </div>
 
                 <p className="text-xs text-slate-600 font-medium leading-[1.6]">
-                  Pay after collection (Cash / UPI) • Sealed single-use vacutainers • OTP-verified online report download
+                  Sealed single-use vacutainers • OTP-verified online report download
                 </p>
                 <p className="text-[11px] text-slate-600 leading-[1.5]">
                   Prescription photos sent on WhatsApp are used solely for test quoting and deleted within 30 days.
@@ -633,8 +629,8 @@ export function Hero() {
                     <Clock className="w-4 h-4 text-[#1D5B9B]" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug whitespace-nowrap tabular-nums">Routine CBC in 2–4 hrs</p>
-                    <p className="text-[11px] text-slate-600 leading-snug whitespace-nowrap">Verified online PDF reports</p>
+                    <p className="font-bold text-slate-900 text-xs sm:text-sm leading-snug whitespace-nowrap tabular-nums">Reports in 2–12 hrs</p>
+                    <p className="text-[11px] text-slate-600 leading-snug whitespace-nowrap">Doctor-verified before release</p>
                   </div>
                 </div>
 
