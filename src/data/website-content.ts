@@ -173,11 +173,11 @@ export const services = {
     },
     {
       title: 'Fever & Infection Tests',
-      description: 'Complete fever workup covering malaria antigen, typhoid Widal, and both early and antibody dengue tests.',
+      description: 'Complete fever workup covering malaria antigen, typhoid Widal & Typhi Dot (IgG/IgM), and combined Dengue NS1 + IgG/IgM card.',
       icon: Thermometer,
       tatLabel: '2–6 hrs',
       searchQuery: 'Fever',
-      biomarkers: ['Malaria Antigen', 'Widal Typhoid', 'Dengue NS1', 'Dengue IgM'],
+      biomarkers: ['Malaria Antigen', 'Widal Typhoid', 'Typhi Dot', 'Dengue Card'],
     },
     {
       title: 'Heart & Cholesterol Risk',

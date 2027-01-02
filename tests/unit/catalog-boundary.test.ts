@@ -25,15 +25,34 @@ describe('approved public catalog', () => {
   it('uses the authorized sanitized publication projection', () => {
     expect(publishedCatalogManifest.publicationStatus).toBe('APPROVED');
     expect(publishedCatalogManifest.publicationMode).toBe('manual_exception');
-    expect(medicalTests).toHaveLength(75);
+    expect(medicalTests).toHaveLength(81);
+    expect(medicalTests.find((test) => test.id === 'web-070')?.price).toBe(600);
+    expect(medicalTests.find((test) => test.id === 'web-071')?.price).toBe(600);
+    expect(medicalTests.find((test) => test.id === 'web-072')?.price).toBe(600);
     expect(medicalTests.find((test) => test.id === 'web-075')?.price).toBe(300);
     expect(medicalTests.find((test) => test.id === 'web-075')?.parameters).toContain('Ionized Calcium (iCa2+)');
+    expect(medicalTests.find((test) => test.id === 'web-076')?.price).toBe(100);
+    expect(medicalTests.find((test) => test.id === 'web-077')?.price).toBe(250);
+    expect(medicalTests.find((test) => test.id === 'web-077')?.parameters).toEqual([
+      'Salmonella Typhi IgG Antibody',
+      'Salmonella Typhi IgM Antibody',
+    ]);
+    expect(medicalTests.find((test) => test.id === 'web-078')?.price).toBe(150);
+    expect(medicalTests.find((test) => test.id === 'web-079')?.price).toBe(550);
+    expect(medicalTests.find((test) => test.id === 'web-080')?.price).toBe(250);
+    expect(medicalTests.find((test) => test.id === 'web-081')?.price).toBe(600);
+    expect(medicalTests.find((test) => test.id === 'web-081')?.parameters).toEqual([
+      'Dengue NS1 Antigen',
+      'Dengue IgG Antibody',
+      'Dengue IgM Antibody',
+    ]);
+    expect(medicalTests.some((test) => /microalbumin|albumin\s*\/\s*creatinine|uacr|urine.*culture/i.test(test.name))).toBe(false);
     expect(publishedCatalogManifest.packages).toBe(0);
     expect(JSON.stringify(publishedCatalogManifest)).not.toMatch(/provenance|source_file|b2b|wholesale|floor|margin|profit|review_ledgers|original_text/i);
   });
 
   it('publishes real source-derived test descriptions', () => {
-    expect(medicalTests).toHaveLength(75);
+    expect(medicalTests).toHaveLength(81);
     expect(new Set(medicalTests.map((test) => test.description)).size).toBeGreaterThan(70);
     expect(medicalTests.every((test) => !test.description.includes('Current test details are published'))).toBe(true);
     expect(medicalTests.find((test) => test.id === 'web-001')?.description).toBe('Comprehensive evaluation of cellular blood components.');

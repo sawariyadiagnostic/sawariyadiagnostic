@@ -318,7 +318,7 @@ export function FaqPage() {
             >
               <div className="font-bold text-slate-900 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-[#1D5B9B] shrink-0" aria-hidden="true" />
-                <span>12 Panels &amp; 75 Tests</span>
+                <span>12 Panels &amp; 81 Tests</span>
               </div>
               <p className="text-xs text-slate-600">Transparent published rates &amp; single-prick panels.</p>
             </a>

@@ -54,7 +54,7 @@ export function PanelLandingPage({ spec }: { spec: PanelPageSpec }) {
             </a>
             <nav aria-label="Secondary pages" className="hidden sm:flex items-center gap-2 text-xs font-semibold text-slate-600">
               <a href="./#tests" className="min-h-11 inline-flex items-center px-2.5 hover:text-[#1D5B9B] transition-colors">
-                All Panels &amp; 75 Tests
+                All Panels &amp; 81 Tests
               </a>
               <a href="./service-areas.html" className="min-h-11 inline-flex items-center px-2.5 hover:text-[#1D5B9B] transition-colors">
                 185+ Service Areas

@@ -343,11 +343,11 @@ test('catalog pagination limits visible cards and resets after filtering', async
 
   const pagination = catalog.getByRole('navigation', { name: 'Test catalog pages' });
   await expect(pagination).toBeVisible();
-  await expect(pagination).toContainText(/Showing 1–12 of 75 tests/);
+  await expect(pagination).toContainText(/Showing 1–12 of 81 tests/);
   await expect(catalog.getByRole('button', { name: /View details for/i })).toHaveCount(12);
 
   await pagination.getByRole('button', { name: 'Next' }).click();
-  await expect(pagination).toContainText(/Showing 13–24 of 75 tests/);
+  await expect(pagination).toContainText(/Showing 13–24 of 81 tests/);
   await expect(catalog.getByRole('button', { name: /View details for/i })).toHaveCount(12);
   await expect(pagination.getByRole('button', { name: 'Previous' })).toBeEnabled();
 

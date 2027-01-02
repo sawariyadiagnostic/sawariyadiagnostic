@@ -98,7 +98,7 @@ test('serves machine-readable /catalog.json, /llms.txt, and /ai.txt in staged ar
     coverage: { outstationPolicy: { minimumOrderInr: number; states: string[] } };
   };
   expect(catalog.counts.panels).toBe(12);
-  expect(catalog.counts.tests).toBe(75);
+  expect(catalog.counts.tests).toBe(81);
   expect(catalog.ordering.whatsappBaseUrl).toBe('https://wa.me/919991941207');
   expect(catalog.ordering.bookingUrl).toBe('https://sawariyadiagnostics.com/#home-collection');
   expect(catalog.coverage.outstationPolicy.minimumOrderInr).toBe(1000);
