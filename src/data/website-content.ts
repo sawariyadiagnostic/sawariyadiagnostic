@@ -165,7 +165,7 @@ export const services = {
     },
     {
       title: 'Kidney, Liver & Electrolytes',
-      description: 'KFT (with eGFR), Direct ISE 4 Electrolytes (+₹200 add-on or ₹300 standalone), LFT & gout uric acid checks.',
+      description: 'KFT (with eGFR), Direct ISE 4 Electrolytes (+₹200 add-on or ₹350 standalone), LFT (+GGT ₹200) & gout uric acid checks.',
       icon: FlaskConical,
       tatLabel: '4–6 hrs',
       searchQuery: 'KFT',

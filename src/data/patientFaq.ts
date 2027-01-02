@@ -83,7 +83,7 @@ export const PATIENT_FAQS: readonly FaqItem[] = [
     category: 'booking-pricing',
     question: 'How do transparent prices and payment work for home collection?',
     answer:
-      'All 12 clinical panels and 81 individual tests display published in-house laboratory tariffs upfront. No advance online payment is required when requesting a home collection slot—patients can pay after sample collection via Cash or UPI, with the final bill confirmed at the lab desk.',
+      'All 12 clinical panels and 90 individual tests display published laboratory tariffs upfront (with outsourced partner-lab tests clearly labeled). No advance online payment is required when requesting a home collection slot—patients can pay after sample collection via Cash or UPI, with the final bill confirmed at the lab desk.',
     keywords: ['price', 'cost', 'cash', 'upi', 'pay', 'charges', 'fee'],
     relatedLink: {
       label: 'Browse published tests & panels →',

@@ -16,6 +16,23 @@ export interface ClinicalPanelAddOn {
   note?: string;
 }
 
+export interface ClinicalPanelMarkerBuilder {
+  fixedTestId: string;
+  fixedLabel: string;
+  options: Array<{
+    testId: string;
+    label: string;
+    shortLabel: string;
+  }>;
+  defaultOptionIds: string[];
+  priceByTotalCount: Record<number, number>;
+  presets: Array<{
+    id: string;
+    label: string;
+    optionIds: string[];
+  }>;
+}
+
 export interface ClinicalPanel {
   id: string;
   name: string;
@@ -48,6 +65,7 @@ export interface ClinicalPanel {
   transparentPrice: number;
   turnaroundEstimate: string;
   addOns?: ClinicalPanelAddOn[];
+  markerBuilder?: ClinicalPanelMarkerBuilder;
   costToCompleteTip?: {
     baseTestName: string;
     baseTestId: string;
@@ -178,10 +196,21 @@ export const clinicalPanels: ClinicalPanel[] = [
     bpMedsAllowed: true,
     diabetesMedsHold: true,
     clinicalPearl: "Differentiates hepatocellular liver injury from biliary gallstone/cholestatic obstruction and chronic protein synthesis capacity.",
-    constituentTestIds: ["web-012","web-013","web-014","web-015","web-016","web-017","web-018","web-019","web-020","web-021","web-022"],
+    constituentTestIds: ["web-012","web-013","web-014","web-015","web-016","web-017","web-019","web-020","web-021","web-022"],
     keywords: ["lft","liver","jaundice","piliya","peeliya","peela peshab","sgot","sgpt","alt","ast","bilirubin","alkaline phosphatase","alp","ggt","albumin","protein","digestive","bile","hepatitis","fatty liver","cirrhosis","liver ki janch"],
-    transparentPrice: 600,
-    turnaroundEstimate: "TAT: 6 Hours"
+    transparentPrice: 500,
+    turnaroundEstimate: "TAT: 6 Hours",
+    addOns: [
+      {
+        id: "lft-ggt",
+        name: "GGT (Gamma-GT)",
+        shortLabel: "+ GGT (Gamma-GT)",
+        price: 200,
+        parameters: ["Gamma-Glutamyl Transferase (GGT)"],
+        coveredTestIds: ["web-018"],
+        note: "Save ₹50 vs. booking GGT (₹250) separately."
+      }
+    ]
   },
   {
     id: "panel-kft",
@@ -246,7 +275,16 @@ export const clinicalPanels: ClinicalPanel[] = [
           "Ionized Calcium (iCa2+)"
         ],
         coveredTestIds: ["web-075"],
-        note: "Save ₹100 vs. booking Serum Electrolytes (₹300) separately."
+        note: "Save ₹150 vs. booking Serum Electrolytes (₹350) separately."
+      },
+      {
+        id: "kft-magnesium",
+        name: "Serum Magnesium (Mg²⁺)",
+        shortLabel: "+ Serum Magnesium (Mg²⁺)",
+        price: 300,
+        parameters: ["Serum Magnesium (Mg2+)"],
+        coveredTestIds: ["web-079"],
+        note: "Save ₹250 vs. booking Serum Magnesium (₹550) separately."
       }
     ]
   },
@@ -298,7 +336,7 @@ export const clinicalPanels: ClinicalPanel[] = [
     clinicalPearl: "Unmasks circulating atherogenic particles, artery-clogging plaque risks, and familial hypertriglyceridemia.",
     constituentTestIds: ["web-030","web-031","web-032","web-033","web-034","web-035","web-036"],
     keywords: ["lipid","cholesterol","triglycerides","hdl","ldl","vldl","heart","cardiac","ascvd","blood pressure","hypertension","fat","artery blockage","dil ki bimari","chest pain","chole","lipid profile"],
-    transparentPrice: 450,
+    transparentPrice: 500,
     turnaroundEstimate: "TAT: 6 Hours"
   },
   {
@@ -320,14 +358,14 @@ export const clinicalPanels: ClinicalPanel[] = [
     doctorAnswer: "Pairs exact morning fasting blood glucose with the gold-standard 90-day biological red cell hemoglobin turnover window to prevent hidden spikes.",
     parameters: [
       "Fasting Blood Sugar (FBS)",
+      "Post Prandial Blood Sugar (PPBS)",
+      "Random Blood Sugar (RBS)",
       "Glycated Hemoglobin (HbA1c)",
-      "Estimated Average Glucose (eAG)",
-      "Spot Urine Glucose & Protein Screening"
+      "Estimated Average Glucose (eAG)"
     ],
     measuredAnalytes: [
       "Fasting Blood Sugar (Hexokinase / Glucose Dehydrogenase)",
-      "Glycated Hemoglobin HbA1c (NGSP Certified Ion-Exchange HPLC)",
-      "Spot Urine Protein & Glucose (Multi-pad Strip Reflectance)"
+      "Glycated Hemoglobin HbA1c (NGSP Certified Ion-Exchange HPLC)"
     ],
     calculatedRatios: [
       "Estimated Average Glucose (eAG Formula = 28.7 × HbA1c - 46.7)"
@@ -338,18 +376,32 @@ export const clinicalPanels: ClinicalPanel[] = [
     waterAllowed: true,
     bpMedsAllowed: true,
     diabetesMedsHold: true,
-    clinicalPearl: "Pairs exact morning fasting blood glucose with the gold-standard 90-day biological red cell hemoglobin turnover window.",
+    clinicalPearl: "Pairs exact morning fasting blood glucose with the gold-standard 90-day biological red cell hemoglobin turnover window. Add Urine Routine (10-parameter dipstick + microscopy) for ₹100.",
     constituentTestIds: ["web-037","web-038","web-039","web-040"],
     keywords: ["diabetes","sugar","glucose","hba1c","fbs","ppbs","rbs","fasting blood sugar","post prandial","madhumeh","sugar ki bimari","teen mahine ki sugar","shakar","insulin","urine glucose","frequent urination","thirst","sweet urine"],
     transparentPrice: 510,
-    turnaroundEstimate: "TAT: 6 Hours"
+    turnaroundEstimate: "TAT: 6 Hours",
+    addOns: [
+      {
+        id: "diabetes-urine-routine",
+        name: "Urine Routine (R/M)",
+        shortLabel: "+ Urine Routine (10-Param Dipstick + Microscopy)",
+        price: 100,
+        parameters: [
+          "10-Parameter Automated Dipstick (incl. Glucose & Protein)",
+          "Urine Slide Microscopy (Pus Cells, RBCs, Casts, Crystals)"
+        ],
+        coveredTestIds: ["web-076"],
+        note: "Midstream urine in a clean sterile container (deliver within 1–2 hrs; avoid touching inside of lid)."
+      }
+    ]
   },
   {
     id: "panel-thyroid",
     name: "Thyroid Profile",
-    shortCode: "T3, T4, TSH",
-    subtitle: "Total T3, Total T4 & Ultrasensitive TSH",
-    hindiName: "थायरॉइड प्रोफाइल (T3, T4, TSH)",
+    shortCode: "TSH + Custom T3/T4",
+    subtitle: "TSH fixed (₹300) • Choose Total or Free T3/T4 • All 5: ₹700",
+    hindiName: "थायरॉइड प्रोफाइल (TSH निश्चित • Total/Free T3, T4 विकल्प • सभी 5: ₹700)",
     clusterRef: "Cluster 3.1 — Master Thyroid & Autoimmunity",
     department: "Endocrinology",
     deptBadgeClass: "bg-purple-50 text-purple-900 border-purple-200/80",
@@ -359,17 +411,17 @@ export const clinicalPanels: ClinicalPanel[] = [
     tubeColorClass: "vacutainer-dot-serum",
     prickCount: 1,
     needleSpec: "23G safety needle with immediate vein flashback",
-    doctorQuestion: "What does the T3, T4 & TSH panel check?",
-    doctorAnswer: "Measures total circulating thyroid hormones (T3 and T4) alongside pituitary TSH to screen for underactive or overactive thyroid function in 1 blood draw.",
+    doctorQuestion: "What does the custom Thyroid Profile let me pick?",
+    doctorAnswer: "TSH is always included (₹300 alone). Pick any combination of Total T3, Total T4, Free T3, and Free T4: 1 test = ₹300, 2 tests = ₹500, 3 tests (Total or Free profile) = ₹540, 4 tests = ₹650, or all 5 = ₹700.",
     parameters: [
+      "Ultrasensitive TSH (Fixed)",
       "Total Triiodothyronine (T3)",
-      "Total Thyroxine (T4)",
-      "Ultrasensitive TSH"
+      "Total Thyroxine (T4)"
     ],
     measuredAnalytes: [
-      "Total Triiodothyronine T3 (Chemiluminescence CLIA)",
-      "Total Thyroxine T4 (Chemiluminescence CLIA)",
-      "Ultrasensitive 3rd-Gen TSH (Chemiluminescence CLIA)"
+      "Ultrasensitive 3rd-Gen TSH (Chemiluminescence CLIA)",
+      "Total / Free T3 (Chemiluminescence CLIA)",
+      "Total / Free T4 (Chemiluminescence CLIA)"
     ],
     calculatedRatios: [],
     fastingHours: 8,
@@ -380,9 +432,27 @@ export const clinicalPanels: ClinicalPanel[] = [
     diabetesMedsHold: true,
     clinicalPearl: "Evaluates pituitary-thyroid feedback loop for unexplained weight fluctuation, persistent lethargy, cold sensitivity, and hair thinning.",
     constituentTestIds: ["web-050","web-051","web-052"],
-    keywords: ["thyroid","tft","tsh","t3","t4","hypothyroid","hyperthyroid","goiter","gala","weight gain","weight loss","sluggish","chills","hairfall","gale me sujan","thyroid ki janch"],
+    keywords: ["thyroid","tft","tsh","t3","t4","ft3","ft4","free t3","free t4","hypothyroid","hyperthyroid","goiter","gala","weight gain","weight loss","sluggish","chills","hairfall","gale me sujan","thyroid ki janch"],
     transparentPrice: 540,
-    turnaroundEstimate: "TAT: 12 Hours"
+    turnaroundEstimate: "TAT: 12 Hours",
+    markerBuilder: {
+      fixedTestId: "web-050",
+      fixedLabel: "TSH (Fixed)",
+      options: [
+        { testId: "web-051", label: "Total T3", shortLabel: "T3" },
+        { testId: "web-052", label: "Total T4", shortLabel: "T4" },
+        { testId: "web-053", label: "Free T3 (FT3)", shortLabel: "FT3" },
+        { testId: "web-054", label: "Free T4 (FT4)", shortLabel: "FT4" }
+      ],
+      defaultOptionIds: ["web-051", "web-052"],
+      priceByTotalCount: { 1: 300, 2: 500, 3: 540, 4: 650, 5: 700 },
+      presets: [
+        { id: "tsh-only", label: "TSH only", optionIds: [] },
+        { id: "total-3", label: "Total (T3+T4+TSH)", optionIds: ["web-051", "web-052"] },
+        { id: "free-3", label: "Free (FT3+FT4+TSH)", optionIds: ["web-053", "web-054"] },
+        { id: "full-5", label: "Full 5-Marker", optionIds: ["web-051", "web-052", "web-053", "web-054"] }
+      ]
+    }
   },
   {
     id: "panel-vitamins-bone",

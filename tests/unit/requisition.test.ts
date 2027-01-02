@@ -83,11 +83,11 @@ describe('requisition selection', () => {
     expect(drawerSource).not.toMatch(/collection.?fee|free.?collection|estimated.?total/i);
   });
 
-  it('consolidates KFT (₹500) + standalone Electrolytes (₹300) into ₹700 via the +₹200 add-on', () => {
+  it('consolidates KFT (₹500) + standalone Electrolytes (₹350) into ₹700 via the +₹200 add-on', () => {
     const kft = clinicalPanels.find((p) => p.id === 'panel-kft')!;
     const electrolytes = medicalTests.find((t) => t.id === 'web-075')!;
     expect(kft.transparentPrice).toBe(500);
-    expect(electrolytes.price).toBe(300);
+    expect(electrolytes.price).toBe(350);
     expect(kft.parameters).toContain('eGFR');
     expect(kft.parameters).toContain('Serum Uric Acid');
     expect(kft.addOns?.[0].price).toBe(200);
@@ -98,7 +98,7 @@ describe('requisition selection', () => {
     const notice = summarizeBundleConsolidation('panel-kft', ['web-075']);
     expect(notice).not.toBeNull();
     expect(notice!.panelPrice).toBe(700);
-    expect(notice!.savingsInr).toBe(100);
+    expect(notice!.savingsInr).toBe(150);
     const afterKft = requisitionSelectionReducer(
       { testIds: ['web-075'], panelIds: [], panelAddOnIds: {} },
       { type: 'togglePanel', panelId: 'panel-kft' },
@@ -108,7 +108,7 @@ describe('requisition selection', () => {
     expect(afterKft.panelAddOnIds?.['panel-kft']).toEqual(['kft-electrolytes']);
     expect(calculateSelectionSubtotal(afterKft)).toBe(700);
 
-    // KFT selected first, then standalone Electrolytes toggled -> activates add-on (+₹200 -> ₹700, never ₹800)
+    // KFT selected first, then standalone Electrolytes toggled -> activates add-on (+₹200 -> ₹700, never ₹850)
     const kftOnly = requisitionSelectionReducer(
       { testIds: [], panelIds: [], panelAddOnIds: {} },
       { type: 'togglePanel', panelId: 'panel-kft' },
@@ -126,6 +126,86 @@ describe('requisition selection', () => {
       addOnId: 'kft-electrolytes',
     });
     expect(calculateSelectionSubtotal(backToBase)).toBe(500);
+
+    // KFT + Serum Magnesium add-on (+₹300 → ₹800, saves ₹250 vs ₹550 standalone)
+    const withMag = requisitionSelectionReducer(backToBase, { type: 'toggleTest', testId: 'web-079' });
+    expect(withMag.testIds).toEqual([]);
+    expect(withMag.panelAddOnIds?.['panel-kft']).toEqual(['kft-magnesium']);
+    expect(calculateSelectionSubtotal(withMag)).toBe(800);
+
+    // Both KFT add-ons together (+₹200 Electrolytes + ₹300 Magnesium = ₹1,000)
+    const withBoth = requisitionSelectionReducer(withMag, { type: 'toggleTest', testId: 'web-075' });
+    expect(calculateSelectionSubtotal(withBoth)).toBe(1000);
+
+    // Diabetes Check (₹510) + Urine Routine add-on (+₹100 → ₹610)
+    const diabetes = clinicalPanels.find((p) => p.id === 'panel-diabetes')!;
+    expect(diabetes.transparentPrice).toBe(510);
+    expect(diabetes.parameters.join(' ')).not.toMatch(/spot urine/i);
+    const diabetesBase = requisitionSelectionReducer(
+      { testIds: [], panelIds: [] },
+      { type: 'togglePanel', panelId: 'panel-diabetes' },
+    );
+    expect(calculateSelectionSubtotal(diabetesBase)).toBe(510);
+    const diabetesWithUrine = requisitionSelectionReducer(diabetesBase, { type: 'toggleTest', testId: 'web-076' });
+    expect(diabetesWithUrine.testIds).toEqual([]);
+    expect(calculateSelectionSubtotal(diabetesWithUrine)).toBe(610);
+  });
+
+  it('prices LFT (₹500) + GGT (+₹200 → ₹700) and all Thyroid Builder tiers accurately', () => {
+    // LFT + GGT
+    const lft = clinicalPanels.find((p) => p.id === 'panel-lft')!;
+    expect(lft.transparentPrice).toBe(500);
+    expect(lft.addOns?.[0].price).toBe(200);
+    const lftBase = requisitionSelectionReducer(
+      { testIds: [], panelIds: [] },
+      { type: 'togglePanel', panelId: 'panel-lft' },
+    );
+    expect(calculateSelectionSubtotal(lftBase)).toBe(500);
+    const lftWithGgt = requisitionSelectionReducer(lftBase, { type: 'toggleTest', testId: 'web-018' });
+    expect(lftWithGgt.testIds).toEqual([]);
+    expect(calculateSelectionSubtotal(lftWithGgt)).toBe(700);
+
+    // Thyroid Builder: 1=₹300, 2=₹500, 3=₹540 (Total or Free), 4=₹650, 5=₹700
+    const tshOnly = requisitionSelectionReducer(
+      { testIds: [], panelIds: [] },
+      { type: 'setMarkers', panelId: 'panel-thyroid', testIds: [] },
+    );
+    expect(calculateSelectionSubtotal(tshOnly)).toBe(300);
+
+    const twoMarkers = requisitionSelectionReducer(tshOnly, {
+      type: 'toggleMarker',
+      panelId: 'panel-thyroid',
+      testId: 'web-051',
+    });
+    expect(calculateSelectionSubtotal(twoMarkers)).toBe(500);
+
+    const totalThree = requisitionSelectionReducer(twoMarkers, {
+      type: 'toggleMarker',
+      panelId: 'panel-thyroid',
+      testId: 'web-052',
+    });
+    expect(calculateSelectionSubtotal(totalThree)).toBe(540);
+
+    const freeThree = requisitionSelectionReducer(totalThree, {
+      type: 'setMarkers',
+      panelId: 'panel-thyroid',
+      testIds: ['web-053', 'web-054'],
+    });
+    expect(calculateSelectionSubtotal(freeThree)).toBe(540);
+
+    const fourMarkers = requisitionSelectionReducer(freeThree, {
+      type: 'toggleMarker',
+      panelId: 'panel-thyroid',
+      testId: 'web-051',
+    });
+    expect(calculateSelectionSubtotal(fourMarkers)).toBe(650);
+
+    const fullFive = requisitionSelectionReducer(fourMarkers, {
+      type: 'toggleTest',
+      testId: 'web-052',
+    });
+    expect(fullFive.testIds).toEqual([]);
+    expect(calculateSelectionSubtotal(fullFive)).toBe(700);
   });
 
   it('mounts the request state only on the public home/catalog shell', () => {

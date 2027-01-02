@@ -4,7 +4,8 @@ import { formatInr } from '@/lib/utils';
 import {
   RequisitionContext,
   calculateSelectionSubtotal,
-  getSelectedPanelAddOns,
+  getEffectivePanelPrice,
+  getSelectedPanelMarkerIds,
   panelsById,
   requisitionSelectionReducer,
   summarizeBundleConsolidation,
@@ -17,6 +18,7 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
     testIds: [],
     panelIds: [],
     panelAddOnIds: {},
+    panelMarkerIds: {},
   });
   const [isOpen, setOpen] = useState(false);
   const [consolidationNotice, setConsolidationNotice] = useState<BundleConsolidationNotice | null>(null);
@@ -42,6 +44,14 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
 
   const toggleAddOn = useCallback((panelId: string, addOnId: string) => {
     dispatch({ type: 'toggleAddOn', panelId, addOnId });
+  }, []);
+
+  const toggleMarker = useCallback((panelId: string, testId: string) => {
+    dispatch({ type: 'toggleMarker', panelId, testId });
+  }, []);
+
+  const setMarkers = useCallback((panelId: string, testIds: string[]) => {
+    dispatch({ type: 'setMarkers', panelId, testIds });
   }, []);
 
   const dismissConsolidationNotice = useCallback(() => {
@@ -90,6 +100,7 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
     const selectedTestSet = new Set(selection.testIds);
     const selectedPanelSet = new Set(selection.panelIds);
     const addOnMap = selection.panelAddOnIds ?? {};
+    const markerMap = selection.panelMarkerIds ?? {};
     const selectedPanels = selection.panelIds.flatMap((id) => {
       const panel = panelsById.get(id);
       return panel ? [panel] : [];
@@ -102,20 +113,15 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
       }),
       selectedPanels,
       panelAddOnIds: addOnMap,
+      panelMarkerIds: markerMap,
       subtotalInr,
       isSelected: (testId: string) => selectedTestSet.has(testId),
       isPanelSelected: (panelId: string) => selectedPanelSet.has(panelId),
       isAddOnSelected: (panelId: string, addOnId: string) =>
         Boolean(addOnMap[panelId]?.includes(addOnId)),
-      getPanelEffectivePrice: (panelId: string) => {
-        const panel = panelsById.get(panelId);
-        if (!panel) return 0;
-        const addOnsSum = getSelectedPanelAddOns(panelId, addOnMap).reduce(
-          (sum, addOn) => sum + addOn.price,
-          0,
-        );
-        return panel.transparentPrice + addOnsSum;
-      },
+      getSelectedMarkers: (panelId: string) => getSelectedPanelMarkerIds(panelId, markerMap),
+      getPanelEffectivePrice: (panelId: string) =>
+        getEffectivePanelPrice(panelId, addOnMap, markerMap),
       getCoveringPanel: (testId: string) =>
         selectedPanels.find((panel) =>
           panel.constituentTestIds.some((id) => id.toLowerCase() === testId.toLowerCase()),
@@ -123,6 +129,8 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
       toggleTest,
       togglePanel,
       toggleAddOn,
+      toggleMarker,
+      setMarkers,
       clearRequest,
       isOpen,
       setOpen,
@@ -135,6 +143,8 @@ export function RequisitionProvider({ children }: { children: ReactNode }) {
     toggleTest,
     togglePanel,
     toggleAddOn,
+    toggleMarker,
+    setMarkers,
     clearRequest,
     consolidationNotice,
     dismissConsolidationNotice,

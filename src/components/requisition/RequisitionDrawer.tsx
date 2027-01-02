@@ -7,15 +7,25 @@ import { siteConfig, whatsappHref } from '@/config/site';
 import { OUTSTATION_COLLECTION_POLICY } from '@/data/serviceCoverage';
 import { formatInr } from '@/lib/utils';
 import { needsCitrateTube } from '@/utils/clinicalMetadata';
-import { findBestBundleUpgrade, getSelectedPanelAddOns, useRequisition } from './requisition-store';
+import {
+  findBestBundleUpgrade,
+  formatPanelMarkerSummary,
+  getSelectedPanelAddOns,
+  useRequisition,
+} from './requisition-store';
+import { PanelMarkerBuilderControls } from '../catalog/PanelMarkerBuilderControls';
 
 export function RequisitionDrawer() {
   const {
     selectedTests,
     selectedPanels,
     panelAddOnIds,
+    panelMarkerIds,
     subtotalInr,
+    getSelectedMarkers,
     toggleAddOn,
+    toggleMarker,
+    setMarkers,
     getPanelEffectivePrice,
     clearRequest,
     toggleTest,
@@ -82,9 +92,15 @@ export function RequisitionDrawer() {
 
   const requestLines = [
     ...selectedPanels.map((panel) => {
+      const markerSummary = formatPanelMarkerSummary(panel.id, panelMarkerIds);
       const addOns = getSelectedPanelAddOns(panel.id, panelAddOnIds);
-      const addOnText = addOns.length ? ` + ${addOns.map((a) => a.name).join(', ')}` : '';
-      return `${panel.name}${panel.shortCode ? ` (${panel.shortCode})` : ''}${addOnText} — ${formatInr(getPanelEffectivePrice(panel.id))}`;
+      const detailText = markerSummary
+        ? ` (${markerSummary})`
+        : addOns.length
+          ? ` + ${addOns.map((a) => a.name).join(', ')}`
+          : '';
+      const shortText = !markerSummary && panel.shortCode ? ` (${panel.shortCode})` : '';
+      return `${panel.name}${shortText}${detailText} — ${formatInr(getPanelEffectivePrice(panel.id))}`;
     }),
     ...selectedTests.map((test) => `${test.name} — ${formatInr(test.price)}`),
   ];
@@ -242,21 +258,38 @@ export function RequisitionDrawer() {
             <ul className="space-y-2" aria-label="Selected tests">
               {selectedPanels.map((panel) => {
                 const activeAddOns = getSelectedPanelAddOns(panel.id, panelAddOnIds);
+                const markerSummary = formatPanelMarkerSummary(panel.id, panelMarkerIds);
                 const effectivePrice = getPanelEffectivePrice(panel.id);
+                const activeCount = panel.markerBuilder
+                  ? 1 + getSelectedMarkers(panel.id).length
+                  : panel.parameters.length + activeAddOns.reduce((sum, a) => sum + a.parameters.length, 0);
                 return <li key={panel.id} className="rounded-xl border border-slate-200/80 bg-blue-50/40 p-3 apple-squircle-inner space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <h3 className="text-sm font-bold leading-snug text-slate-900">{panel.name}</h3>
-                        {panel.shortCode && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100/80 text-[#1D5B9B]">{panel.shortCode}</span>}
+                        {(markerSummary || panel.shortCode) && (
+                          <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100/80 text-[#1D5B9B]">
+                            {markerSummary ?? panel.shortCode}
+                          </span>
+                        )}
                       </div>
                       <p className="text-xs text-slate-600 mt-0.5 tabular-nums">
-                        {panel.parameters.length + activeAddOns.reduce((sum, a) => sum + a.parameters.length, 0)} parameters • {panel.turnaroundEstimate}
+                        {activeCount} {panel.markerBuilder ? (activeCount === 1 ? 'marker' : 'markers') : 'parameters'} • {panel.turnaroundEstimate}
                       </p>
                       <button type="button" onClick={() => togglePanel(panel.id)} aria-label={`Remove ${panel.name} from request`} className="mt-1.5 min-h-11 px-2.5 py-1 text-xs font-bold text-[#B91C1C] hover:bg-red-50 rounded-lg squircle-btn apple-pressable active:scale-[0.96] cursor-pointer inline-flex items-center">Remove</button>
                     </div>
                     <strong className="shrink-0 text-sm text-slate-900 tabular-nums">{formatInr(effectivePrice)}</strong>
                   </div>
+                  {panel.markerBuilder && (
+                    <PanelMarkerBuilderControls
+                      panelId={panel.id}
+                      builder={panel.markerBuilder}
+                      selectedOptionIds={getSelectedMarkers(panel.id)}
+                      onToggleOption={toggleMarker}
+                      onApplyPreset={setMarkers}
+                    />
+                  )}
                   {panel.addOns?.map((addOn) => {
                     const isChecked = activeAddOns.some((a) => a.id === addOn.id);
                     return (

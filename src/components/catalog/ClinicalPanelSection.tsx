@@ -231,9 +231,15 @@ export function ClinicalPanelSection({
                   {/* Compact Parameters Metadata */}
                   <p className="text-xs font-semibold text-slate-600 tabular-nums">
                     {panel.parameters.length} parameters included
-                    {panel.addOns?.length ? (
+                    {panel.markerBuilder ? (
                       <span className="block text-[11px] font-medium text-[#1D5B9B] mt-0.5">
-                        Optional: {panel.addOns[0].shortLabel} (+₹{panel.addOns[0].price} → ₹{panel.transparentPrice + panel.addOns[0].price})
+                        Customizable: TSH only ₹300 • Total/Free 3 ₹540 • All 5 ₹700
+                      </span>
+                    ) : panel.addOns?.length ? (
+                      <span className="block text-[11px] font-medium text-[#1D5B9B] mt-0.5">
+                        {panel.addOns.length === 1
+                          ? `Optional: ${panel.addOns[0].shortLabel} (+₹${panel.addOns[0].price} → ₹${panel.transparentPrice + panel.addOns[0].price})`
+                          : `Optional add-ons: ${panel.addOns.map((a) => `${a.name.replace(/\s*\([^)]*\)$/, '')} +₹${a.price}`).join(' · ')}`}
                       </span>
                     ) : null}
                   </p>

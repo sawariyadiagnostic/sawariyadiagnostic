@@ -25,11 +25,11 @@ describe('approved public catalog', () => {
   it('uses the authorized sanitized publication projection', () => {
     expect(publishedCatalogManifest.publicationStatus).toBe('APPROVED');
     expect(publishedCatalogManifest.publicationMode).toBe('manual_exception');
-    expect(medicalTests).toHaveLength(81);
+    expect(medicalTests).toHaveLength(90);
     expect(medicalTests.find((test) => test.id === 'web-070')?.price).toBe(600);
     expect(medicalTests.find((test) => test.id === 'web-071')?.price).toBe(600);
     expect(medicalTests.find((test) => test.id === 'web-072')?.price).toBe(600);
-    expect(medicalTests.find((test) => test.id === 'web-075')?.price).toBe(300);
+    expect(medicalTests.find((test) => test.id === 'web-075')?.price).toBe(350);
     expect(medicalTests.find((test) => test.id === 'web-075')?.parameters).toContain('Ionized Calcium (iCa2+)');
     expect(medicalTests.find((test) => test.id === 'web-076')?.price).toBe(100);
     expect(medicalTests.find((test) => test.id === 'web-077')?.price).toBe(250);
@@ -52,7 +52,16 @@ describe('approved public catalog', () => {
   });
 
   it('publishes real source-derived test descriptions', () => {
-    expect(medicalTests).toHaveLength(81);
+    expect(medicalTests).toHaveLength(90);
+    expect(medicalTests.find((test) => test.id === 'web-082')?.price).toBe(200);
+    expect(medicalTests.find((test) => test.id === 'web-083')?.price).toBe(400);
+    expect(medicalTests.find((test) => test.id === 'web-084')?.description).toMatch(/Sensitive report release/i);
+    expect(medicalTests.find((test) => test.id === 'web-085')?.description).toMatch(/Sensitive report release/i);
+    expect(medicalTests.find((test) => test.id === 'web-087')?.turnaround).toBe('TAT: Next Day');
+    expect(medicalTests.find((test) => test.id === 'web-088')?.turnaround).toBe('TAT: Next Day');
+    expect(medicalTests.find((test) => test.id === 'web-089')?.turnaround).toBe('TAT: Next Day');
+    expect(medicalTests.find((test) => test.id === 'web-090')?.turnaround).toBe('TAT: 1 Week');
+    expect(medicalTests.some((test) => /\babg\b|arterial blood gas/i.test(test.name))).toBe(false);
     expect(new Set(medicalTests.map((test) => test.description)).size).toBeGreaterThan(70);
     expect(medicalTests.every((test) => !test.description.includes('Current test details are published'))).toBe(true);
     expect(medicalTests.find((test) => test.id === 'web-001')?.description).toBe('Comprehensive evaluation of cellular blood components.');

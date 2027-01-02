@@ -303,7 +303,7 @@ function buildPanelSeoBody(spec) {
       : '';
 
   return `<main style="max-width:960px;margin:24px auto;padding:20px;font-family:sans-serif;line-height:1.6;">
-  <p><a href="https://sawariyadiagnostics.com/">← Lab Home</a> | <a href="https://sawariyadiagnostics.com/#tests">All Panels &amp; 81 Tests</a> | <a href="https://sawariyadiagnostics.com/service-areas.html">All 185+ Service Areas</a> | <a href="https://sawariyadiagnostics.com/faq.html">Patient FAQs</a></p>
+  <p><a href="https://sawariyadiagnostics.com/">← Lab Home</a> | <a href="https://sawariyadiagnostics.com/#tests">All Panels &amp; 90 Tests</a> | <a href="https://sawariyadiagnostics.com/service-areas.html">All 185+ Service Areas</a> | <a href="https://sawariyadiagnostics.com/faq.html">Patient FAQs</a></p>
   <h1>${escapeHtml(panel.name)}${panel.shortCode ? ` (${escapeHtml(panel.shortCode)})` : ''} — ₹${Number(panel.transparentPrice).toLocaleString('en-IN')}</h1>
   <p>${escapeHtml(panel.hindiName)} • ${panel.parameters.length} Parameters • ${escapeHtml(panel.turnaroundEstimate)} • ${panel.fastingHours > 0 ? `${panel.fastingHours} hrs fasting` : 'Non-fasting'}</p>
   <p><strong>${escapeHtml(panel.doctorQuestion)}</strong> ${escapeHtml(panel.doctorAnswer)}</p>

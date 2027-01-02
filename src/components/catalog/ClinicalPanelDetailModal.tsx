@@ -14,6 +14,7 @@ import {
 import type { ClinicalPanel } from '@/data/clinicalPanelManifest';
 import { useRequisition } from '../requisition/requisition-store';
 import { formatInr } from '@/lib/utils';
+import { PanelMarkerBuilderControls } from './PanelMarkerBuilderControls';
 
 interface ClinicalPanelDetailModalProps {
   panel: ClinicalPanel | null;
@@ -26,17 +27,21 @@ export function ClinicalPanelDetailModal({
   isOpen,
   onClose,
 }: ClinicalPanelDetailModalProps) {
-  const { isPanelSelected, isAddOnSelected, toggleAddOn, togglePanel } = useRequisition();
+  const {
+    isPanelSelected,
+    isAddOnSelected,
+    getSelectedMarkers,
+    getPanelEffectivePrice,
+    toggleAddOn,
+    toggleMarker,
+    setMarkers,
+    togglePanel,
+  } = useRequisition();
 
   if (!panel) return null;
 
   const allSelected = isPanelSelected(panel.id);
-  const effectivePrice =
-    panel.transparentPrice +
-    (panel.addOns?.reduce(
-      (sum, addOn) => sum + (isAddOnSelected(panel.id, addOn.id) ? addOn.price : 0),
-      0,
-    ) ?? 0);
+  const effectivePrice = getPanelEffectivePrice(panel.id);
 
   const handleTogglePanel = () => {
     togglePanel(panel.id);
@@ -47,7 +52,7 @@ export function ClinicalPanelDetailModal({
       <DialogContent className="w-[calc(100vw-1rem)] sm:w-[calc(100vw-2rem)] max-w-[min(760px,calc(100vw-2rem))] max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] min-h-0 p-0 overflow-hidden bg-white/95 backdrop-blur-2xl border border-white/60 shadow-[0_32px_80px_rgba(0,0,0,0.25)] ui-panel apple-squircle-modal rounded-[28px] flex flex-col">
         {/* Compact Header: High Density, Sleek & Fully Informative */}
         <div className="bg-gradient-to-r from-[#102A43] via-[#155E9A] to-[#155E9A] px-4 py-3 sm:px-6 sm:py-3.5 text-white relative overflow-hidden flex-shrink-0">
-          <div className="relative z-10 space-y-1.5 pr-8 sm:pr-12">
+          <div className="relative z-10 space-y-1.5 pr-12 sm:pr-14">
             {/* Top row: Name & ShortCode + Price */}
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-2 flex-wrap min-w-0">
@@ -118,17 +123,29 @@ export function ClinicalPanelDetailModal({
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
-              {panel.parameters.map((param) => (
-                <div
-                  key={param}
-                  className="flex items-center gap-2 p-2 rounded-[10px] bg-slate-50 border border-slate-100 text-slate-700 font-medium"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
-                  <span className="truncate">{param}</span>
-                </div>
-              ))}
-            </div>
+            {!panel.markerBuilder && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-xs">
+                {panel.parameters.map((param) => (
+                  <div
+                    key={param}
+                    className="flex items-center gap-2 p-2 rounded-[10px] bg-slate-50 border border-slate-100 text-slate-700 font-medium"
+                  >
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0" />
+                    <span className="truncate">{param}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {panel.markerBuilder && (
+              <PanelMarkerBuilderControls
+                panelId={panel.id}
+                builder={panel.markerBuilder}
+                selectedOptionIds={getSelectedMarkers(panel.id)}
+                onToggleOption={toggleMarker}
+                onApplyPreset={setMarkers}
+              />
+            )}
 
             {panel.addOns && panel.addOns.length > 0 && (
               <div className="pt-2 border-t border-slate-100 space-y-2">
@@ -247,16 +264,19 @@ export function ClinicalPanelDetailModal({
         </div>
 
         {/* Modal Action Footer */}
-        <div className="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-center justify-between gap-3 flex-shrink-0">
-          <div className="flex items-center gap-3">
+        <div className="p-3 sm:p-4 border-t border-slate-200 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 flex-shrink-0">
+          <div className="flex items-center justify-between sm:justify-start gap-3">
             <a
               href={`./${panel.id}.html`}
               className="text-xs font-bold text-[#1D5B9B] hover:underline inline-flex items-center min-h-11 whitespace-nowrap"
             >
               Full Page &amp; Areas →
             </a>
-            <div className="text-xs text-slate-600 font-medium hidden sm:block">
-              <span className="font-bold text-[#102A43]">{panel.parameters.length}</span> parameters
+            <div className="text-xs text-slate-600 font-medium tabular-nums">
+              <span className="font-bold text-[#102A43]">
+                {panel.markerBuilder ? 1 + getSelectedMarkers(panel.id).length : panel.parameters.length}
+              </span>{' '}
+              {panel.markerBuilder ? 'markers' : 'parameters'}
             </div>
           </div>
 
@@ -265,7 +285,7 @@ export function ClinicalPanelDetailModal({
               type="button"
               variant="outline"
               onClick={onClose}
-              className="action-button btn-outline squircle-btn min-h-10 sm:min-h-11 rounded-[14px] font-bold text-xs flex-1 sm:flex-initial"
+              className="action-button btn-outline squircle-btn min-h-11 rounded-[14px] font-bold text-xs flex-1 sm:flex-initial whitespace-nowrap"
             >
               Close
             </Button>
@@ -275,7 +295,7 @@ export function ClinicalPanelDetailModal({
                 handleTogglePanel();
                 onClose();
               }}
-              className={`squircle-btn apple-pressable min-h-10 sm:min-h-11 rounded-[14px] font-bold text-xs px-5 shadow-md flex-1 sm:flex-initial ${
+              className={`squircle-btn apple-pressable min-h-11 rounded-[14px] font-bold text-xs px-5 shadow-md flex-1 sm:flex-initial whitespace-nowrap ${
                 allSelected ? 'btn-specular-emerald text-white' : 'action-isolated-primary'
               }`}
             >
